@@ -47,10 +47,8 @@ chosen=$({
 # recording is saved by a detached stop, and it never starts a second
 # hyprlock); suspend goes through hypridle,
 # whose before_sleep_cmd locks the session the same way.
-# Log out, reboot and shut down end the session, and systemd would only SIGTERM
-# a running recorder, which may lose the clip: save it first, bounded so a stuck
-# recorder cannot hold the menu.
-# Suspend. hypridle is what locks before sleep, so when it is not running (it
+
+# hypridle is what locks before sleep, so when it is not running (it
 # crashed too often, or was stopped) the machine would wake up unlocked: lock here
 # first, then give hyprlock a moment to cover the screen. A missing hyprlock
 # never stops the suspend.
@@ -65,6 +63,10 @@ suspend() {
     fi
     systemctl suspend
 }
+
+# Log out, reboot and shut down end the session, and systemd would only SIGTERM
+# a running recorder, which may lose the clip: save it first, bounded so a stuck
+# recorder cannot hold the menu.
 stop_recording() { timeout -k 1 12 "$HOME/.config/scripts/capture/record.sh" stop; }
 
 case "$chosen" in

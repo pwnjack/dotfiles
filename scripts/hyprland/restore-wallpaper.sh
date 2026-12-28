@@ -6,10 +6,11 @@
 # symlink. Each source is tried only when the one before it failed.
 #
 
-# awww-daemon starts alongside this script: go on as soon as it answers, and
-# after five seconds try anyway.
+# awww-daemon starts alongside this script: go on as soon as it lists a monitor
+# (an answer without one has nothing to draw on, so every source below would
+# fail), and after five seconds try anyway.
 for ((i = 0; i < 100; i++)); do
-    awww query >/dev/null 2>&1 && break
+    [ -n "$(awww query 2>/dev/null)" ] && break
     sleep 0.05
 done
 
