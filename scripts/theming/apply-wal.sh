@@ -19,13 +19,14 @@
 #      the cache is empty.
 #   3. It is idempotent, and a no-op when its component is not installed.
 #   4. Reloading a running consumer is its own job — this driver knows nothing
-#      about swaync-client, SIGUSR2, or any other component detail. Anything
-#      it leaves running in the background must not keep stderr open:
-#      wall.sh reads stderr to the end to name failed components, so a held
-#      stderr stalls every wallpaper change until that process exits.
+#      about swaync-client, SIGUSR2, or any other component detail.
+#   5. It shares nothing with another component's script: they all run at once,
+#      so the desktop recolours together instead of piece by piece.
 #
-# Scripts run sequentially. They are cheap, and serial output keeps a failure
-# attributable to the component that caused it.
+# Each script's output goes to a file of its own and is printed in name order
+# once it exits, so a failure stays attributable to the component that caused
+# it, and a process it leaves in the background cannot hold wall.sh's stderr
+# open.
 #
 # All components are attempted; a nonzero exit reports partial failure.
 # Callers decide whether that failure should abort their own operation.
@@ -39,10 +40,24 @@ config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
 # loop would try to execute a path named "*/apply_wal_colors.sh".
 shopt -s nullglob
 
-failed=0
+logs=$(mktemp -d) || exit 1
+trap 'rm -rf -- "$logs"' EXIT
+
+scripts=() pids=()
 for script in "$config_dir"/*/apply_wal_colors.sh; do
     [ -x "$script" ] || continue
-    if ! "$script"; then
+    "$script" > "$logs/${#pids[@]}.out" 2> "$logs/${#pids[@]}.err" &
+    scripts+=("$script") pids+=("$!")
+done
+
+failed=0
+for i in "${!pids[@]}"; do
+    script=${scripts[i]}
+    wait "${pids[i]}"
+    status=$?
+    cat -- "$logs/$i.out"
+    cat -- "$logs/$i.err" >&2
+    if [ "$status" -ne 0 ]; then
         echo "apply-wal: ${script#"$config_dir"/} failed" >&2
         failed=$((failed + 1))
     fi

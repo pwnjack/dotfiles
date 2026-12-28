@@ -17,9 +17,6 @@ window-decoration = false
 cursor-style = bar
 cursor-style-blink = true
 
-# Scrollback
-scrollback-limit = 10000
-
 # Disable tabs (single purpose sidebar)
 window-show-tab-bar = never
 

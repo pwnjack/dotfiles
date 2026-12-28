@@ -56,6 +56,7 @@ Item {
                 x: view.card.px(11)
                 y: view.card.px(9)
                 width: parent.width - view.card.px(22)
+                textFormat: Text.PlainText
                 text: view.result ? view.result.reason : ""
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                 color: view.card.foreground

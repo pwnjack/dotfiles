@@ -100,6 +100,7 @@ FocusScope {
                     Text {
                         objectName: "title"
                         width: parent.width
+                        textFormat: Text.PlainText
                         text: card.info.title
                         color: card.foreground
                         font.family: card.monoFont
@@ -125,6 +126,7 @@ FocusScope {
                             objectName: "place"
                             visible: text !== ""
                             width: Math.min(implicitWidth, under.room)
+                            textFormat: Text.PlainText
                             text: whole.advanceWidth <= under.room ? card.info.place : card.info.city
                             elide: Text.ElideRight
                             color: card.dim

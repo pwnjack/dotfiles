@@ -62,12 +62,12 @@ case ${1:-} in
         fi
         unset pw
         # discover asks before creating each local folder; the answer is always yes.
-        if ! out=$(vdirsyncer discover icloud < <(yes 2>/dev/null) 2>&1); then
+        if ! out=$(cal_vdirsyncer discover icloud < <(yes 2>/dev/null) 2>&1); then
             forget
             if grep -qiE '401|unauthori[sz]ed' <<<"$out"; then
                 echo 'Sign-in rejected: check the Apple ID and the app-specific password.' >&2
             else
-                echo "Could not reach iCloud: $(tail -n1 <<<"$out")" >&2
+                echo "Could not reach iCloud: $(tail -n1 <<<"${out:-no answer}")" >&2
             fi
             exit 1
         fi

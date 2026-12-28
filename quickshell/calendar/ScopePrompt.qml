@@ -41,6 +41,7 @@ Rectangle {
             spacing: prompt.card.px(8)
             Text { objectName: "promptQuestion"; Layout.fillWidth: true; Layout.bottomMargin: prompt.card.px(4)
                 horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap
+                textFormat: Text.PlainText
                 text: prompt.question; color: prompt.card.c.foreground; font.family: prompt.card.c.monoFont
                 font.pixelSize: prompt.card.px(14); font.weight: Font.DemiBold }
             Repeater {

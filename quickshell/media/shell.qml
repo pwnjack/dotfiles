@@ -46,8 +46,6 @@ ShellRoot {
         // Shown at once; the player's own answer follows.
         position = seconds;
     }
-    // The bar polls every five seconds; a change made here shows at once.
-    function refreshBar() { Quickshell.execDetached(["pkill", "-x", "-RTMIN+10", "waybar"]); }
 
     function appear(first) {
         settling = false;
@@ -108,8 +106,8 @@ ShellRoot {
     Connections {
         target: root.player
         function onPositionChanged() { root.sync(); }
-        function onPlaybackStateChanged() { root.sync(); root.refreshBar(); }
-        function onPostTrackChanged() { root.sync(); root.refreshBar(); }
+        function onPlaybackStateChanged() { root.sync(); }
+        function onPostTrackChanged() { root.sync(); }
     }
 
     IpcHandler {

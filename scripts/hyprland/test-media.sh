@@ -4,7 +4,8 @@
 # playerctl: the player ranking (Playing with a title, then a title, then
 # Playing, then the first on the bus) and the field separator that keeps an
 # empty title from shifting the artist into its place. Then the media card's
-# launcher, media-popover.sh, against a fake qs.
+# launcher, media-popover.sh, against a fake qs, and the bar's --follow mode
+# against a fake that reports changes on a pipe, as playerctl -F does.
 #
 set -uo pipefail
 TEST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -20,6 +21,7 @@ mkdir -p "$TMP/bin"
 cat > "$TMP/bin/playerctl" <<'EOF'
 #!/bin/bash
 sep=""
+case " $* " in *" -F "*) echo "$$" > "$FOLLOW_PID"; exec cat "$FOLLOW_PIPE" ;; esac
 while [ $# -gt 0 ]; do
     case $1 in --format) sep=${2#\{\{playerName\}\}}; sep=${sep%%\{*}; shift ;; esac
     shift
@@ -69,9 +71,7 @@ esac
 EOF
 printf '%s\n' '#!/bin/bash' 'echo "{\"x\": 100, \"y\": 5}"' > "$TMP/bin/hyprctl"
 printf '%s\n' '#!/bin/bash' 'echo "$*" >> "$QS_STATE/notified"' > "$TMP/bin/notify-send"
-# Never the real one: the launcher signals Waybar.
-printf '%s\n' '#!/bin/bash' 'echo "$*" >> "$QS_STATE/signalled"' > "$TMP/bin/pkill"
-chmod +x "$TMP/bin/qs" "$TMP/bin/hyprctl" "$TMP/bin/notify-send" "$TMP/bin/pkill"
+chmod +x "$TMP/bin/qs" "$TMP/bin/hyprctl" "$TMP/bin/notify-send"
 mkdir -p "$TMP/qs" "$TMP/home"
 launch() {
     XDG_CONFIG_HOME="$ROOT" XDG_CACHE_HOME="$TMP/cache" HOME="$TMP/home" QS_STATE="$TMP/qs" \
@@ -85,10 +85,47 @@ check "and no card is started"
 players 'firefox|Paused|Some video|Channel|' 'spotify|Playing|Song|Artist|Album'
 launch; assert_eq "$?" 0 "the launcher starts a card"
 assert_eq "$(cat "$TMP/qs/started" 2>/dev/null)" spotify "on the player the bar shows"
-assert_eq "$(cat "$TMP/qs/signalled" 2>/dev/null)" "-x -RTMIN+10 waybar" "and the bar is told to show that player now"
 launch; assert_eq "$?" 0 "a second run reaches the running card"
 assert_eq "$(wc -l < "$TMP/qs/started")" 1 "and starts no second one"
 [ ! -e "$TMP/qs/notified" ]
 check "nothing is reported as a failure"
+
+# --follow. Opening the pipe read-write here keeps it open between reports.
+export FOLLOW_PIPE="$TMP/events" FOLLOW_PID="$TMP/follow.pid"
+mkfifo "$FOLLOW_PIPE"
+exec 8<>"$FOLLOW_PIPE"
+bar="$TMP/bar"
+lines() { [ "$(wc -l < "$bar")" -eq "$1" ]; }
+last() { tail -n1 "$bar"; }
+follow() { # [recheck seconds]
+    : > "$bar"; rm -f "$FOLLOW_PID"
+    MEDIA_RECHECK=${1:-60} bash "$ROOT/scripts/hyprland/mediaexec.sh" --follow > "$bar" & follower=$!
+}
+
+: > "$FAKE_PLAYERS"
+follow
+wait_for lines 1; assert_eq "$(last)" '{"text":""}' "--follow: no player hides the module"
+players 'spotify|Playing|Song|Artist|Album'; echo >&8
+wait_for lines 2; assert_json_field "$(last)" .class playing "a report shows the new track"
+assert_json_contains "$(last)" .text 'Artist - Song' "with its label"
+echo >&8; echo >&8; sleep 0.3
+lines 2
+check "a report that changes nothing prints nothing"
+players 'spotify|Paused|Song|Artist|Album'; echo >&8
+wait_for lines 3; assert_json_field "$(last)" .class paused "a pause is shown"
+: > "$FAKE_PLAYERS"; echo >&8
+wait_for lines 4; assert_eq "$(last)" '{"text":""}' "the last player leaving hides the module"
+kill "$follower"; wait "$follower" 2>/dev/null
+gone() { ! kill -0 "$(cat "$FOLLOW_PID")" 2>/dev/null; }
+wait_for gone
+check "stopping it stops playerctl too"
+
+players 'firefox|Paused|Video||' 'spotify|Playing|Song|Artist|'
+follow 0.1
+wait_for lines 1; assert_json_contains "$(last)" .tooltip spotify "with two players, the playing one shows"
+players 'firefox|Paused|Video||'
+wait_for lines 2; assert_json_contains "$(last)" .tooltip firefox "one of them quitting is noticed without a report"
+kill "$(cat "$FOLLOW_PID")"; wait "$follower"
+assert_eq "$(last)" '{"text":""}' "playerctl dying clears the bar"
 
 test_summary media

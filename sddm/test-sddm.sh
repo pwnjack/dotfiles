@@ -234,6 +234,7 @@ printf 'original background\n' > "$sddm_decode_background"
 cp "$REPO_DIR/sddm/update_sddm_root.sh" "$sddm_decode_helper"
 sed -i \
     -e "s|^RUNUSER=.*|RUNUSER=\"$sddm_decode_bin/runuser\"|" \
+    -e "s|^export PATH=/usr/bin\$|export PATH=\"$sddm_decode_bin:/usr/bin:/bin\"|" \
     -e "s|^LOCK_FILE=.*|LOCK_FILE=\"$sddm_decode_bin/sddm-wallpaper.lock\"|" \
     -e "s|/usr/share/sddm/themes|$sddm_decode_themes|g" \
     -e "s|/etc/sddm.conf|$sddm_decode_conf|g" \
@@ -263,7 +264,7 @@ case "$1" in
             boundary=unknown-shell
         fi
         ;;
-    ffmpeg) boundary=decode ;;
+    timeout) [[ "$*" == *" ffmpeg "* ]] && boundary=decode || boundary=unknown-command ;;
     *) boundary=unknown-command ;;
 esac
 printf '%s\n' "$boundary" >> "$SDDM_TEST_RUNUSER_LOG"
@@ -303,7 +304,8 @@ case "$(/usr/bin/cat "$input" 2>/dev/null)" in
         exit 0
         ;;
     signal)
-        runuser_pid=$PPID
+        # ffmpeg <- timeout <- runuser <- helper
+        runuser_pid=$(ps -o ppid= -p "$PPID" | tr -d ' ')
         helper_pid=$(ps -o ppid= -p "$runuser_pid" | tr -d ' ')
         kill -TERM "$helper_pid"
         sleep 0.1
@@ -359,6 +361,19 @@ assert_eq "$(cat "$sddm_decode_background")" "converted jpeg" \
     "successful decode atomically replaces the greeter background"
 assert_eq "$(stat -c %a -- "$sddm_decode_background")" "644" \
     "installed greeter background is explicitly world-readable"
+
+# sudo keeps the caller's PATH when sudoers sets no secure_path, so a program in
+# a directory the user can write must not be what root runs.
+sddm_hostile_bin="$sddm_decode_fixture/hostile"
+mkdir -p "$sddm_hostile_bin"
+for sddm_tool in awk cut getent flock mktemp readlink stat; do
+    printf '#!/bin/bash\necho %s >> "%s/ran"\nexit 1\n' "$sddm_tool" "$sddm_hostile_bin" > "$sddm_hostile_bin/$sddm_tool"
+done
+printf 'echo bash-env >> "%s/ran"\n' "$sddm_hostile_bin" > "$sddm_hostile_bin/env.sh"
+chmod +x "$sddm_hostile_bin"/*
+PATH="$sddm_hostile_bin:/usr/bin:/bin" BASH_ENV="$sddm_hostile_bin/env.sh" \
+    "$REPO_DIR/sddm/update_sddm_root.sh" no-such-fixture-user >/dev/null 2>&1
+assert_absent "$sddm_hostile_bin/ran" "root helper ignores the caller's PATH and BASH_ENV"
 
 # Animated inputs must render exactly one JPEG frame rather than concatenating
 # an unbounded MJPEG stream into the destination.

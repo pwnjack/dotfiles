@@ -52,6 +52,7 @@ PanelRow {
             }
             Label {
                 objectName: control.settingState.note ? "note-" + control.row.id : control.settingState.error ? "error-" + control.row.id : ""
+                textFormat: Text.PlainText
                 text: control.secondary
                 color: control.settingState.error ? control.theme.warn : control.theme.dim
                 font.pixelSize: 12

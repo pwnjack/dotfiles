@@ -3,11 +3,15 @@
 # Wallpaper Restore (run at Hyprland startup, after awww-daemon)
 # Re-applies the last wallpaper: a random one when options/randomwallpaper says
 # so, else waypaper's saved image, else the awww cache, else the current-wallpaper
-# symlink. Each source is tried only when the one before it failed, so a
-# transient failure (awww not ready yet) falls through instead of ending here.
+# symlink. Each source is tried only when the one before it failed.
 #
 
-sleep 0.5
+# awww-daemon starts alongside this script: go on as soon as it answers, and
+# after five seconds try anyway.
+for ((i = 0; i < 100; i++)); do
+    awww query >/dev/null 2>&1 && break
+    sleep 0.05
+done
 
 # shellcheck source=scripts/lib/options.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../lib/options.sh"

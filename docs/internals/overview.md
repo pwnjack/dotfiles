@@ -39,8 +39,9 @@ demand and exit when closed, so none keeps a UI runtime resident. The desktop
 clock's eww daemon runs only while the clock is on, and the time costs no
 process per tick. The workspace dots are a native
 Waybar module that listens to Hyprland's event socket instead of polling.
-Media, night-light, recording, next-event and update modules refresh on a
-Waybar signal when something changes; their intervals are safety fallbacks
-rather than the primary refresh path. The GPU module makes one `nvidia-smi`
+The media module follows playerctl's change reports. Night-light, recording,
+next-event and update modules refresh on a Waybar signal when something
+changes; their intervals are safety fallbacks rather than the primary refresh
+path. The GPU module makes one `nvidia-smi`
 call per five-second poll, and none while the settings panel's Bar page hides
 it.

@@ -131,6 +131,7 @@ Column {
                             anchors.verticalCenter: parent.verticalCenter
                             width: Math.min(implicitWidth, row.width - view.card.px(32) - version.width
                                 - (tag.visible ? tag.width + view.card.px(8) : 0))
+                            textFormat: Text.PlainText
                             text: row.modelData.name
                             elide: Text.ElideRight
                             color: view.card.foreground

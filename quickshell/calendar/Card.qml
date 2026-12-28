@@ -129,6 +129,7 @@ FocusScope {
                 id: errorLine
                 objectName: "cardError"
                 visible: !card.c.state.sheet && text !== ""
+                textFormat: Text.PlainText
                 text: card.c.addError
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap

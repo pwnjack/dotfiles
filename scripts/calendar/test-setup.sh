@@ -46,6 +46,22 @@ assert_contains "$(cat "$FAKE_LOG/systemctl.argv")" "--user enable --now calenda
 logs=$(cat "$FAKE_LOG"/*.argv)
 assert_not_contains "$logs" "$secret" "no secret in any argv"
 
+assert_not_contains "$(grep -v -e '--max-time' "$FAKE_LOG/curl.argv")" "PROPFIND" "writable: every request has a time limit"
+
+# The password goes only to iCloud, whatever address a reply names.
+: > "$FAKE_LOG/curl.argv"
+for address in http://caldav.icloud.com/home/ https://icloud.com.example.net/home/ https://caldav.icloud.com@example.net/home/; do
+    out=$(FAKE_CURL_HOME=$address bash "$TEST_DIR/writable.sh" 2>&1); code=$?
+    assert_eq "$code" 1 "writable: refuses $address"
+done
+assert_not_contains "$(cat "$FAKE_LOG/curl.argv")" "/home/" "writable: a refused address is never requested"
+
+# A quote or backslash in a stored value stays inside curl's quoted string.
+printf '%s' 'a"b\c' > "$FAKE_KEYRING/password"; : > "$FAKE_LOG/curl.stdin"
+FAKE_CURL_KEEP=1 bash "$TEST_DIR/writable.sh"
+assert_contains "$(cat "$FAKE_LOG/curl.stdin")" 'user = "me@example.com:a\"b\\c"' "writable: credentials escaped for curl"
+printf '%s' "$secret" > "$FAKE_KEYRING/password"
+
 # A failing request leaves the previous classification untouched.
 printf 'Family\n' > "$CALENDAR_STATE_DIR/readonly"; printf 'Reminders\n' > "$CALENDAR_STATE_DIR/skip"; printf '/old\n' > "$CALENDAR_STATE_DIR/addresses"
 FAKE_CURL_FAIL=/calendars/ bash "$TEST_DIR/writable.sh" 2>/dev/null; code=$?

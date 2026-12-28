@@ -62,6 +62,7 @@ ComboBox {
     palette.highlight: combo.theme.accent
     palette.highlightedText: combo.theme.accentText
     contentItem: Text {
+        textFormat: Text.PlainText
         text: combo.displayText
         color: combo.theme.foreground
         font.pixelSize: 13
@@ -89,6 +90,7 @@ ComboBox {
         highlighted: combo.filterable ? combo.filterIndex === index : combo.highlightedIndex === index
         onHoveredChanged: { if (hovered && combo.filterable) combo.filterIndex = index; }
         contentItem: Text {
+            textFormat: Text.PlainText
             text: choice.modelData.label
             color: choice.highlighted ? combo.theme.accentText : combo.theme.foreground
             font.pixelSize: 13

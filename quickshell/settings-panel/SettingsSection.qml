@@ -19,6 +19,7 @@ ColumnLayout {
     spacing: 7
     Label {
         visible: !!section.title
+        textFormat: Text.PlainText
         text: section.title.toLocaleUpperCase()
         color: section.theme.dim
         font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 0.6
