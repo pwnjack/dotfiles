@@ -26,12 +26,8 @@
 #      unit is not failed, so a daemon without one needs no special case.
 #
 #   2. Package drift — PACKAGES and AUR_PACKAGES arrays parsed out of
-#      install.sh. Both arrays close on a bare `)` at column 0 with no
-#      continuation, which is what the awk state machine below assumes. If a
-#      future edit indents the closing paren or puts a second array entry on
-#      that line, the parser silently stops seeing members past that point — a
-#      silent under-report, not a crash, and worth knowing if this check ever
-#      looks confidently wrong.
+#      install.sh by scripts/lib/install-packages.sh, whose header has the
+#      layout it assumes.
 #
 #   3. D-Bus role ownership — DOCTOR_DBUS_ROLE names one well-known bus name
 #      that only a single process can hold. Only the notification daemon is in
@@ -72,6 +68,9 @@
 #     rejected: it matches full command lines, so `pgrep -f swaync` can match
 #     an unrelated shell invocation that merely mentions "swaync" in its argv.
 #
+
+# shellcheck source=../../lib/install-packages.sh
+source "${BASH_SOURCE[0]%/*}/../../lib/install-packages.sh"
 
 # The single-owner bus name being audited. See the header note on why this
 # stays one value instead of a newline list.
@@ -119,17 +118,9 @@ _svc_unit_failed() {
 }
 
 # _svc_install_packages -> every PACKAGES/AUR_PACKAGES entry in install.sh,
-# one per line, deduplicated. See the header note on the `)`-at-column-0
-# assumption this relies on.
+# one per line, deduplicated.
 _svc_install_packages() {
-    local installer="$DOCTOR_ROOT/install.sh"
-    [ -f "$installer" ] || return 0
-
-    awk '
-        /^(PACKAGES|AUR_PACKAGES)=\(/ { inside = 1; next }
-        inside && /^\)/               { inside = 0; next }
-        inside                        { print }
-    ' "$installer" | sed 's/#.*//' | tr -d '"' | tr ' ' '\n' | sed '/^[[:space:]]*$/d' | sort -u
+    install_packages "$DOCTOR_ROOT/install.sh"
 }
 
 # _svc_is_running <name> -> 0 if a process with that exact `comm` is alive.
