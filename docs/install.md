@@ -95,6 +95,22 @@ git add -A && git commit -m "Describe your change"
 git pull   # pick up updates; the post-merge hook re-renders your settings
 ```
 
+## Undoing an update
+
+Right after a `git pull` that broke something, go back to the version before it:
+
+```bash
+cd ~/.config
+git reset --keep ORIG_HEAD      # refuses rather than overwrite uncommitted edits
+bash scripts/state/overlay.sh sync
+bash scripts/waybar/build-workspaces.sh
+```
+
+Then press `Super + Shift + B`, or log out and in. If the desktop does not
+start, the same commands work from a console (`Ctrl + Alt + F3`). The next
+`git pull` brings the update back. The login screen helper in `/usr/local/bin`
+is a separate copy, which this leaves as it is.
+
 ## Backup and restore
 
 ```bash

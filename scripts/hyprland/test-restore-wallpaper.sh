@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # Tests for scripts/hyprland/restore-wallpaper.sh against a fake awww: it waits
-# for the daemon, but not for longer than it takes to answer, and a daemon that
+# for the daemon to list a monitor, but no longer than that, and a daemon that
 # never answers still gets the wallpaper.
 #
 set -uo pipefail
@@ -13,11 +13,14 @@ trap 'rm -rf "$TMP"' EXIT
 . "$ROOT/scripts/lib/assert.sh"
 
 mkdir -p "$TMP/bin" "$TMP/home/.config/waypaper"
-# awww answers from its READY_AFTER-th query on; sleep is only counted.
+# awww lists a monitor from its READY_AFTER-th query on; until then it fails, or
+# with EMPTY set answers without one. sleep is only counted.
 cat > "$TMP/bin/awww" <<'EOF'
 #!/bin/bash
 echo "$*" >> "$EVENTS"
-[ "$1" != query ] || [ "$(grep -c '^query$' "$EVENTS")" -ge "$READY_AFTER" ]
+[ "$1" = query ] || exit 0
+[ "$(grep -c '^query$' "$EVENTS")" -ge "$READY_AFTER" ] || exit "${EMPTY:-1}"
+echo ': FAKE-1: 2560x1440, scale: 1, currently displaying: color: 000000'
 EOF
 printf '%s\n' '#!/bin/bash' 'echo sleep >> "$EVENTS"' > "$TMP/bin/sleep"
 chmod +x "$TMP/bin/awww" "$TMP/bin/sleep"
@@ -35,6 +38,8 @@ assert_eq "$(cat "$EVENTS")" $'query\n'"img $TMP/wall.jpg" "a ready daemon is no
 restore 3
 assert_eq "$(grep -c '^sleep$' "$EVENTS")" 2 "a starting daemon is waited for"
 assert_eq "$(tail -n1 "$EVENTS")" "img $TMP/wall.jpg" "and then shows the saved wallpaper"
+EMPTY=0 restore 3
+assert_eq "$(grep -c '^sleep$' "$EVENTS")" 2 "a daemon that lists no monitor yet is waited for"
 restore 1000
 assert_eq "$(grep -c '^sleep$' "$EVENTS")" 100 "the wait for a silent daemon ends"
 assert_eq "$(tail -n1 "$EVENTS")" "img $TMP/wall.jpg" "and the wallpaper is tried anyway"
