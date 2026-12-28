@@ -31,6 +31,7 @@ Rectangle {
         anchors.centerIn: parent
         width: Math.min(implicitWidth, pill.width - pill.card.px(24))
         elide: Text.ElideRight
+        textFormat: Text.PlainText
         text: pill.text
         font.strikeout: pill.strikeout
         color: pill.strikeout ? "#e0787a" : pill.card.c.foreground

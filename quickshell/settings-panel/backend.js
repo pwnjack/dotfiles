@@ -1031,7 +1031,7 @@ export async function dispatch(request) {
         return {}
     }
     if (request.op === "calendarStatus") {
-        const runtime = GLib.getenv("CALENDAR_RUNTIME_DIR") || (GLib.getenv("XDG_RUNTIME_DIR") || "/tmp") + "/calendar"
+        const runtime = GLib.getenv("CALENDAR_RUNTIME_DIR") || (GLib.getenv("XDG_RUNTIME_DIR") || `/run/user/${new Gio.Credentials().get_unix_user()}`) + "/calendar"
         let status = null
         try { status = JSON.parse(read(runtime + "/status.json")) } catch (error) { status = null }
         // secret-tool exits 1 with no output for an item that is not stored: that is signed out.

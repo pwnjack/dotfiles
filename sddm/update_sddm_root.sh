@@ -1,4 +1,5 @@
-#!/bin/bash
+#!/bin/bash -p
+# -p: privileged mode, ignores BASH_ENV/ENV/SHELLOPTS/BASHOPTS and imported functions.
 #
 # SDDM Wallpaper Updater (root side)
 # Runs as root via the passwordless sudo rule that setup-sudo.sh installs.
@@ -7,6 +8,10 @@
 # Usage: update_sddm_root.sh [username]
 #   The user defaults to $SUDO_USER, then the first regular user (uid 1000).
 #
+
+# sudo passes the caller's PATH through unless sudoers sets secure_path, and this
+# script runs its tools as root: a user-writable directory must never be searched.
+export PATH=/usr/bin
 
 TARGET_USER="${1:-${SUDO_USER:-$(id -un 1000 2>/dev/null)}}"
 USER_HOME=$(getent passwd "$TARGET_USER" | cut -d: -f6)
@@ -148,8 +153,10 @@ for theme in "${themes_to_update[@]}"; do
     trap 'exit 130' INT
     trap 'exit 143' TERM
 
+    # Bounded: this holds the lock, so a decoder that hangs (a stalled network
+    # mount) would block every later update.
     if "$RUNUSER" -u "$TARGET_USER" -- \
-       ffmpeg -i "$wallpaper" -frames:v 1 -f mjpeg - > "$temporary" 2>/dev/null &&
+       timeout -k 5 60 ffmpeg -nostdin -i "$wallpaper" -frames:v 1 -f mjpeg - > "$temporary" 2>/dev/null &&
        [[ -s "$temporary" ]] && chmod 0644 -- "$temporary"; then
         if mv -f -- "$temporary" "$destination"; then
             temporary=""

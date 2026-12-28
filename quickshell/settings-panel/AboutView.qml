@@ -113,6 +113,7 @@ ColumnLayout {
         }
         Label {
             objectName: "about-" + info.modelData.id + "-value"
+            textFormat: Text.PlainText
             text: info.modelData.value
             color: info.theme.dim; font.pixelSize: 13
             horizontalAlignment: Text.AlignRight

@@ -78,6 +78,15 @@ assert_json_field "$(status)" '.kind' network "a 401 inside a collection id is n
 FAKE_VDIR_ERROR=$'Syncing icloud/x\nerror: HTTP 401' sync_run
 assert_json_field "$(status)" '.kind' auth "a 401 on an error line is an auth failure"
 
+# A connection that never answers must not hold sync.lock for good.
+for command in metasync discover; do
+    [[ $command == metasync ]] || rm -f "$CALENDAR_STATE_DIR/discovered"
+    CALENDAR_VDIR_TIMEOUT=0.3 FAKE_VDIR_HANG=$command timeout 20 bash "$TEST_DIR/sync.sh"
+    assert_json_field "$(status)" '.kind' network "a hanging $command is given up on"
+    assert_json_field "$(status)" '.message' "iCloud took too long to answer" "a hanging $command says so"
+done
+sync_run
+
 # Render only: no network.
 before=$(count vdirsyncer.argv)
 sync_run --render

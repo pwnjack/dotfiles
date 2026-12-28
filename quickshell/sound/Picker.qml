@@ -88,6 +88,7 @@ Column {
             anchors.rightMargin: picker.popover.px(10)
             anchors.verticalCenter: parent.verticalCenter
             elide: Text.ElideRight
+            textFormat: Text.PlainText
             text: row.device.label
             color: picker.popover.foreground
             font.family: picker.popover.monoFont

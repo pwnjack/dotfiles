@@ -318,6 +318,7 @@ FocusScope {
             Text {
                 objectName: "addError"
                 visible: text !== ""
+                textFormat: Text.PlainText
                 text: sheet.card.c.addError
                 color: "#eaa3a4"
                 wrapMode: Text.Wrap
@@ -422,6 +423,7 @@ FocusScope {
                         }
                         Text {
                             visible: sheet.allDayOthers.length > 0
+                            textFormat: Text.PlainText
                             text: "Also that day: " + sheet.allDayOthers.map(e => "● " + e.title).join("  ")
                             color: sheet.card.dim
                             font.family: sheet.card.c.monoFont

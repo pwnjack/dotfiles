@@ -24,6 +24,7 @@ ColumnLayout {
     Label {
         objectName: "startupError"
         visible: !!page.model && !!page.model.error
+        textFormat: Text.PlainText
         text: page.model && page.model.error ? "Could not read startup apps: " + page.model.error : ""
         color: page.theme.warn; font.pixelSize: 13; wrapMode: Text.Wrap; Layout.fillWidth: true
     }
@@ -44,7 +45,7 @@ ColumnLayout {
                 divider: index > 0
                 ColumnLayout {
                     Layout.fillWidth: true; spacing: 2
-                    Label { text: app.modelData.name; color: page.theme.foreground; font.pixelSize: 13; font.weight: Font.Medium; elide: Text.ElideRight; Layout.fillWidth: true }
+                    Label { textFormat: Text.PlainText; text: app.modelData.name; color: page.theme.foreground; font.pixelSize: 13; font.weight: Font.Medium; elide: Text.ElideRight; Layout.fillWidth: true }
                     Label {
                         objectName: "startupStatus-" + app.modelData.id
                         text: [app.modelData.scope, app.modelData.status.label,
@@ -115,6 +116,7 @@ ColumnLayout {
                 divider: index > 0
                 Label {
                     objectName: "session-" + command.index
+                    textFormat: Text.PlainText
                     text: command.modelData
                     color: page.theme.foreground; font.family: "monospace"; font.pixelSize: 12
                     elide: Text.ElideRight; Layout.fillWidth: true

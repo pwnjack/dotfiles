@@ -9,6 +9,7 @@ details in the sections below:
 - `agenda-bar.sh` reads only `agenda.json` and the options. [The bar capsule](#the-bar-capsule).
 - `model.mjs` holds the card's transition table; the card is centred on the monitor, not the capsule. [The card](#the-card).
 - Passwords live only in the keyring and reach vdirsyncer, `curl -K -` and `secret-tool store` on stdin, never in argv. `secret-tool lookup` exits 1 with no output for a missing item, and anything else means the keyring could not be read.
+- Every network step has a time limit, since it runs under `sync.lock`: ten minutes for a vdirsyncer command (`cal_vdirsyncer`), one minute for a request of `writable.sh`. `writable.sh` sends the password only to `https` addresses under `icloud.com`, whatever address a reply names.
 - iCloud writes ORGANIZER as a principal path with `EMAIL=`, so addresses are normalised the same way in `addresses`, `declined.py` and `ics-edit.py`. Declined invitations are hidden through the `declined` rules in `cal.sh list()`, unless `options/calendar-declined` says `enabled`. [Editing and deleting](#editing-and-deleting).
 - iCloud colours arrive as `#RRGGBBAA` and are cut to `#RRGGBB` (Qt reads eight digits as ARGB); the Reminders list is VTODO-only, so `writable.sh` records it in `skip`; read-only calendars come from the PROPFIND probe. [How it works](#how-it-works).
 - khal 0.14.1 exits 2 on an unknown or duplicated `-d` name, and excluding every calendar means no filter.

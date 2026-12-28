@@ -107,6 +107,7 @@ Row {
         Text {
             objectName: "title"
             width: parent.width
+            textFormat: Text.PlainText
             text: header.title
             color: header.card.foreground
             font.family: header.card.monoFont
@@ -116,6 +117,7 @@ Row {
         }
         Text {
             width: parent.width
+            textFormat: Text.PlainText
             text: header.subtitle
             color: header.card.dim
             font.family: header.card.monoFont

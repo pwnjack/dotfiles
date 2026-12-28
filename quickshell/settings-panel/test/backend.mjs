@@ -206,6 +206,7 @@ globalThis.settingsMocks = {
         timeout_add: (_priority,_ms,fn) => { setImmediate(fn); },
     },
     Gio: {
+        Credentials: class { get_unix_user() { return 1000 } },
         AppInfo: {
             get_all: () => appInfos.map(([id, name, show, fields]) => ({get_id: () => id, get_name: () => name, should_show: () => show, get_filename: () => '/usr/share/applications/' + id, get_string: key => fields[key] ?? null})),
             get_all_for_type: type => (appsForType[type] || []).map(([id,name]) => ({get_id: () => id, get_name: () => name})) },
@@ -1648,6 +1649,10 @@ keyringAccount = 'me@icloud.com'
 events = []
 const shown = await dispatch({op:'calendarStatus'})
 assert.equal(shown.calendar.account,'me@icloud.com')
+// Without XDG_RUNTIME_DIR the status is read from the user's own runtime folder, never from /tmp.
+files.set('/run/user/1000/calendar/status.json','{"state":"ok","at":5}')
+assert.deepEqual((await dispatch({op:'calendarStatus'})).calendar.status,{state:'ok',at:5})
+files.delete('/run/user/1000/calendar/status.json')
 assert.deepEqual(shown.calendar.calendars.map(c => [c.name,c.shown]),[['Work',true],['Holidays',true],['Home',false]])
 keyringAccount = ''
 const signedOut = await dispatch({op:'calendarStatus'})

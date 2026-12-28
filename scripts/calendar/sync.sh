@@ -101,12 +101,13 @@ elif ! command -v "$khal" >/dev/null 2>&1; then
     state=failed kind=tool message='Calendar tools not installed'
     rm -f "$cal_runtime/agenda.json"
 else
-    out=''
+    out='' code=0
     stamp=$cal_state/discovered
     if [[ ! -e $stamp || -n $(find "$stamp" -mmin +1440 2>/dev/null) ]]; then
         # discover asks before creating each local folder; the answer is always yes.
         # Not `yes |`: under pipefail, yes's SIGPIPE would fail the pipeline.
-        if out=$(vdirsyncer discover icloud < <(yes 2>/dev/null) 2>&1); then
+        out=$(cal_vdirsyncer discover icloud < <(yes 2>/dev/null) 2>&1) || code=$?
+        if [[ $code == 0 ]]; then
             touch "$stamp"
             # Re-classify the calendars while the collection list is fresh.
             # Best effort: a missing or failing script keeps the previous files.
@@ -115,12 +116,16 @@ else
             state=failed
         fi
     fi
-    if [[ $state == ok ]] && ! out=$( { vdirsyncer metasync && vdirsyncer sync; } 2>&1 ); then state=failed; fi
+    if [[ $state == ok ]]; then
+        out=$( { cal_vdirsyncer metasync && cal_vdirsyncer sync; } 2>&1 ) || { code=$?; state=failed; }
+    fi
     if [[ $state == failed ]]; then
         # Classify on error lines only: progress lines name collections by UUID.
         errs=$({ grep -iE '^[[:space:]]*(error|critical)' <<<"$out" || true; })
         [[ -n $errs ]] || errs=$out
-        if grep -qiE '(^|[^0-9a-z])401([^0-9a-z]|$)|unauthori[sz]ed' <<<"$errs"; then
+        if [[ $code == 124 || $code == 137 ]]; then
+            kind=network message='iCloud took too long to answer'
+        elif grep -qiE '(^|[^0-9a-z])401([^0-9a-z]|$)|unauthori[sz]ed' <<<"$errs"; then
             kind=auth message='Sign-in rejected'
         elif grep -qiE 'name resolution|could not resolve|connection (refused|reset)|timed out|network is unreachable|cannot connect' <<<"$errs"; then
             kind=network message='iCloud is unreachable'

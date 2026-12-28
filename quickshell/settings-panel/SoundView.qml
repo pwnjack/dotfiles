@@ -46,6 +46,7 @@ SettingsSection {
         theme: page.theme
         Label {
             objectName: "soundErrorText"
+            textFormat: Text.PlainText
             text: page.controller.soundError + (page.sound ? " The list below may be out of date." : "")
             color: page.theme.warn; font.pixelSize: 13; wrapMode: Text.Wrap; Layout.fillWidth: true
         }

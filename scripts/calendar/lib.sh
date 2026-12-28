@@ -2,7 +2,7 @@
 # Paths and keyring lookups shared by the calendar scripts. Sourced, never run.
 # Every path has an override so the suites run against a throwaway tree.
 # shellcheck disable=SC2034  # read by the scripts that source this
-cal_runtime=${CALENDAR_RUNTIME_DIR:-${XDG_RUNTIME_DIR:-/tmp}/calendar}
+cal_runtime=${CALENDAR_RUNTIME_DIR:-${XDG_RUNTIME_DIR:-/run/user/$UID}/calendar}
 cal_state=${CALENDAR_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/calendar}
 cal_data=${CALENDAR_DATA:-$HOME/.local/share/calendars/icloud}
 cal_options=${CALENDAR_OPTIONS:-$HOME/.config/options}
@@ -13,6 +13,11 @@ cal_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 # cal_secret <field> — username or password from the keyring; empty when absent.
 cal_secret() { secret-tool lookup service calendar-icloud field "$1" 2>/dev/null || true; }
 cal_account() { cal_secret username; }
+
+# cal_vdirsyncer <args> — vdirsyncer with a time limit (status 124 when it is
+# reached). Its callers hold sync.lock, so a run that hangs on a dead connection
+# would stop every later sync and every event edit until logout.
+cal_vdirsyncer() { timeout -k 10 "${CALENDAR_VDIR_TIMEOUT:-600}" vdirsyncer "$@"; }
 
 # cal_hidden — calendar names hidden from the bar and the card, one per line.
 cal_hidden() {

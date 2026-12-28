@@ -34,6 +34,7 @@ SettingsSection {
         theme: page.theme
         Label {
             objectName: "devicesError"
+            textFormat: Text.PlainText
             text: page.model && page.model.error ? "Could not read devices: " + page.model.error : ""
             color: page.theme.warn; font.pixelSize: 13; wrapMode: Text.Wrap; Layout.fillWidth: true
         }
@@ -67,7 +68,7 @@ SettingsSection {
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 2
-                Label { text: device.modelData.name; color: page.theme.foreground; font.pixelSize: 13; font.weight: Font.Medium; elide: Text.ElideRight; Layout.fillWidth: true }
+                Label { textFormat: Text.PlainText; text: device.modelData.name; color: page.theme.foreground; font.pixelSize: 13; font.weight: Font.Medium; elide: Text.ElideRight; Layout.fillWidth: true }
                 Label { objectName: "device-" + device.modelData.id + "-state"; text: page.stateText(device.modelData); color: page.theme.dim; font.pixelSize: 12 }
             }
             Label {
