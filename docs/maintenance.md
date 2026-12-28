@@ -37,6 +37,16 @@ shell script, then `TEST_STRICT=1 ./test.sh` in an Arch Linux container, from
 a copy of the repo at `~/.config` and as an unprivileged user. The doctor stays local, since
 it inspects the running desktop.
 
+Arch moves whether or not this repo does, so `.github/workflows/upstream.yml`
+runs those checks every Monday against that day's packages, and
+`scripts/upstream/check-packages.sh`, which looks up every package `install.sh`
+asks for in the Arch repos and then the AUR. When a weekly run fails it opens
+an issue titled "Weekly upstream check failed", or comments on the open one.
+A pull request that touches the package list runs the package check too. To
+start a run by hand, use **Run workflow** on the workflow's Actions page. GitHub
+switches off scheduled runs in a public repository after 60 days without
+activity; the same page turns them back on.
+
 ## Troubleshooting
 
 **Colours not updating after `generate-palette.sh`:** the generator writes
