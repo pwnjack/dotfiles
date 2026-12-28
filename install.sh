@@ -153,8 +153,9 @@ PACKAGES=(
     "khal" "vdirsyncer"
     # Headset battery, for scripts/devices/devices.sh
     "headsetcontrol"
-    # Script dependencies. diffutils is cmp, which base does not bring
-    "diffutils" "jq" "ffmpeg" "inotify-tools" "zoxide" "git-delta" "aichat" "shellcheck"
+    # Script dependencies. base brings neither diffutils (cmp) nor less,
+    # the pager of git, delta and bat
+    "diffutils" "less" "jq" "ffmpeg" "inotify-tools" "zoxide" "git-delta" "aichat" "shellcheck"
     # Palette tests render a real image (scripts/theming/test)
     "imagemagick"
     # SpotX repacks Spotify's xpui.spa (scripts/spotify/launch.sh)

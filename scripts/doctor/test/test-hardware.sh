@@ -90,6 +90,7 @@ hw_track "$hw_fixture" "docs/note.txt" "example uses DP-9"
 hw_track "$hw_fixture" "scripts/doctor/checks/hardware.sh" "eDP|DP|HDMI-A pattern DP-9"
 hw_track "$hw_fixture" "quickshell/panel/test/fixture.mjs" "{name:'DP-9'}"
 hw_track "$hw_fixture" "test/test-thing.sh" "fake output HDMI-A-9"
+hw_track "$hw_fixture" "scripts/bar/test-modes.sh" "fake output HDMI-A-9"
 
 # The symlink and the regular file carry the SAME stale name, so the pair
 # isolates the mode test: only the tracked-symlink case may be skipped.
@@ -113,6 +114,7 @@ assert_not_contains "$CHECK_OUT" "README.md" "markdown is skipped — docs carry
 assert_not_contains "$CHECK_OUT" "docs/note.txt" "docs/ is skipped"
 assert_not_contains "$CHECK_OUT" "scripts/doctor/checks/hardware.sh" "the doctor's own tree is skipped"
 assert_not_contains "$CHECK_OUT" "quickshell/panel/test/fixture.mjs" "test fixtures are skipped — they name fake outputs"
+assert_not_contains "$CHECK_OUT" "test-modes.sh" "a test-*.sh suite beside its script is skipped"
 assert_not_contains "$CHECK_OUT" "test/test-thing.sh" "the top-level test/ is skipped too"
 
 # A tracked symlink resolves into generated cache content the user cannot

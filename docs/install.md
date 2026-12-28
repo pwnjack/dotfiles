@@ -36,6 +36,7 @@ git init -b main
 git remote add origin https://github.com/pwnjack/dotfiles.git
 git fetch origin
 git reset origin/main   # marks repo files as tracked without touching them
+git restore .github     # the installer leaves the repo's CI files out
 git config core.hooksPath scripts/hooks   # install.sh sets this only when .git already exists
 ```
 

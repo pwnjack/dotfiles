@@ -58,6 +58,8 @@ if [ "$aur" = 1 ]; then
         && as_user 'paru --version' \
         || { tail -n 30 "$log/aur"; echo "clean-install: could not install paru" >&2; exit 1; }
 fi
+# And a pacman that has never synced, which the installer has to notice.
+rm -f /var/lib/pacman/sync/*
 # A config that is already there has to end up in the backup.
 as_user 'mkdir -p ~/.config/fish && echo "# mine" > ~/.config/fish/config.fish'
 
@@ -85,7 +87,7 @@ fi
 step "Result"
 # Every warning is a defect unless this container is the reason for it: the
 # user has no password for chsh and, without CLEAN_INSTALL_AUR, no AUR helper.
-expected='Missing (AUR )?packages:|Default shell not changed'
+expected='no package database yet|Missing (AUR )?packages:|Default shell not changed'
 [ "$aur" = 1 ] || expected+='|No AUR helper found'
 if grep '⚠' "$log/install" | grep -vE "$expected"; then
     bad "install.sh printed the warnings above"
@@ -122,7 +124,7 @@ else
 fi
 # The doctor reads its targets from git, so ~/.config becomes a checkout the way
 # docs/install.md describes.
-as_user 'cd ~/.config && git init -q -b main && git fetch -q --update-shallow ~/dotfiles HEAD && git reset -q FETCH_HEAD'
+as_user 'cd ~/.config && git init -q -b main && git fetch -q --update-shallow ~/dotfiles HEAD && git reset -q FETCH_HEAD && git restore .github'
 if as_user 'bash ~/.config/doctor.sh' >"$log/doctor" 2>&1; then
     cat "$log/doctor"; ok "the doctor reports no ERROR"
 else
@@ -134,12 +136,6 @@ if [ -z "$changed" ]; then
 else
     echo "$changed"; bad "installing changed the tracked files above"
 fi
-# TEMPORARY
-pacman -Fy >/dev/null 2>&1
-pacman -Fl | awk '$2 ~ /^usr\/bin\/[^\/]+$/ {n=split($2,a,"/"); print a[n], $1}' | sort -u >/tmp/bins
-git config --global --add safe.directory "*"
-(cd "$home/dotfiles" && git ls-files '*.sh' '*.lua' '*.fish' '*.mjs' '*.js' '*.qml' '*.jsonc' '*.json' '*.py' 'scripts/hooks/*' | grep -v test | xargs grep -vhE '^ *(#|//|--)' | grep -oE '[A-Za-z0-9_.-]{3,}' | sort -u) >/tmp/words
-join <(sort -k1,1 /tmp/bins) <(sort /tmp/words) | while read -r b k; do command -v "$b" >/dev/null || echo "NOTINST $b $k"; done
 
 step "Second install"
 fingerprint >"$log/first"

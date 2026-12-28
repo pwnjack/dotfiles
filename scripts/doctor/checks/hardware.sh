@@ -28,9 +28,10 @@
 #   scripts/doctor/ — this file's own pattern below, and its fixtures, are made
 #   of connector names.
 #
-#   test/ directories, top-level or nested — fixtures name fake outputs on
+#   test/ directories, top-level or nested, and test-*.sh suites: fixtures name
+#   fake outputs on
 #   purpose (a second display to disable, an output that disappeared), and
-#   test.sh owns everything under them.
+#   test.sh owns all of them.
 #
 #   Tracked symlinks. Every one of them points into ~/.cache, where the content
 #   is generated — waypaper/config.ini resolves to ~/.cache/waypaper-config.ini,
@@ -132,7 +133,7 @@ check_hardware() {
         printf '%s\n' "$present" | grep -qxF -- "$token" && continue
         warn "$file names $token, which is not an output on this machine" \
              "point $(doctor_q "$DOCTOR_ROOT/$file") at an output this machine has, or remove the name"
-    done < <(git -C "$DOCTOR_ROOT" grep --no-line-number --no-column -IozE "$DOCTOR_DRM_CONNECTOR_RE" -- . ':!*.md' ':!docs/' ':!scripts/doctor/' ':!test/*' ':!*/test/*' 2>/dev/null)
+    done < <(git -C "$DOCTOR_ROOT" grep --no-line-number --no-column -IozE "$DOCTOR_DRM_CONNECTOR_RE" -- . ':!*.md' ':!docs/' ':!scripts/doctor/' ':!test/*' ':!*/test/*' ':(glob,exclude)**/test-*.sh' 2>/dev/null)
 
     ok_if_clean "$before" "no tracked config names a disconnected output"
 }

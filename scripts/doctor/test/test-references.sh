@@ -123,6 +123,13 @@ g="${GONE_OVERRIDE:-$HOME/.config/gone/defaulted.sh}"
 t="$HOME/.config/templated/${id}/x"
 EOF
 
+# Fixture paths in a suite, and a directory .gitignore leaves to its program.
+mkdir -p "$ref_fixture/panel/test"
+echo 'p="$HOME/.config/suite-only/never-exists"' > "$ref_fixture/scripts/test-suite.sh"
+echo 'p="$HOME/.config/suite-only/never-exists"' > "$ref_fixture/panel/test/fixture.mjs"
+echo 'p="$HOME/.config/foreign-app/never-exists"' > "$ref_fixture/scripts/foreign.sh"
+echo '/foreign-app/' > "$ref_fixture/.gitignore"
+
 # The prefix strip must remove only the LEADING ~/.config/, never the last one.
 cat > "$ref_fixture/nested.sh" <<'EOF'
 p="$HOME/.config/scripts/x/.config/y"
@@ -219,6 +226,10 @@ assert_not_contains "$CHECK_OUT" "doctor-prose" \
     "an example path in a check module's own comments is not scanned"
 assert_not_contains "$CHECK_OUT" "doctor-fixture-target.conf" \
     "a fixture .conf under scripts/doctor/ is not walked for source lines"
+
+assert_not_contains "$CHECK_OUT" "suite-only" "test suites and fixtures are not scanned"
+assert_not_contains "$CHECK_OUT" "foreign-app" \
+    "a path in a directory .gitignore leaves out is another program's, not reported"
 
 assert_not_contains "$CHECK_OUT" "themes" \
     "paths holding a variable or a glob are skipped, not reported"
