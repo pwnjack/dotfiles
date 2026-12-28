@@ -69,7 +69,7 @@ assert_json_field "$(status)" '.state' failed "silent failure: state failed"
 assert_json_field "$(status)" '.kind' other "silent failure: kind other"
 assert_json_field "$(status)" '.message' "Sync failed" "silent failure: generic message"
 assert_eq "$(count notify-send)" 3 "silent failure: toast sent"
-tail -n1 "$FAKE_LOG/pkill" | grep -q RTMIN+12 && ok=yes || ok=no
+grep -q RTMIN+12 < <(tail -n1 "$FAKE_LOG/pkill") && ok=yes || ok=no
 assert_eq "$ok" yes "silent failure: Waybar signalled"
 FAKE_VDIR_ERROR=' ' sync_run
 assert_json_field "$(status)" '.message' "Sync failed" "whitespace-only output: generic message"

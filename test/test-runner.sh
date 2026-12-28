@@ -311,8 +311,8 @@ for jobs in 2 1; do
         assert_eq "$(cat "$parallel/events")" $'first-start\nfirst-done\nsecond-start\nsecond-done' 'TEST_JOBS=1 executes suites sequentially'
     fi
     # Every result, including the failure, has an independently measured time.
-    lines=$(printf '%s\n' "$out" | grep -Ec '\([0-9]+\.[0-9]s\)')
-    assert_eq "$lines" 2 "$jobs jobs: each result has its own duration"
+    timed=$(printf '%s\n' "$out" | grep -Ec '\([0-9]+\.[0-9]s\)')
+    assert_eq "$timed" 2 "$jobs jobs: each result has its own duration"
 done
 TEST_JOBS=3 run "$root" --for scripts/doctor/checks/x.sh scripts/waybar/battery.sh
 assert_eq "$RC" 0 'parallel --for preserves the union and successful exit'

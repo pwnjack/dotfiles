@@ -49,7 +49,7 @@ assert_eq "$(stat -c %a "$lib")" "755" "the library is still executable after a 
 
 # A copied source tree stands in for edits: the script reads it via WORKSPACES_SRC.
 SRC="$TMP/src"
-cp -r "$REPO/waybar/workspaces" "$SRC"
+cp -R "$REPO/waybar/workspaces" "$SRC"
 lib2="$TMP/lib2/workspaces.so"
 include2="$TMP/state2/workspaces.jsonc"
 run2() {

@@ -18,9 +18,9 @@ trap 'rm -rf "$tmp"' EXIT
 
 home="$tmp/home" cfg="$tmp/config" cache="$tmp/cache" bin="$tmp/bin" state="$tmp/state"
 mkdir -p "$home" "$cfg/options" "$cfg/scripts" "$cache" "$bin" "$state"
-cp -r "$ROOT/eww" "$cfg/eww"
-cp -r "$ROOT/scripts/desktop-clock" "$cfg/scripts/desktop-clock"
-cp -r "$ROOT/scripts/theming" "$cfg/scripts/theming"
+cp -R "$ROOT/eww" "$cfg/eww"
+cp -R "$ROOT/scripts/desktop-clock" "$cfg/scripts/desktop-clock"
+cp -R "$ROOT/scripts/theming" "$cfg/scripts/theming"
 mkdir -p "$cfg/scripts/lib" && cp "$ROOT/scripts/lib/options.sh" "$cfg/scripts/lib/"
 
 # The stub's "daemon" and "window" are two files under $state. STUB_FAIL_SCREEN
@@ -63,7 +63,7 @@ clock() {
         PATH="$bin:$PATH" bash "$cfg/scripts/desktop-clock/desktop-clock.sh" "$@" 2>&1
 }
 calls() { cat "$state/calls" 2>/dev/null; }
-reset() { rm -f "$state"/*; }
+reset() { rm -f "${state:?}"/*; }
 opt() { printf '%s\n' "$2" > "$cfg/options/$1"; }
 font_scss="$cache/eww/font.scss"
 colors_scss="$cache/wal/eww-colors.scss"
