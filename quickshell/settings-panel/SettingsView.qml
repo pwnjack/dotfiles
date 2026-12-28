@@ -350,7 +350,7 @@ FocusScope {
                             anchors.leftMargin: 14; anchors.rightMargin: 14
                             spacing: 8
                             Text { text: view.glyph("f002a"); font.family: view.iconFont; font.pixelSize: 15; color: view.warn; Accessible.ignored: true }
-                            Label { text: view.controller.problem; color: view.foreground; wrapMode: Text.Wrap; Layout.fillWidth: true; font.pixelSize: 13; Accessible.role: Accessible.AlertMessage }
+                            Label { textFormat: Text.PlainText; text: view.controller.problem; color: view.foreground; wrapMode: Text.Wrap; Layout.fillWidth: true; font.pixelSize: 13; Accessible.role: Accessible.AlertMessage }
                         }
                     }
                     Rectangle {

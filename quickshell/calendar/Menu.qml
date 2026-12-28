@@ -94,6 +94,7 @@ Rectangle {
                 width: tick.x - x - menu.card.px(8)
                 anchors.verticalCenter: parent.verticalCenter
                 elide: Text.ElideRight
+                textFormat: Text.PlainText
                 text: item.modelData.label
                 color: menu.card.c.foreground
                 font.family: menu.card.c.monoFont

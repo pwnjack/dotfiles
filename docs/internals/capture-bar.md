@@ -144,7 +144,8 @@ too. The idle listener (`$lock_timeout`, 30 minutes by default) runs
 key press or a mouse move dismisses that lock without a password. Super+L, the
 power menu and before-sleep ask for the password at once. hyprlock times the
 grace by wall clock, so a suspend inside the window ends it. Sleep waits until
-the session is locked.
+the session is locked. When hypridle is not running nothing would lock before
+sleep, so the power menu's Suspend then runs `lock.sh` itself first.
 
 ## Testing
 

@@ -63,6 +63,7 @@ Item {
         Text {
             anchors.centerIn: parent
             visible: !icon.visible
+            textFormat: Text.PlainText
             text: row.app.initials
             color: row.popover.dim
             font.family: row.popover.monoFont
@@ -78,6 +79,7 @@ Item {
         y: row.popover.px(2)
         width: Math.min(implicitWidth, routeLabel.x - x - row.popover.px(8))
         elide: Text.ElideRight
+        textFormat: Text.PlainText
         text: row.app.name
         color: row.popover.foreground
         font.family: row.popover.monoFont
@@ -130,6 +132,7 @@ Item {
                 // At most about half the row, so the name keeps the rest.
                 width: Math.min(implicitWidth, row.popover.px(130))
                 elide: Text.ElideRight
+                textFormat: Text.PlainText
                 text: row.app.route.label
                 // A requested route shows until the stream follows it.
                 font.italic: row.app.pending
@@ -264,6 +267,7 @@ Item {
                         width: parent.width - row.popover.px(16)
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
+                        textFormat: Text.PlainText
                         text: entry.text
                         color: row.popover.foreground
                         font.family: row.popover.monoFont

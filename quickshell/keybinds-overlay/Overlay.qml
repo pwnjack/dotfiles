@@ -226,6 +226,7 @@ Item {
         anchors.centerIn: flick
         width: Math.min(view.px(640), view.width - 2 * view.sideMargin)
         visible: view.controller.problem !== ""
+        textFormat: Text.PlainText
         text: view.controller.problem
         wrapMode: Text.WordWrap
         horizontalAlignment: Text.AlignHCenter

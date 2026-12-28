@@ -27,7 +27,7 @@ _cal_tools() {
 _cal_account() { secret-tool lookup service calendar-icloud field username 2>/dev/null || true; }
 _cal_timer_enabled() { systemctl --user is-enabled --quiet "$1" 2>/dev/null; }
 _cal_have() { command -v "$1" >/dev/null 2>&1; }
-_cal_status() { cat "${CALENDAR_RUNTIME_DIR:-${XDG_RUNTIME_DIR:-/tmp}/calendar}/status.json" 2>/dev/null || true; }
+_cal_status() { cat "${CALENDAR_RUNTIME_DIR:-${XDG_RUNTIME_DIR:-/run/user/$UID}/calendar}/status.json" 2>/dev/null || true; }
 _cal_now() { date +%s; }
 
 check_calendar() {

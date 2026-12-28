@@ -45,7 +45,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 2
                 Label { text: "Wi-Fi"; color: page.theme.foreground; font.pixelSize: 13; font.weight: Font.Medium; Layout.fillWidth: true }
-                Label { visible: !!page.radio.error; text: page.radio.error || ""; color: page.theme.dim; font.pixelSize: 12; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                Label { visible: !!page.radio.error; textFormat: Text.PlainText; text: page.radio.error || ""; color: page.theme.dim; font.pixelSize: 12; wrapMode: Text.WordWrap; Layout.fillWidth: true }
                 Label { visible: !!page.model?.running && !page.model.wifi.enabled; text: "Wi-Fi is off"; color: page.theme.dim; font.pixelSize: 12 }
             }
             PanelButton { objectName: "networkEditor"; theme: page.theme; text: "Advanced…"; onClicked: page.controller.action("networkEditor") }

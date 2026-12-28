@@ -10,7 +10,7 @@
 #   hidden nothing (the module does no work)
 # An all-day event today shows when no timed one does.
 set -euo pipefail
-runtime=${CALENDAR_RUNTIME_DIR:-${XDG_RUNTIME_DIR:-/tmp}/calendar}
+runtime=${CALENDAR_RUNTIME_DIR:-${XDG_RUNTIME_DIR:-/run/user/$UID}/calendar}
 options=${CALENDAR_OPTIONS:-$HOME/.config/options}
 icon=$'\U000F00ED'
 empty() { echo '{"text":"","class":"empty"}'; exit 0; }

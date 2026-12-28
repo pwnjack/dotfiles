@@ -113,7 +113,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 2
                 Label { objectName: "providerName"; text: page.provider; color: page.theme.foreground; font.pixelSize: 14; font.weight: Font.DemiBold }
-                Label { objectName: "calendarAccount"; text: page.model ? page.model.account : ""; color: page.theme.dim; font.pixelSize: 12
+                Label { objectName: "calendarAccount"; textFormat: Text.PlainText; text: page.model ? page.model.account : ""; color: page.theme.dim; font.pixelSize: 12
                     elide: Text.ElideRight; Layout.fillWidth: true }
             }
         }
@@ -132,6 +132,7 @@ ColumnLayout {
                 spacing: 2
                 Label {
                     objectName: "syncLine"
+                    textFormat: Text.PlainText
                     text: page.model ? page.model.line : ""
                     color: page.failed ? page.theme.warn : page.theme.foreground
                     font.pixelSize: 13
@@ -207,6 +208,7 @@ ColumnLayout {
                 divider: index > 0
                 Rectangle { implicitWidth: 10; implicitHeight: 10; radius: 5; color: calRow.modelData.color || page.theme.accent }
                 Label {
+                    textFormat: Text.PlainText
                     text: calRow.modelData.name
                     color: page.theme.foreground
                     font.pixelSize: 14

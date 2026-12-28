@@ -16,10 +16,15 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 id=$(cal_secret username); pw=$(cal_secret password)
 [[ -n $id && -n $pw ]] || { echo 'No account stored' >&2; exit 1; }
 
+# curl_quote <text> — escaped for a double-quoted value in a curl config.
+curl_quote() { local s=${1//\\/\\\\}; printf '%s' "${s//\"/\\\"}"; }
 # propfind <url> <depth> <props-xml> — the response body on stdout.
 propfind() {
     local body="<?xml version=\"1.0\"?><d:propfind xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:prop>$3</d:prop></d:propfind>"
-    printf 'user = "%s:%s"\n' "$id" "$pw" | curl -sS --fail -K - -X PROPFIND -H "Depth: $2" \
+    # Two of the three addresses come out of a reply, and each gets the password.
+    [[ $1 =~ ^https://([a-z0-9-]+\.)*icloud\.com(\.cn)?(:443)?/ ]] || { echo 'iCloud named an address outside icloud.com' >&2; return 1; }
+    printf 'user = "%s:%s"\n' "$(curl_quote "$id")" "$(curl_quote "$pw")" \
+        | curl -sS --fail --proto '=https' --connect-timeout 15 --max-time 60 -K - -X PROPFIND -H "Depth: $2" \
         -H 'Content-Type: application/xml; charset=utf-8' --data-binary "$body" "$1"
 }
 # xp <xpath> — evaluated against stdin; empty when nothing matches.

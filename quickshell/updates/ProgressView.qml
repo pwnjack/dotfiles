@@ -107,6 +107,7 @@ Column {
             }
             Text {
                 id: a
+                textFormat: Text.PlainText
                 width: parent.width
                 elide: Text.ElideRight
                 color: view.card.dim
@@ -115,6 +116,7 @@ Column {
             }
             Text {
                 id: b
+                textFormat: Text.PlainText
                 width: parent.width
                 opacity: 0
                 elide: Text.ElideRight

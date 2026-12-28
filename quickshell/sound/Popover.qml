@@ -320,6 +320,7 @@ FocusScope {
                 leftPadding: popover.px(4)
                 rightPadding: popover.px(4)
                 elide: Text.ElideRight
+                textFormat: Text.PlainText
                 text: popover.controller.status
                 color: popover.foreground
                 font.family: popover.monoFont

@@ -38,6 +38,7 @@ Rectangle {
                     objectName: card.kind + "Label"
                     width: Math.min(implicitWidth, parent.width)
                     elide: Text.ElideRight
+                    textFormat: Text.PlainText
                     text: !card.controller.ready ? "Sound server not running"
                         : card.device ? card.device.label
                         : card.kind === "output" ? "No output" : "No input"
