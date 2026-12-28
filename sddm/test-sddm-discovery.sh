@@ -49,7 +49,7 @@ rm "$b"
 ln -s "$a" "$home/.config/options/wallpaper"
 assert_eq "$(discover)" "$a" \
     "an entry naming a deleted image falls back to the current-wallpaper link"
-rm "$home/.config/options/wallpaper" "$cache"/*
+rm "$home/.config/options/wallpaper" "${cache:?}"/*
 assert_eq "$(discover; echo "status=$?")" "status=0" \
     "no wallpaper anywhere: empty output and success"
 assert_eq "$(grep -c "'" <<< "$block")" "0" \

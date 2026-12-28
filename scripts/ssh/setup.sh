@@ -101,8 +101,8 @@ elif [ -n "$backup" ] && { [ -e "$backup/.ssh/config" ] || [ -L "$backup/.ssh/co
   failed=1
 else
   # Only a value other than yes conflicts with the tracked one.
-  if grep -iE '^[[:space:]]*AddKeysToAgent([[:space:]]|=|$)' -- "$config" 2>/dev/null \
-      | grep -qviE '^[[:space:]]*AddKeysToAgent[[:space:]]*[= ][[:space:]]*"?yes"?[[:space:]]*$'; then
+  if grep -qviE '^[[:space:]]*AddKeysToAgent[[:space:]]*[= ][[:space:]]*"?yes"?[[:space:]]*$' \
+      < <(grep -iE '^[[:space:]]*AddKeysToAgent([[:space:]]|=|$)' -- "$config" 2>/dev/null); then
     echo "ssh: $config sets AddKeysToAgent; the tracked 'AddKeysToAgent yes' now takes"
     echo "  precedence because ssh uses the first value it reads. To keep yours,"
     echo "  change $repo/ssh/config."

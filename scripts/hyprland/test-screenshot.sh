@@ -30,6 +30,11 @@ export EVENTS="$TMP/events"
 cat > "$TMP/bin/hyprshot" <<'EOF'
 #!/bin/bash
 printf 'hyprshot %s\n' "$*" >> "$EVENTS"
+# The window picker's own client filter, as hyprshot 1.3.0 writes it.
+if [[ "$*" == "-m window"* ]]; then
+    ids=$(hyprctl -j monitors | jq -r 'map(.activeWorkspace.id) | join(",")')
+    hyprctl -j clients | jq -r '[.[] | select(.workspace.id | contains('"$ids"'))] | .[].title' > "$EVENTS.picked" 2>&1
+fi
 [[ " $* " == *" --raw "* ]] && printf 'PNG'
 # A save writes -o/-f, unless the test cancels the selection.
 out="" name=""
@@ -54,7 +59,11 @@ printf 'sleep %s\n' "$*" >> "$EVENTS"
 EOF
 cat > "$TMP/bin/hyprctl" <<'EOF'
 #!/bin/bash
-[ "$*" = 'monitors -j' ] && echo '[{"name":"TEST-2","focused":false},{"name":"TEST-1","focused":true}]'
+case "$*" in
+    'monitors -j') echo '[{"name":"TEST-2","focused":false},{"name":"TEST-1","focused":true}]' ;;
+    '-j monitors') echo '[{"activeWorkspace":{"address":"1","id":1,"type":"normal"}},{"activeWorkspace":{"address":"3","id":3,"type":"normal"}}]' ;;
+    '-j clients') echo '[{"title":"one","workspace":{"address":"1","id":1,"type":"normal"}},{"title":"sidebar","workspace":{"address":"special:aichat","type":"special"}},{"title":"two","workspace":{"address":"2","id":2,"type":"normal"}},{"title":"three","workspace":{"address":"3","id":3,"type":"normal"}}]' ;;
+esac
 EOF
 chmod +x "$TMP/bin/"*
 
@@ -108,6 +117,7 @@ shot region --delay 0
 case "$(cat "$EVENTS")" in sleep*) fail "delay 0 does not sleep" ;; *) pass "delay 0 does not sleep" ;; esac
 shot window
 assert_contains "$(cat "$EVENTS")" "hyprshot -m window " "window target"
+assert_eq "$(cat "$EVENTS.picked")" $'one\nthree' "window: a client on a workspace without an id does not break hyprshot's picker"
 
 shot region --annotate
 assert_eq "$(cat "$EVENTS")" $'hyprshot -m region --raw\nswappy -f - stdin=PNG' "annotate pipes the raw PNG to swappy"

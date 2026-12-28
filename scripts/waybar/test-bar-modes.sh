@@ -80,7 +80,7 @@ else
 fi
 
 # ── layout options ────────────────────────────────────────────────────
-rm -rf "$TMP/opt"; mkdir -p "$TMP/opt"
+rm -rf "${TMP:?}/opt"; mkdir -p "$TMP/opt"
 # layout — margins as "top bottom left right" from the last render
 layout() { jq -r '[.position, .["margin-top"], .["margin-bottom"], .["margin-left"], .["margin-right"], (.output // "none")] | join(" ")' "$TMP/out/bar.jsonc"; }
 css() { tr '\n' ' ' < "$TMP/out/bar.css" | tr -s ' '; }
@@ -137,12 +137,12 @@ assert_eq "$(find "$TMP/out" -name 'bar.*.*' | wc -l)" 0 "no temporary file is l
 config="$TEST_DIR/../../waybar/config.jsonc"
 # shellcheck disable=SC2088 # The literal tilde is present in Waybar's config.
 assert_contains "$(grep '"include"' "$config")" '~/.local/state/waybar/bar.jsonc' "config.jsonc includes the rendered file"
-if sed -n '/^  "\(cpu\|memory\|disk\)": {/,/^  },/p' "$config" | grep -Eq '"format-(normal|warning|critical)"'; then
+if grep -Eq '"format-(normal|warning|critical)"' < <(sed -n '/^  "\(cpu\|memory\|disk\)": {/,/^  },/p' "$config"); then
     fail "config.jsonc must not set the per-state formats bar.jsonc controls"
 else
     pass "config.jsonc leaves the per-state formats to the include"
 fi
-if sed -n '/^  "disk": {/,/^  },/p' "$config" | grep -q '"tooltip-format"'; then
+if grep -q '"tooltip-format"' < <(sed -n '/^  "disk": {/,/^  },/p' "$config"); then
     fail "config.jsonc must not set the disk's tooltip-format bar.jsonc controls"
 else
     pass "config.jsonc leaves the disk's tooltip-format to the include"
@@ -162,7 +162,7 @@ if [ "$(grep -n '@import "../../.cache/wal/colors-waybar.css"' "$style" | cut -d
 else
     fail "bar.css is imported after the palette colours"
 fi
-if sed -n '/^window#waybar {/,/^}/p' "$style" | grep -Eq 'background|border'; then
+if grep -Eq 'background|border' < <(sed -n '/^window#waybar {/,/^}/p' "$style"); then
     fail "style.css must not set the bar's background, border or radius"
 else
     pass "style.css leaves the bar's look to bar.css"
