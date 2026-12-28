@@ -8,13 +8,17 @@
 #   docker run --rm -v "$PWD:/src:ro" archlinux:latest \
 #       bash /src/scripts/ci/clean-install.sh /src
 #
+# With CLEAN_INSTALL_AUR=1 (docker run -e) it installs paru first, so the AUR
+# list is installed too. That compiles packages and takes much longer.
+#
 # Steps: preview on the untouched system (must write nothing), install over one
 # existing config, check the result, install again (must change nothing).
-# There is no Hyprland session, systemd user instance or AUR helper in here;
+# There is no Hyprland session or systemd user instance in here;
 # what needs those is checked on a real desktop (./doctor.sh).
 set -uo pipefail
 
 src=${1:?usage: clean-install.sh <repo>}
+aur=${CLEAN_INSTALL_AUR:-0}
 user=dots
 home=/home/$user
 log=/tmp/clean-install
@@ -48,6 +52,12 @@ git config --global --add safe.directory "$src"
 git config --global --add safe.directory "$src/.git"
 git clone -q --no-hardlinks "$src" "$home/dotfiles" || exit 1
 chown -R "$user:$user" "$home/dotfiles"
+if [ "$aur" = 1 ]; then
+    pacman -S --noconfirm --needed base-devel >"$log/aur" 2>&1 \
+        && as_user 'git clone -q https://aur.archlinux.org/paru-bin.git && cd paru-bin && makepkg -si --noconfirm' >>"$log/aur" 2>&1 \
+        && as_user 'paru --version' \
+        || { tail -n 30 "$log/aur"; echo "clean-install: could not install paru" >&2; exit 1; }
+fi
 # A config that is already there has to end up in the backup.
 as_user 'mkdir -p ~/.config/fish && echo "# mine" > ~/.config/fish/config.fish'
 
@@ -73,8 +83,11 @@ else
 fi
 
 step "Result"
-# Every warning is a defect unless this container is the reason for it.
-if grep '⚠' "$log/install" | grep -vE 'Missing (AUR )?packages:|No AUR helper found|Default shell not changed'; then
+# Every warning is a defect unless this container is the reason for it: the
+# user has no password for chsh and, without CLEAN_INSTALL_AUR, no AUR helper.
+expected='Missing (AUR )?packages:|Default shell not changed'
+[ "$aur" = 1 ] || expected+='|No AUR helper found'
+if grep '⚠' "$log/install" | grep -vE "$expected"; then
     bad "install.sh printed the warnings above"
 else
     ok "no unexpected warnings"
@@ -84,6 +97,17 @@ if [ -z "$missing" ]; then
     ok "every entry of PACKAGES is installed"
 else
     echo "$missing"; bad "packages above are not in the Arch repositories"
+fi
+if [ "$(stat -c %a "$home/.config/.env")" = 600 ]; then
+    ok "the API keys file is private"
+else
+    bad "the API keys file (.env) is readable by others"
+fi
+# Hyprland refuses to parse without a runtime directory.
+if as_user 'mkdir -m 700 -p /tmp/run && XDG_RUNTIME_DIR=/tmp/run Hyprland --verify-config' >"$log/hyprland" 2>&1; then
+    ok "Hyprland accepts the installed config"
+else
+    tail -n 40 "$log/hyprland"; bad "Hyprland rejects the installed config"
 fi
 dangling=$(find "$home/.config" -xtype l)
 if [ -z "$dangling" ]; then
@@ -98,7 +122,7 @@ else
 fi
 # The doctor reads its targets from git, so ~/.config becomes a checkout the way
 # docs/install.md describes.
-as_user 'cd ~/.config && git init -q -b main && git fetch -q ~/dotfiles HEAD && git reset -q FETCH_HEAD'
+as_user 'cd ~/.config && git init -q -b main && git fetch -q --update-shallow ~/dotfiles HEAD && git reset -q FETCH_HEAD'
 if as_user 'bash ~/.config/doctor.sh' >"$log/doctor" 2>&1; then
     cat "$log/doctor"; ok "the doctor reports no ERROR"
 else
@@ -113,6 +137,7 @@ fi
 # TEMPORARY
 pacman -Fy >/dev/null 2>&1
 pacman -Fl | awk '$2 ~ /^usr\/bin\/[^\/]+$/ {n=split($2,a,"/"); print a[n], $1}' | sort -u >/tmp/bins
+git config --global --add safe.directory "*"
 (cd "$home/dotfiles" && git ls-files '*.sh' '*.lua' '*.fish' '*.mjs' '*.js' '*.qml' '*.jsonc' '*.json' '*.py' 'scripts/hooks/*' | grep -v test | xargs grep -vhE '^ *(#|//|--)' | grep -oE '[A-Za-z0-9_.-]{3,}' | sort -u) >/tmp/words
 join <(sort -k1,1 /tmp/bins) <(sort /tmp/words) | while read -r b k; do command -v "$b" >/dev/null || echo "NOTINST $b $k"; done
 

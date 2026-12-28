@@ -443,8 +443,13 @@ fi
 
 # API keys template
 if [ ! -f "$CONFIG_DIR/.env" ] && [ -f "$CONFIG_DIR/.env.example" ]; then
-    execute cp "$CONFIG_DIR/.env.example" "$CONFIG_DIR/.env"
+    execute install -m 600 "$CONFIG_DIR/.env.example" "$CONFIG_DIR/.env"
     success "Created $CONFIG_DIR/.env from template (add your API keys there)"
+fi
+
+# It holds keys, so nobody else reads it; earlier installs created it world-readable.
+if [ -f "$CONFIG_DIR/.env" ] && [ ! -L "$CONFIG_DIR/.env" ]; then
+    execute chmod go-rwx "$CONFIG_DIR/.env"
 fi
 
 # Set fish as default shell

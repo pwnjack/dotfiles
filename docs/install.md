@@ -19,6 +19,12 @@ cd ~/dotfiles
 ./install.sh            # interactive; use --dry-run to preview
 ```
 
+Installing the missing packages also upgrades the system (`pacman -Syu`), since
+Arch does not support adding packages to a half-updated one. `--yes` answers
+yes to every question except the optional agent harness; `sudo` and `chsh` can
+still ask for your password. If an AUR package fails to build, the rest of the
+setup continues, and running the installer again retries it.
+
 Log out and select Hyprland from your display manager.
 
 To keep `~/.config` itself under git afterwards (this repo is designed to
