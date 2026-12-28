@@ -1,0 +1,11 @@
+# Workflows pin actions to a full commit, since a tag can be moved. This keeps
+# the pins, and the version comments beside them, current.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

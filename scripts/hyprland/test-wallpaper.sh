@@ -213,9 +213,22 @@ exit 1
     for name, code in [('a', 1), ('b', 0)]:
         directory = config / name
         directory.mkdir()
-        executable(directory / 'apply_wal_colors.sh', f'echo {name} >> "$FIXTURE/components"\nexit {code}\n')
+        # Each waits for the other, so a driver running them in turn fails; the
+        # first reports last and leaves a child holding its output open.
+        other = 'b' if name == 'a' else 'a'
+        executable(directory / 'apply_wal_colors.sh', f'''touch "$FIXTURE/up-{name}"
+for ((i = 0; i < 100; i++)); do [ -e "$FIXTURE/up-{other}" ] && break; sleep .05; done
+[ -e "$FIXTURE/up-{other}" ] || exit 1
+[ {name} = b ] || {{ sleep .2; sleep 5 & }}
+echo "{name} out"; echo "{name} err" >&2
+exit {code}
+''')
+    begun = time.monotonic()
     result = subprocess.run(['bash', str(root / 'scripts/theming/apply-wal.sh')], env=env, capture_output=True)
     assert result.returncode == 1
-    assert (base / 'components').read_text() == 'a\nb\n'
-    print('ok: driver attempts all components and preserves failure status')
+    assert time.monotonic() - begun < 4
+    assert result.stdout == b'a out\nb out\n', result.stdout
+    assert result.stderr == (b'a err\napply-wal: a/apply_wal_colors.sh failed\nb err\n'
+                             b'apply-wal: 1 component(s) failed\n'), result.stderr
+    print('ok: driver runs all components at once, reports them in order and preserves failure status')
 PY

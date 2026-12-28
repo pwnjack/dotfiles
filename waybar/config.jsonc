@@ -360,12 +360,12 @@
 
   // Media
   "custom/media": {
-    // Local controls signal an immediate refresh. Five seconds is the fallback
-    // for changes initiated inside a player, avoiding one shell pipeline/sec.
-    "interval": 5,
-    "signal": 10,
+    // Continuous: the script follows the players and prints a line when the
+    // track or its state changes, so there is no "interval".
+    // restart-interval only revives it.
+    "exec": "~/.config/scripts/hyprland/mediaexec.sh --follow",
     "return-type": "json",
-    "exec": "~/.config/scripts/hyprland/mediaexec.sh",
+    "restart-interval": 5,
     // A left click opens the media card on the player whose title is
     // displayed. The other bindings are transport controls and go through
     // mediactl.sh, so they act on that player too -- bare playerctl would

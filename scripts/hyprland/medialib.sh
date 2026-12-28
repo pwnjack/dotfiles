@@ -46,12 +46,12 @@ _media_snapshot_all() {
         2>/dev/null
 }
 
-# Echoes the winning line (five MEDIA_SEP-separated fields), or nothing when no
-# player is on the bus. Fields may contain spaces; only a newline inside a
+# Reads one line per player on stdin and echoes the winning line (five
+# MEDIA_SEP-separated fields), or nothing when there is none. Fields may contain spaces; only a newline inside a
 # title would confuse this, and no player emits one.
 # Everything is `local`: this file is sourced, and a bare `status` or `title`
 # would otherwise land in the caller's namespace.
-media_snapshot() {
+media_pick() {
     local line state title first="" titled="" playing=""
 
     while IFS= read -r line; do
@@ -67,13 +67,16 @@ media_snapshot() {
         [ -z "$first" ] && first="$line"
         [ -n "$title" ] && [ -z "$titled" ] && titled="$line"
         [ "$state" = "Playing" ] && [ -z "$playing" ] && playing="$line"
-    done < <(_media_snapshot_all)
+    done
 
     for line in "$titled" "$playing" "$first"; do
         [ -n "$line" ] && printf '%s\n' "$line" && return 0
     done
     return 1
 }
+
+# The winner among the players on the bus now.
+media_snapshot() { media_pick < <(_media_snapshot_all); }
 
 # Just the player name of the winner, for `playerctl -p`.
 media_player() {

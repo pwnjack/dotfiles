@@ -13,7 +13,8 @@ chips switches which one the card shows and controls.
 | Piece | Owns |
 | --- | --- |
 | `scripts/hyprland/medialib.sh` | Which player the bar shows, its middle click and scroll act on, and the card opens on. One rule, in its header. |
-| `scripts/hyprland/media-popover.sh` | The launch: toggles a running card, exits 0 when no player is on the bus, otherwise passes `media_player`'s answer on as `MEDIA_PLAYER` and signals Waybar, whose text can be five seconds old, to show that answer too. |
+| `scripts/hyprland/media-popover.sh` | The launch: toggles a running card, exits 0 when no player is on the bus, otherwise passes `media_player`'s answer on as `MEDIA_PLAYER`. |
+| `scripts/hyprland/mediaexec.sh --follow` | The bar's text: one process per bar that prints a line when the chosen player or its track changes. |
 | Quickshell's MPRIS service | The players and everything read from them. There is no script and no poll of `playerctl` behind the card. |
 | `model.mjs` | Every decision, as pure functions: which player matches `MEDIA_PLAYER`, the texts and times, whether the seek row shows and takes input, which buttons are on, the chips, which art URLs are loaded, where a seek lands. Free of I/O and of the clock. |
 | `shell.qml` | The controller: holds the shown player and its position, and is the only thing that calls a player (`togglePlaying`, `next`, `previous`, `position`). |
@@ -52,10 +53,10 @@ chips switches which one the card shows and controls.
   A thumb still held when the track changes (`view().track`: the player's
   track id, the title and the length) is dropped, and its release seeks
   nothing.
-- **The bar is told at once.** On the shown player's `playbackStateChanged`
-  and `postTrackChanged` the controller signals Waybar (`RTMIN+10`), the same
-  signal `mediactl.sh` sends, so the bar does not wait for its five-second
-  fallback.
+- **The bar follows the players itself.** `mediaexec.sh --follow` waits on
+  `playerctl --follow`, so neither the card nor `mediactl.sh` signals Waybar.
+  playerctl does not report one of several players quitting, so with two or
+  more on the bus the choice is checked again every five seconds.
 - **When the shown player leaves the bus** the card moves to another one;
   when the last one leaves, it closes, and a click during that fade does not
   bring it back: `toggle` reopens a fading card only while a player exists.
