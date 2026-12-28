@@ -37,6 +37,20 @@ shell script, then `TEST_STRICT=1 ./test.sh` in an Arch Linux container, from
 a copy of the repo at `~/.config` and as an unprivileged user. The doctor stays local, since
 it inspects the running desktop.
 
+A second workflow, `.github/workflows/install.yml`, runs `install.sh` as a new
+user would, in an Arch container with only git and sudo, and fails on an
+unexpected warning, a dangling symlink, a config Hyprland rejects, a doctor
+ERROR or a second run that changes anything. It skips changes that only touch
+docs or screenshots. To run it here (it downloads several GB):
+
+```bash
+docker run --rm -v "$PWD:/src:ro" archlinux:latest \
+    bash /src/scripts/ci/clean-install.sh /src
+```
+
+Add `-e CLEAN_INSTALL_AUR=1` before the image name to install the AUR packages
+too, which takes much longer. The graphical session itself is not covered.
+
 Arch moves whether or not this repo does, so `.github/workflows/upstream.yml`
 runs those checks every Monday against that day's packages, and
 `scripts/upstream/check-packages.sh`, which looks up every package `install.sh`

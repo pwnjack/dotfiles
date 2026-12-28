@@ -22,6 +22,11 @@
 #   this the doctor's loudest finding is itself: sixteen errors, every one of
 #   them a line in its own test file.
 #
+#   Tests (test/ directories and test-*.sh) — their paths are fixtures.
+#
+#   Top-level entries .gitignore leaves out — ~/.config/autostart exists only
+#   once something is added to it, and restoring it is not this repo's job.
+#
 #   Tracked symlinks. In this repo a tracked symlink always points into
 #   ~/.cache, so its content is written by the palette hooks or waypaper, not by
 #   this repo. A dangling reference in there is not something the user can fix
@@ -116,6 +121,15 @@ _ref_unresolvable() {
     return 1
 }
 
+# _ref_foreign <root-relative-path>
+# True when .gitignore leaves out the whole top-level entry the path is in. It
+# is then another program's (~/.config/autostart, ~/.config/spotify) and this
+# repo cannot have lost it. The trailing slash makes git read it as a directory
+# although it does not exist.
+_ref_foreign() {
+    git -C "$DOCTOR_ROOT" check-ignore -q -- "${1%%/*}/" 2>/dev/null
+}
+
 # _ref_source_targets <file>
 # The right-hand side of every `source =` line, with any inline comment and
 # trailing whitespace removed.
@@ -207,10 +221,11 @@ _ref_check_literals() {
 
         full="$DOCTOR_ROOT/$rel"
         [ -e "$full" ] && continue
+        _ref_foreign "$rel" && continue
 
         warn "$file references ~/.config/$rel, which does not exist" \
              "restore $(doctor_q "$full"), or drop the reference from $(doctor_q "$DOCTOR_ROOT/$file")"
-    done < <(git -C "$DOCTOR_ROOT" grep --no-line-number --no-column -IozE "$DOCTOR_REF_PATTERN" -- . ':!docs/' ':!scripts/doctor/' ':!*.md' 2>/dev/null)
+    done < <(git -C "$DOCTOR_ROOT" grep --no-line-number --no-column -IozE "$DOCTOR_REF_PATTERN" -- . ':!docs/' ':!scripts/doctor/' ':!*.md' ':!test/*' ':!*/test/*' ':(glob,exclude)**/test-*.sh' 2>/dev/null)
 }
 
 # _ref_check_palette_cache — the generator's slots and roles, and the generated

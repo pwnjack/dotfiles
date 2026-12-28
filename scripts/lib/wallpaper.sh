@@ -38,7 +38,7 @@ wallpaper_record() {
 
 # wallpaper_from_query <awww-query-output> -> image path, empty when none.
 #
-# awww query prints one line per monitor: ": DP-1: 2560x1440, ... image: /path".
+# awww query prints one line per monitor: ": <output>: 2560x1440, ... image: /path".
 wallpaper_from_query() {
     local monitor line first=""
     monitor=$(wallpaper_main_monitor)

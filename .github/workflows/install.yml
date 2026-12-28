@@ -1,0 +1,53 @@
+# Runs install.sh in an Arch container that has nothing but git and sudo, as a
+# new user would, and checks the result (scripts/ci/clean-install.sh). It
+# downloads the whole package list, so a push or pull request that only touches
+# docs or screenshots skips it. The AUR packages take much longer and break for
+# reasons of their own, so they are installed only when a caller asks (`aur`).
+name: install
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', 'screenshots/**', '**.md']
+  pull_request:
+    paths-ignore: ['docs/**', 'screenshots/**', '**.md']
+  workflow_dispatch:
+    inputs:
+      aur:
+        description: Install the AUR packages too
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      aur:
+        description: Install the AUR packages too
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# The workflow name is the caller's when called, so a push never cancels the
+# weekly run.
+concurrency:
+  group: install-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  clean-install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # docker run rather than a job container: the runner's own steps would
+      # put a workspace and tools into the system under test.
+      - name: Install on a clean system
+        env:
+          CLEAN_INSTALL_AUR: ${{ inputs.aur && '1' || '0' }}
+        run: >-
+          docker run --rm -e CLEAN_INSTALL_AUR
+          -v "$GITHUB_WORKSPACE:/src:ro" archlinux:latest
+          bash /src/scripts/ci/clean-install.sh /src
