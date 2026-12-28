@@ -8,6 +8,37 @@ notifications, terminal, lock screen and apps all re-theme themselves.
 ![Hyprland](https://img.shields.io/badge/Hyprland-0.55+-blue)
 ![License](https://img.shields.io/badge/License-GPL--3.0--or--later-blue)
 
+## Highlights
+
+- **[Automatic theming](docs/guide.md#wallpaper-colours).** One palette, drawn from
+  the wallpaper, colours the whole desktop, down to Neovim, Discord, Spotify
+  and the browser.
+- **A bar that opens up.** Click it for the
+  [calendar](docs/calendar.md), [weather](docs/internals/weather-card.md),
+  [media](docs/internals/media-card.md), [sound](docs/internals/sound-popover.md)
+  and [updates](docs/updates.md) cards.
+- **[Settings panel](docs/settings-panel.md).** Displays, network, sound, looks
+  and default apps in one searchable place, with no config files to edit.
+- **[Shortcuts overlay](docs/keybinds-overlay.md).** Every keybinding on one
+  screen; type to filter.
+- **[Wallpaper carousel](docs/wallpaper-carousel.md).** Browse full-screen,
+  press Enter, and the colours follow.
+- **[Capture bar](docs/capture.md).** Screenshots, screen recording, and copying
+  text or QR codes straight off the screen.
+- **[Checks itself](docs/guide.md#maintenance).** `./doctor.sh` finds what is
+  broken on the live desktop, and the test suites run on every pull request.
+
+## Screenshots
+
+Each wallpaper re-themes the whole desktop: bar, borders and terminals.
+
+| | |
+|---|---|
+| ![Cosy retreat](screenshots/cosy-1.webp) | ![Cosy retreat, terminals](screenshots/cosy-2.webp) |
+| ![Northern lights](screenshots/aurora-1.webp) | ![Northern lights, terminals](screenshots/aurora-2.webp) |
+| ![Synthwave](screenshots/synthwave-1.webp) | ![Synthwave, terminals](screenshots/synthwave-2.webp) |
+| ![Lakeside knight](screenshots/lake-1.webp) | ![Lakeside knight, terminals](screenshots/lake-2.webp) |
+
 ## Install
 
 On a fresh Arch Linux or CachyOS system, logged in as your normal user:
@@ -37,38 +68,10 @@ you have no login manager, type `start-hyprland` in the console.
 | `Super + I` | Settings |
 | `Super + H` | Every shortcut, searchable |
 
-## Cards on the bar
+## Documentation
 
-Click one of these on the bar to open its card; a click outside closes it.
-
-| Click | Card |
-|---|---|
-| Clock or next event | [Calendar](docs/calendar.md): your iCloud events by month, week or day; add, edit and delete them |
-| Weather | [Weather](docs/internals/weather-card.md): the next 21 hours and up to seven days |
-| Track title | [Media](docs/internals/media-card.md): album art, seek bar and playback controls, with a switch between players |
-| Volume icon | [Sound](docs/internals/sound-popover.md): output and input devices, volume per app, and which output each app plays on |
-| Pending updates | [Updates](docs/updates.md): what is waiting, and a button that installs repository and Flatpak updates |
-
-Two need a one-time setup: the calendar an
-[iCloud sign-in](docs/calendar.md#setup), and the update button
-[permission to run](docs/updates.md#setting-it-up).
-
-## Screenshots
-
-Each wallpaper re-themes the whole desktop: bar, borders and terminals.
-
-| | |
-|---|---|
-| ![Cosy retreat](screenshots/cosy-1.webp) | ![Cosy retreat, terminals](screenshots/cosy-2.webp) |
-| ![Northern lights](screenshots/aurora-1.webp) | ![Northern lights, terminals](screenshots/aurora-2.webp) |
-| ![Synthwave](screenshots/synthwave-1.webp) | ![Synthwave, terminals](screenshots/synthwave-2.webp) |
-| ![Lakeside knight](screenshots/lake-1.webp) | ![Lakeside knight, terminals](screenshots/lake-2.webp) |
-
-## More
-
-- [Guide](docs/guide.md) — every feature, customisation, troubleshooting,
-  maintenance, and links to a deep dive for each component
-- [All keybindings](docs/keybindings.md)
+Everything else is in **[docs/](docs/README.md)**: each feature in detail,
+customisation, maintenance and troubleshooting.
 
 ## License
 

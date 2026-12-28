@@ -1,30 +1,7 @@
 # Guide
 
-Everything beyond the [README](../README.md): how the pieces fit, day-to-day use,
-customisation and maintenance. Keybindings have their own generated page,
-[keybindings.md](keybindings.md).
-
-Deep dives, one per component:
-
-- [Settings panel](settings-panel.md) (`Super + I`)
-- [Capture bar](capture.md): screenshots and screen recording (`Super + Shift + S`)
-- [Calendar](calendar.md): iCloud events on the bar and in a card (`Super + Shift + E`)
-- [Wallpaper carousel](wallpaper-carousel.md) (`Super + Ctrl + W`)
-- [Keybindings overlay](keybinds-overlay.md) (`Super + H`)
-- [Update card](updates.md): the bar's updates module
-- [Native workspace module](workspaces-native.md): the bar's workspace dots
-- [Spotify](spotify.md): SpotX ad-blocking and the wallpaper theme
-- [Virtual surround](virtual-surround.md): 7.1 for headphones
-- [SDDM greeter sync](../sddm/README.md): the login screen follows the wallpaper
-- [WoW / Battle.net](gaming-wow.md): gaming setup notes
-
-The design notes and traps behind each piece (theming, the machine-state
-overlay, options, the doctor, the desktop clock, night light, default
-applications and more) are in [internals/](internals/). The bar's cards that
-have no page above are described there too: the
-[weather card](internals/weather-card.md), the
-[media card](internals/media-card.md) and the
-[sound popover](internals/sound-popover.md).
+How the pieces fit, day-to-day use, customisation and maintenance. Every other
+page is listed in the [documentation index](README.md).
 
 ## Core stack
 
