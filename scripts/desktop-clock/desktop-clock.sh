@@ -45,7 +45,7 @@ ew() { eww --config "$eww_dir" "$@" </dev/null 9>&-; }
 
 daemon_up() { ew ping >/dev/null 2>&1; }
 
-clock_open() { ew active-windows 2>/dev/null | grep -q ': clock$'; }
+clock_open() { grep -q ': clock$' < <(ew active-windows 2>/dev/null); }
 
 start_daemon() {
     local _

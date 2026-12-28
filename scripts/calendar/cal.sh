@@ -174,7 +174,7 @@ find_event() {
     local dir file
     dir=$(calendar_dir "$1") || return 1
     while IFS= read -r -d '' file; do
-        if sed -e ':a' -e 'N' -e '$!ba' -e 's/\r\{0,1\}\n[ \t]//g' "$file" | grep -qxF -e "UID:$2" -e "UID:$2"$'\r'; then printf '%s' "$file"; return 0; fi
+        if grep -qxF -e "UID:$2" -e "UID:$2"$'\r' < <(sed -e ':a' -e 'N' -e '$!ba' -e 's/\r\{0,1\}\n[ \t]//g' "$file"); then printf '%s' "$file"; return 0; fi
     done < <(find "$dir" -maxdepth 1 -name '*.ics' -print0)
     return 1
 }
