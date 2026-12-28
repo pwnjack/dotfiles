@@ -5,6 +5,7 @@
 #
 # Usage: ./install.sh [options]
 #   --dry-run    Show what would be done without making changes
+#   --yes        Answer yes to the package and shell prompts (unattended install)
 #   --no-backup  Skip creating backups of existing configs
 #   --help       Show this help message
 #
@@ -22,15 +23,17 @@ DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_DIR="$HOME/.config"
 BACKUP_DIR="$HOME/.config-backup-$(date +%Y%m%d-%H%M%S)"
 DRY_RUN=false
+ASSUME_YES=false
 NO_BACKUP=false
 
 # Parse arguments
 while [[ $# -gt 0 ]]; do
     case $1 in
         --dry-run) DRY_RUN=true; shift ;;
+        --yes) ASSUME_YES=true; shift ;;
         --no-backup) NO_BACKUP=true; shift ;;
         -h|--help)
-            sed -n '3,9p' "$0" | sed 's/^# \{0,1\}//'
+            sed -n '3,10p' "$0" | sed 's/^# \{0,1\}//'
             exit 0
             ;;
         *) echo "install: unknown option '$1'" >&2; exit 2 ;;
@@ -48,6 +51,18 @@ execute() {
     else
         "$@"
     fi
+}
+
+# confirm QUESTION -> 0 when the answer is y. --yes answers by itself; no
+# terminal and no answer means no.
+confirm() {
+    if [ "$ASSUME_YES" = true ]; then
+        echo "$1 (y/N) y"
+        return 0
+    fi
+    read -p "$1 (y/N) " -n 1 -r || true
+    echo
+    [[ $REPLY =~ ^[Yy]$ ]]
 }
 
 check_dependency() {
@@ -73,9 +88,14 @@ echo -e "${NC}"
 # Check if running on Arch-based system
 if [ ! -f /etc/arch-release ]; then
     warning "This script is designed for Arch-based systems"
-    read -p "Continue anyway? (y/N) " -n 1 -r || true
-    echo
-    [[ ! $REPLY =~ ^[Yy]$ ]] && exit 0
+    confirm "Continue anyway?" || exit 0
+fi
+
+# makepkg and the AUR helpers refuse root, and root's ~/.config is not the
+# desktop user's.
+if [ "$(id -u)" -eq 0 ]; then
+    echo "install: run this as your own user, not root (it asks for sudo itself)" >&2
+    exit 1
 fi
 
 # ------------------------------------------------------------------
@@ -158,7 +178,25 @@ AUR_PACKAGES=(
     "kripton-theme-git"      # default GTK theme (defaults/gtk-*/settings.ini)
 )
 
+# --yes also has to reach the package managers, which ask their own questions.
+PACMAN_FLAGS=(--needed)
+[ "$ASSUME_YES" = false ] || PACMAN_FLAGS+=(--noconfirm)
+
 info "Checking system dependencies..."
+# Without a sync database (a system that never ran pacman -Sy) pacman -Si knows
+# no package at all, and every name would be taken for an AUR one.
+if ! pacman -Si pacman >/dev/null 2>&1; then
+    warning "pacman has no package database yet"
+    if [ "$DRY_RUN" = true ]; then
+        execute sudo pacman -Sy
+        warning "Without it this preview lists repo packages as AUR ones"
+    elif confirm "Download it now (sudo pacman -Sy)?"; then
+        sudo pacman -Sy
+    else
+        echo "install: run 'sudo pacman -Syu' first, then start again" >&2
+        exit 1
+    fi
+fi
 MISSING_PACMAN=()
 MISSING_AUR=("${AUR_PACKAGES[@]}")
 # pacman -T prints the names not installed (a providing package counts), in
@@ -175,10 +213,13 @@ done < <(pacman -T -- "${PACKAGES[@]}" || true)
 
 if [ ${#MISSING_PACMAN[@]} -gt 0 ]; then
     warning "Missing packages: ${MISSING_PACMAN[*]}"
-    read -p "Install missing packages? (y/N) " -n 1 -r || true
-    echo
-    if [[ $REPLY =~ ^[Yy]$ ]]; then
-        execute sudo pacman -S --needed "${MISSING_PACMAN[@]}"
+    # -Syu, not -S: a stale database names package files the mirrors no longer
+    # have, and Arch does not support installing against a half-updated system.
+    if confirm "Update the system and install missing packages?"; then
+        if ! execute sudo pacman -Syu "${PACMAN_FLAGS[@]}" "${MISSING_PACMAN[@]}"; then
+            echo "install: pacman failed (see above); no configs were changed. Fix it and start again" >&2
+            exit 1
+        fi
         success "Packages installed"
     else
         warning "Skipping package installation - some features may not work"
@@ -199,12 +240,14 @@ done
 if [ ${#STILL_MISSING_AUR[@]} -gt 0 ]; then
     warning "Missing AUR packages: ${STILL_MISSING_AUR[*]}"
     if command -v paru >/dev/null 2>&1 || command -v yay >/dev/null 2>&1; then
-        read -p "Install missing AUR packages? (y/N) " -n 1 -r || true
-        echo
-        if [[ $REPLY =~ ^[Yy]$ ]]; then
+        if confirm "Install missing AUR packages?"; then
             AUR_HELPER=$(command -v paru || command -v yay)
-            execute "$AUR_HELPER" -S --needed "${STILL_MISSING_AUR[@]}"
-            success "AUR packages installed"
+            # One package that no longer builds must not cost the whole setup.
+            if execute "$AUR_HELPER" -S "${PACMAN_FLAGS[@]}" "${STILL_MISSING_AUR[@]}"; then
+                success "AUR packages installed"
+            else
+                warning "Some AUR packages did not install - run ./install.sh again to retry"
+            fi
         fi
     else
         warning "No AUR helper found (paru/yay). Install manually: ${STILL_MISSING_AUR[*]}"
@@ -380,7 +423,9 @@ if command -v claude >/dev/null 2>&1 || command -v codex >/dev/null 2>&1; then
         info "AI agent harness (opt-in) would do:"
         bash "$HARNESS_DIR/setup.sh" --dry-run || warning "Agent harness dry run reported a problem (see above)"
     else
-        read -p "Install the AI agent harness (Claude Code/Codex skills, instructions, plugins)? (y/N) " -n 1 -r || true
+        # Not confirm: --yes must not accept the owner's personal harness.
+        REPLY=
+        [ "$ASSUME_YES" = true ] || read -p "Install the AI agent harness (Claude Code/Codex skills, instructions, plugins)? (y/N) " -n 1 -r || true
         echo
         if [[ $REPLY =~ ^[Yy]$ ]]; then
             bash "$HARNESS_DIR/setup.sh" || warning "Agent harness setup reported a problem (see above)"
@@ -403,11 +448,13 @@ fi
 # Set fish as default shell
 if check_dependency "fish"; then
     if [ "$SHELL" != "$(command -v fish)" ]; then
-        read -p "Set fish as default shell? (y/N) " -n 1 -r || true
-        echo
-        if [[ $REPLY =~ ^[Yy]$ ]]; then
-            execute chsh -s "$(command -v fish)"
-            success "Fish set as default shell (logout to apply)"
+        if confirm "Set fish as default shell?"; then
+            # chsh asks for the password; a wrong one is no reason to stop here.
+            if execute chsh -s "$(command -v fish)"; then
+                success "Fish set as default shell (logout to apply)"
+            else
+                warning "Default shell not changed; run: chsh -s $(command -v fish)"
+            fi
         fi
     else
         success "Fish is already default shell"

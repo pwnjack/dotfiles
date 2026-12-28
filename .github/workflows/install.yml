@@ -1,0 +1,36 @@
+# Runs install.sh in an Arch container that has nothing but git and sudo, as a
+# new user would, and checks the result (scripts/ci/clean-install.sh). It
+# downloads the whole package list, so it only runs when something the
+# installer deploys or runs has changed; docs and screenshots do not count.
+name: install
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', 'screenshots/**', '**.md']
+  pull_request:
+    paths-ignore: ['docs/**', 'screenshots/**', '**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: install-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  clean-install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      # docker run rather than a job container: the runner's own steps would
+      # put a workspace and tools into the system under test.
+      - name: Install on a clean system
+        run: >-
+          docker run --rm -v "$GITHUB_WORKSPACE:/src:ro" archlinux:latest
+          bash /src/scripts/ci/clean-install.sh /src
