@@ -1,0 +1,59 @@
+# Documentation
+
+New here? Install from the [main README](../README.md#install), then press
+`Super + H` on the desktop for every shortcut.
+
+- [Install](install.md): what the installer does, manual steps, backup and restore
+- [Customise](customise.md): defaults, startup apps, window rules, API keys
+- [Maintenance](maintenance.md): checking the setup, tests, troubleshooting
+- [Keybindings](keybindings.md): every shortcut, by section
+
+## Features
+
+What each one does and how to use it.
+
+| Feature | Open it with |
+|---|---|
+| [Automatic theming](features/theming.md) | Change the wallpaper |
+| [Wallpaper carousel](features/wallpaper-carousel.md) | `Super + Ctrl + W` |
+| [Settings panel](features/settings-panel.md) | `Super + I` |
+| [Shortcuts overlay](features/keybinds-overlay.md) | `Super + H` |
+| [Capture bar](features/capture.md) | `Super + Shift + S` |
+| [Calendar](features/calendar.md) | The bar's clock or next event |
+| [Weather](features/weather.md) | The bar's weather |
+| [Media](features/media.md) | The bar's track title |
+| [Sound](features/sound.md) | The bar's volume icon |
+| [Updates](features/updates.md) | The bar's update count |
+| [Night light](features/night-light.md) | `Super + Shift + D` |
+| [Desktop clock](features/desktop-clock.md) | On the wallpaper by default |
+| [Desktop basics](features/desktop-basics.md) | Clipboard, colour picker, idle lock, AI sidebar |
+| [Spotify](features/spotify.md) | Ad-blocking and the wallpaper theme |
+| [Virtual surround](features/virtual-surround.md) | 7.1 for headphones |
+| [Login screen](../sddm/README.md) | Follows the wallpaper |
+
+## How it is built
+
+Design notes, rules and traps, for changing the code rather than using it.
+`CLAUDE.md` has the short version of the rules.
+
+**Across the desktop:** [overview](internals/overview.md) ·
+[theming](internals/theming.md) · [machine state](internals/state.md) ·
+[options](internals/options.md) ·
+[default applications](internals/default-apps.md) ·
+[scripts](internals/scripts.md) · [conventions](internals/conventions.md) ·
+[doctor](internals/doctor.md)
+
+**The bar and its cards:** [workspaces](internals/workspaces.md) ·
+[calendar](internals/calendar.md) · [weather](internals/weather-card.md) ·
+[media](internals/media-card.md) · [sound](internals/sound-popover.md) ·
+[updates, and the window every card shares](internals/update-card.md)
+
+**Other components:** [settings panel](internals/settings-panel.md) ·
+[shortcuts overlay](internals/keybinds-overlay.md) ·
+[wallpaper carousel](internals/wallpaper-carousel.md) ·
+[capture bar](internals/capture-bar.md) ·
+[night light](internals/night-light.md) ·
+[desktop clock](internals/desktop-clock.md) ·
+[Spotify](internals/spotify.md) · [SDDM](internals/sddm.md) ·
+[SSH agent](internals/ssh-agent.md) ·
+[WoW / Battle.net](internals/gaming-wow.md)

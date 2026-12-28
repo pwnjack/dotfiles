@@ -22,7 +22,7 @@ assert_contains "$khal" "datetimeformat = %Y-%m-%d %H:%M" "khal: ISO date-times"
 assert_contains "$khal" "type = discover" "khal: discovers the synced calendars"
 
 # The doctor derives the calendar's tools from the line after this marker.
-marker='# Calendar sync (scripts/calendar, docs/calendar.md)'
+marker='# Calendar sync (scripts/calendar, docs/internals/calendar.md)'
 assert_eq "$(grep -cxF -- "    $marker" "$REPO/install.sh")" "1" "install.sh: calendar marker comment present once"
 assert_eq "$(grep -xF -A1 -- "    $marker" "$REPO/install.sh" | sed -n 2p)" '    "khal" "vdirsyncer"' "install.sh: khal and vdirsyncer follow the marker"
 test_summary config

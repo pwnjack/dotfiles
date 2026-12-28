@@ -18,7 +18,7 @@ notifications.
 | `shell.qml` | The controller: it joins the adapter, `model.mjs`, the pins watch, the battery reader and the options files, and runs the route requests. |
 | `Popover.qml`, `DeviceCard.qml`, `Picker.qml`, `AppRow.qml`, `VolumeSlider.qml` | Drawing only. They read the controller's properties and call its functions. |
 | `scripts/sound/sound.sh` | What Quickshell's PipeWire bindings cannot do: move a stream to another output (`route`) and read which streams are pinned (`pins`). |
-| Settings panel Sound page | Names and visibility of devices, plus the card's ports and profile. See `docs/settings-panel.md`. |
+| Settings panel Sound page | Names and visibility of devices, plus the card's ports and profile. See [Sound](settings-panel.md#sound). |
 
 The QML never decides what to show. A rule changes in `model.mjs` and its
 tests (`quickshell/sound/test/model.mjs`, run with the QML cases by
@@ -199,4 +199,4 @@ appear in it; the sysfs `idVendor` and `idProduct` are the same id.
   profile for the current output, the input port, device names and visibility.
 - **Advanced…** in the popover's ⋯ menu opens `pavucontrol` for everything
   else. Routing an app is done from the popover's Apps tab; see
-  `virtual-surround.md` and `gaming-wow.md`.
+  `docs/features/virtual-surround.md` and `gaming-wow.md`.

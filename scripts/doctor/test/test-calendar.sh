@@ -16,7 +16,7 @@ touch "$cal_root/scripts/calendar/calendar-sync.timer"
 cat > "$cal_root/install.sh" <<'EOT'
 PACKAGES=(
     "pavucontrol" "blueman"
-    # Calendar sync (scripts/calendar, docs/calendar.md)
+    # Calendar sync (scripts/calendar, docs/internals/calendar.md)
     "khal" "vdirsyncer"
     # Headset battery, for scripts/devices/devices.sh
     "headsetcontrol"

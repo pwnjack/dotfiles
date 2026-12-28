@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import "model.mjs" as Model
 
-// The update card (docs/updates.md).
+// The update card (docs/internals/update-card.md).
 // One translucent frame whose height follows the active view; views
 // crossfade; the progress value glides here so every view sees one number.
 FocusScope {

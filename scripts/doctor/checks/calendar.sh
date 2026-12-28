@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# iCloud calendar sync (scripts/calendar, docs/calendar.md).
+# iCloud calendar sync (scripts/calendar, docs/internals/calendar.md).
 #
 # Applies only when the tree tracks the timer and an account is stored in the
 # keyring; signing in is optional, so no account means no output at all. The
@@ -20,7 +20,7 @@ _cal_tools() {
             print out
             exit
         }
-        line == "# Calendar sync (scripts/calendar, docs/calendar.md)" { want = 1 }
+        line == "# Calendar sync (scripts/calendar, docs/internals/calendar.md)" { want = 1 }
     ' "$1" 2>/dev/null
 }
 

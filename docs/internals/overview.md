@@ -1,0 +1,46 @@
+# Overview
+
+What the desktop is made of, and how the repository is laid out.
+
+## Core stack
+
+| Component | Application |
+|-----------|-------------|
+| Window manager | Hyprland |
+| Status bar | Waybar |
+| Launcher | Rofi |
+| Settings panel and overlays | Quickshell (started on demand, exit when closed) |
+| Terminal | Ghostty (`options/terminal`) |
+| Notifications | SwayNC |
+| Lock screen | Hyprlock |
+| File manager | Strata / Yazi (`options/filemanager`) |
+| Browser | Zen Browser (`options/browser`) |
+| Editor | Neovim (LazyVim) |
+| Shell | Fish + Starship |
+| Colours | matugen, derived from the wallpaper |
+| Desktop clock | eww (`options/desktop-clock`) |
+
+Strata is the default file manager. `Super + E` follows `options/filemanager`,
+and so does “Show in folder” when that file manager ships a D-Bus service
+(see [default-apps.md](default-apps.md)).
+
+## Structure
+
+`CLAUDE.md` carries the detailed `hypr/config/` breakdown and the rules that
+hold on every edit; the rest of this folder has the design
+notes behind each piece. Files ending in `.in` are templates rendered into
+`~/.cache/wal/`; what reads the result is a symlink to it — edit the template.
+
+## Idle efficiency
+
+The settings panel, wallpaper carousel, keybindings overlay, capture bar,
+calendar card, media card, sound popover, update card and weather card are launched on
+demand and exit when closed, so none keeps a UI runtime resident. The desktop
+clock's eww daemon runs only while the clock is on, and the time costs no
+process per tick. The workspace dots are a native
+Waybar module that listens to Hyprland's event socket instead of polling.
+Media, night-light, recording, next-event and update modules refresh on a
+Waybar signal when something changes; their intervals are safety fallbacks
+rather than the primary refresh path. The GPU module makes one `nvidia-smi`
+call per five-second poll, and none while the settings panel's Bar page hides
+it.

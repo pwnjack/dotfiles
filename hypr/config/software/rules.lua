@@ -84,7 +84,7 @@ hl.window_rule({
     move = "monitor_w-778 " .. below_bar, -- 768 + 10; 0.56 has no window_w variable
 })
 
--- Game window rules. See docs/gaming-wow.md before changing these.
+-- Game window rules. See docs/internals/gaming-wow.md before changing these.
 hl.window_rule({
     name = "battlenet-launcher",
     match = { class = "(?i)^battle[.]net[.]exe$" },

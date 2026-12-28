@@ -22,7 +22,7 @@ echo "firefox" > ~/.config/options/browser   # Preferences are plain text files
 
 ## Architecture
 
-Deep dives live in `docs/internals/`. **Read the matching file before changing a component.**
+`docs/features/` is for people using the desktop (what a feature does, how to use it); `docs/internals/` is how it is built. **Read the matching internals file before changing a component**, and update its feature page when what the user sees changes.
 
 ### Hyprland config (Lua, loaded from `hypr/hyprland.lua`)
 
@@ -59,10 +59,10 @@ Doc named per item is in `docs/internals/`.
 - **Settings panel** (Super+I): `quickshell/settings-panel/`. `catalog.json` is the only list of settings; panel changes land in untracked state, never the repo. Panel writes reach `panel-request.sh -` on stdin, never argv. `settings-panel.md`.
 - **Spotify**: `scripts/spotify/launch.sh` re-patches Spotify. SpotX `pkill`s `[sS]potify` by name, so the wrapper's file name must not contain it. `spotify.md`.
 - **Night light**: `hypr/hyprsunset.conf` is rendered; edit `defaults/hypr/hyprsunset.conf`, not the live file. `scripts/hyprland/nightlight.sh` is the **only** thing that talks to `hyprctl hyprsunset`; there is no state file. Profiles omit `gamma` (`gamma = 100` makes the daemon exit). `night-light.md`.
-- **Virtual surround**: `pipewire/pipewire.conf.d/60-virtual-surround.conf` is the only tracked PipeWire config; not the default output. See `docs/virtual-surround.md`.
+- **Virtual surround**: `pipewire/pipewire.conf.d/60-virtual-surround.conf` is the only tracked PipeWire config; not the default output. See `docs/features/virtual-surround.md`.
 - **SDDM greeter sync**: `sddm/watch_wallpaper.sh`; the NOPASSWD target is a root-owned copy of `sddm/update_sddm_root.sh` in `/usr/local/bin`. Never point a sudo rule at a user-writable script; review that source before re-running setup. `sddm.md`.
 - **SSH agent**: `scripts/ssh/setup.sh` puts `Include ~/.config/ssh/config` as the **first** line of `~/.ssh/config` and never edits a symlinked one. `ssh-agent.md`.
-- **Gaming** (WoW / Battle.net): `docs/gaming-wow.md` is the single source; **read it before touching any game rule.** The Hyprland client is *gamescope* or the game's own window, depending on the Lutris toggle, so `rules.lua` applies every game effect to both match tables.
+- **Gaming** (WoW / Battle.net): `docs/internals/gaming-wow.md` is the single source; **read it before touching any game rule.** The Hyprland client is *gamescope* or the game's own window, depending on the Lutris toggle, so `rules.lua` applies every game effect to both match tables.
 - **Default applications**: `mimeapps.list`, the `BROWSER`/`TERMINAL`/`EDITOR`/`VISUAL` variables exported from `options/` by `envvars.lua`, `xdg-terminal-exec` (`scripts/settings/terminal.sh`), D-Bus `FileManager1` (`scripts/settings/file-manager.sh`) and the file chooser (`scripts/settings/file-chooser.sh`), one source each. `default-apps.md`.
 - **User preferences** (`options/`): rendered copy (defaults in `defaults/options/`); one value per file, used as-is. Empty means "no preference" only for `mainmonitor` and `bar-output`; switches are on only when the file says `enabled` (the capture strip's `capture-*` switches say `true`; `bar-border` is on unless it says `disabled`). Nothing guesses a monitor connector name; `hardware/monitor.lua` stays host-neutral. `options.md`.
 
@@ -97,6 +97,7 @@ Bash; check for command existence before running; read preferences from `options
 - `.gitignore` is a whitelist: tracking a new config means adding its `!/<entry>` line. Never track what a program writes itself (app state, lock files, caches).
 - `scripts/keybinds/keybinds-sheet.sh` is the one parser of `keybinds.lua`; never hand-write rows. Each one-line `hl.bind(...)` carries a trailing `--` label; `tst_Overlay` fails if the overlay would elide it, so shorten the label.
 - `docs/keybindings.md` is **generated** by `scripts/docs/generate-keybindings.sh`: never hand-edit it, and regenerate after touching `keybinds.lua`. `scripts/lib/hypr-vars.sh` derives which variables stay unresolved from `apptype.lua`; never write that list by hand.
+- `docs/README.md` is the one index of the docs: a new page under `docs/` gets a line there. A fact lives on one page: use in `features/`, everything else in `internals/`, with a link between them. `test/test-doc-links.sh` fails on an unlisted page or a relative link whose file or heading is gone.
 - Doctor checks derive every target from tracked files; never hand-write a list of paths, binaries or packages.
 - Check modules never run loops in a pipeline (`cmd | while read`): use `while read ...; do ... done < <(cmd)`. The harness fails the suite on it.
 - Use `git ls-files -z` with `while IFS= read -r -d ''`, never plain `git ls-files`.

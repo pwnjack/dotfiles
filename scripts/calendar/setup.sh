@@ -1,5 +1,5 @@
 #!/bin/bash
-# iCloud calendar account wiring (docs/calendar.md).
+# iCloud calendar account wiring (docs/internals/calendar.md).
 #   setup.sh                    install.sh's call: never prompts. With an account
 #                               stored, links and enables the sync timer.
 #   setup.sh --sign-in [--stdin] ask (or read two lines: Apple ID, app-specific

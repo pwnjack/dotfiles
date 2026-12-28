@@ -67,7 +67,7 @@ export function wifiNetworks(snap) {
 }
 
 // Proton's profiles belong to the Proton app: switching them behind its back desyncs
-// it (the Proton VPN probe in docs/settings-panel.md).
+// it (the Proton VPN probe in docs/internals/settings-panel.md).
 export const isProton = connection => connection.id.startsWith("ProtonVPN ")
 export function vpnConnections(snap) {
     return snap.connections.filter(c => VPN_TYPES.has(c.type)).map(c => ({

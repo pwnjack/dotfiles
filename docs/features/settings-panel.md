@@ -1,0 +1,46 @@
+# Settings panel
+
+`Super + I`, or the gear on the bar, opens one panel for the whole desktop:
+looks, bar, displays, network, sound, power, default apps and more. Type to
+search every setting.
+
+- Most changes apply at once. They stay on this machine: the panel never edits a
+  file the repository tracks.
+- Text fields apply with `Return` or their Apply button, sliders when you let go.
+- Each row can be reset to its default.
+- A new display layout has to be kept within 15 seconds, or it reverts, so a bad
+  mode cannot leave you with a dark screen.
+- `Esc`, a click outside or `Super + I` closes it.
+
+## Pages
+
+| Page | Group | Sections |
+| --- | --- | --- |
+| Appearance | look | Style, Themes, Palette, Fonts, Desktop clock, Cursor, Window style, Transparency & effects |
+| Bar | look | Layout, Clock & workspaces, Modules (see [Bar](../internals/settings-panel.md#bar)) |
+| Windows | look | Tiling, Focus, Advanced |
+| Animations | look | General, Speed |
+| Notifications | look | Position, Timing, Size |
+| Network | connectivity | Its own view: Wi-Fi, Wired, VPN (see [Network](../internals/settings-panel.md#network)) |
+| Devices | connectivity | Its own view: wireless peripherals (see [Devices](../internals/settings-panel.md#devices)) |
+| Displays | hardware | One card per output, plus Options (see [Displays](../internals/settings-panel.md#displays)) |
+| Sound | hardware | Output, Input, then its own Devices list (see [Sound](../internals/settings-panel.md#sound)) |
+| Power | hardware | Power mode, Lock & sleep, Wake screen, Night Light |
+| Keyboard & Mouse | input | Keyboard, Mouse, Touchpad, Pointer |
+| Accessibility | input | Vision |
+| Date & Region | system | Date & time, Language & formats (see [Date & Region](../internals/settings-panel.md#date--region)) |
+| Calendar | system | Its own view (account, sync, calendars), then Events and New events (see [Calendar](../internals/settings-panel.md#calendar)) |
+| Startup | system | At login, then the autostart lists (see [Startup](../internals/settings-panel.md#startup)) |
+| Default Apps | system | Applications, File types, Launcher & updates |
+| About this machine | system | Opened from the account card under the sidebar |
+
+## What lives elsewhere
+
+- Picking a wallpaper: the [carousel](wallpaper-carousel.md)
+- Output, input and volume per app: the [sound popover](sound.md)
+- Running updates with a progress bar: the [update card](updates.md)
+- Screenshot and recording options: the [capture bar](capture.md)
+- Do Not Disturb: the notification sidebar
+- The list of shortcuts: the [overlay](keybinds-overlay.md)
+
+[How it is built](../internals/settings-panel.md)
