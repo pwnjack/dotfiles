@@ -117,7 +117,7 @@ PACKAGES=(
     # Portals named in xdg-desktop-portal/hyprland-portals.conf
     "xdg-desktop-portal-hyprland" "xdg-desktop-portal-gtk"
     # Bar, notifications, OSD, wallpaper
-    "waybar" "swaync" "awww" "waypaper" "quickshell"
+    "waybar" "swaync" "awww" "quickshell"
     # Launchers and menus
     "rofi" "rofi-emoji"
     # Terminals, shell, editors
@@ -129,7 +129,7 @@ PACKAGES=(
     # File managers and system tools
     "yazi" "btop" "resources" "fastfetch" "cava"
     # Terminal toys the fish aliases run in the accent (scripts/theming/accent-run.sh)
-    "cmatrix" "tty-clock"
+    "cmatrix"
     # checkupdates, for the waybar updates module
     "pacman-contrib"
     # Opens Terminal=true desktop entries in options/terminal (scripts/settings/terminal.sh)
@@ -153,8 +153,8 @@ PACKAGES=(
     "khal" "vdirsyncer"
     # Headset battery, for scripts/devices/devices.sh
     "headsetcontrol"
-    # Script dependencies
-    "jq" "ffmpeg" "inotify-tools" "zoxide" "git-delta" "aichat" "shellcheck"
+    # Script dependencies. diffutils is cmp, which base does not bring
+    "diffutils" "jq" "ffmpeg" "inotify-tools" "zoxide" "git-delta" "aichat" "shellcheck"
     # Palette tests render a real image (scripts/theming/test)
     "imagemagick"
     # SpotX repacks Spotify's xpui.spa (scripts/spotify/launch.sh)
@@ -172,6 +172,8 @@ AUR_PACKAGES=(
     "strata-bin"             # GTK4 file manager
     "zen-browser-bin"
     "vesktop"
+    "waypaper"               # wallpaper picker (Super+Shift+W)
+    "tty-clock"              # terminal toy, beside cmatrix
     "waybar-weather"
     "eww"                    # desktop clock widget (scripts/desktop-clock)
     "bibata-cursor-theme"    # default cursor (defaults/options/cursortheme)

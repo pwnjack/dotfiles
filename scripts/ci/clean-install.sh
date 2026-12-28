@@ -32,8 +32,8 @@ as_user() { runuser -l "$user" -c "$1"; }
 # Every path, mode, link target and content hash under ~/.config, so a run that
 # should change nothing can be compared.
 fingerprint() {
-    (cd "$home" && find .config -printf '%p %y %m %l\n' | LC_ALL=C sort
-        find .config -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum)
+    (cd "$home" && find .config -path .config/.git -prune -o -printf '%p %y %m %l\n' | LC_ALL=C sort
+        find .config -path .config/.git -prune -o -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum)
 }
 
 mkdir -p "$log"
@@ -53,7 +53,7 @@ as_user 'mkdir -p ~/.config/fish && echo "# mine" > ~/.config/fish/config.fish'
 
 step "Preview"
 before=$(cd "$home" && find . | LC_ALL=C sort)
-if as_user '~/dotfiles/install.sh --dry-run --yes' >"$log/dry" 2>&1 </dev/null; then
+if as_user 'bash ~/dotfiles/install.sh --dry-run --yes' >"$log/dry" 2>&1 </dev/null; then
     ok "--dry-run succeeds"
 else
     tail -n 30 "$log/dry"; bad "--dry-run exits non-zero"
@@ -65,7 +65,7 @@ else
 fi
 
 step "Install"
-if as_user '~/dotfiles/install.sh --yes' 2>&1 </dev/null | tee "$log/install"; then
+if as_user 'bash ~/dotfiles/install.sh --yes' 2>&1 </dev/null | tee "$log/install"; then
     ok "install.sh succeeds"
 else
     bad "install.sh exits non-zero"
@@ -96,12 +96,29 @@ if grep -qx '# mine' "$home"/.config-backup-*/fish/config.fish; then
 else
     bad "the existing config was not backed up"
 fi
-as_user '~/.config/doctor.sh' >"$log/doctor" 2>&1
-cat "$log/doctor"
+# The doctor reads its targets from git, so ~/.config becomes a checkout the way
+# docs/install.md describes.
+as_user 'cd ~/.config && git init -q -b main && git fetch -q ~/dotfiles HEAD && git reset -q FETCH_HEAD'
+if as_user 'bash ~/.config/doctor.sh' >"$log/doctor" 2>&1; then
+    cat "$log/doctor"; ok "the doctor reports no ERROR"
+else
+    cat "$log/doctor"; bad "the doctor reports an ERROR"
+fi
+changed=$(as_user 'git -C ~/.config status --porcelain')
+if [ -z "$changed" ]; then
+    ok "the installed tree matches the repo"
+else
+    echo "$changed"; bad "installing changed the tracked files above"
+fi
+# TEMPORARY
+pacman -Fy >/dev/null 2>&1
+pacman -Fl | awk '$2 ~ /^usr\/bin\/[^\/]+$/ {n=split($2,a,"/"); print a[n], $1}' | sort -u >/tmp/bins
+(cd "$home/dotfiles" && git ls-files '*.sh' '*.lua' '*.fish' '*.mjs' '*.js' '*.qml' '*.jsonc' '*.json' '*.py' 'scripts/hooks/*' | grep -v test | xargs grep -vhE '^ *(#|//|--)' | grep -oE '[A-Za-z0-9_.-]{3,}' | sort -u) >/tmp/words
+join <(sort -k1,1 /tmp/bins) <(sort /tmp/words) | while read -r b k; do command -v "$b" >/dev/null || echo "NOTINST $b $k"; done
 
 step "Second install"
 fingerprint >"$log/first"
-if as_user '~/dotfiles/install.sh --yes --no-backup' >"$log/again" 2>&1 </dev/null; then
+if as_user 'bash ~/dotfiles/install.sh --yes --no-backup' >"$log/again" 2>&1 </dev/null; then
     ok "a second run succeeds"
 else
     tail -n 30 "$log/again"; bad "a second run exits non-zero"
