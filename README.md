@@ -37,6 +37,22 @@ you have no login manager, type `start-hyprland` in the console.
 | `Super + I` | Settings |
 | `Super + H` | Every shortcut, searchable |
 
+## Cards on the bar
+
+Click one of these on the bar to open its card; a click outside closes it.
+
+| Click | Card |
+|---|---|
+| Clock or next event | [Calendar](docs/calendar.md): your iCloud events by month, week or day; add, edit and delete them |
+| Weather | [Weather](docs/internals/weather-card.md): the next 21 hours and up to seven days |
+| Track title | [Media](docs/internals/media-card.md): album art, seek bar and playback controls, with a switch between players |
+| Volume icon | [Sound](docs/internals/sound-popover.md): output and input devices, volume per app, and which output each app plays on |
+| Pending updates | [Updates](docs/updates.md): what is waiting, and a button that installs repository and Flatpak updates |
+
+Two need a one-time setup: the calendar an
+[iCloud sign-in](docs/calendar.md#setup), and the update button
+[permission to run](docs/updates.md#setting-it-up).
+
 ## Screenshots
 
 Each wallpaper re-themes the whole desktop: bar, borders and terminals.
