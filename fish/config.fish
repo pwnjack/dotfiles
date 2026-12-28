@@ -16,13 +16,15 @@ end
 # Load aliases
 source ~/.config/fish/aliases.fish
 
+# Everything below serves a person at a prompt; `fish -c` and scripts skip it.
+status is-interactive; or return
+
 # Keep GnuPG pinentry attached to the terminal that invoked it. The system
 # pinentry wrapper prefers a graphical dialog under Wayland and falls back to
-# this TTY when a graphical backend is unavailable.
-if status is-interactive
-    set -gx GPG_TTY (tty)
-    gpg-connect-agent updatestartuptty /bye >/dev/null 2>&1
-end
+# this TTY when a graphical backend is unavailable. gpg passes GPG_TTY on
+# itself; only gpg-agent's SSH emulation would need `updatestartuptty`, and SSH
+# keys live in OpenSSH's own agent (ssh/config).
+set -gx GPG_TTY (tty)
 
 if type -q zoxide
     zoxide init fish | source

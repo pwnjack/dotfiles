@@ -172,9 +172,9 @@ Every script must:
    leaves a dangling tracked symlink and remains an ERROR. Change the wallpaper
    (Super+Ctrl+W), or run the generator with an image and then `apply-wal.sh`.
 3. Be idempotent and do nothing to an absent consumer.
-4. Reload its own running consumer where possible. Background children must
-   not hold stderr open: `wall.sh` reads driver diagnostics to the end, so an
-   inherited stderr would stall wallpaper changes.
+4. Reload its own running consumer where possible.
+5. Share no file or state with another component's script: the driver runs
+   them all at once, then prints each one's output in name order.
 
 Tests use temporary `HOME`, `XDG_CONFIG_HOME`, `XDG_CACHE_HOME` and runtime
 paths and stub session commands. Never run the wallpaper pipeline, overlay
