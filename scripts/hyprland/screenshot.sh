@@ -73,6 +73,20 @@ fi
 . "${BASH_SOURCE[0]%/*}/../lib/options.sh"
 [ "$mode" != screen ] && [ "$(option "${XDG_CONFIG_HOME:-$HOME/.config}/options/capture-freeze")" = true ] && args+=(-z)
 
+# hyprshot's window picker filters clients with jq's `.workspace.id | contains(N)`,
+# which fails for every window as soon as one sits on a workspace without an id:
+# since Hyprland 0.57 that is any named or special one, the AI sidebar's included.
+# hyprshot is a bash script, so it inherits this function. 0 never matches a
+# monitor's active workspace; named workspaces share -1.
+if [ "$mode" = window ]; then
+    hyprctl() {
+        command hyprctl "$@" | jq -c 'map(
+            if .workspace then .workspace |= (.id //= if .type == "special" then 0 else -1 end) else . end
+            | if .activeWorkspace then .activeWorkspace.id //= -1 else . end)'
+    }
+    export -f hyprctl
+fi
+
 (( delay > 0 )) && sleep "$delay"
 
 if (( annotate )); then

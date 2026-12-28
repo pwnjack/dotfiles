@@ -3,6 +3,15 @@
 # and six clients, of which only the first, second and fifth are visible windows
 # (the third is on workspace 2, the fourth hidden, the sixth on a special
 # workspace that is not shown); the fifth is on the shown special workspace.
+# The default is Hyprland 0.57's shape: every workspace has an address, only a
+# numbered one an id. FAKE_HYPR=0.56 gives the older one: ids only.
+if [ "${FAKE_HYPR:-}" != 0.56 ]; then
+    FAKE_HYPR=0.56 "$0" "$@" | jq -c 'def new: if .id < 0
+            then {address: (.name // "special:other"), type: "special", name: (.name // "special:other")}
+            else {address: "\(.id)", id, type: "normal", name: "\(.id)"} end;
+        map(if .workspace then .workspace |= new else .activeWorkspace |= new | .specialWorkspace |= new end)'
+    exit
+fi
 case "$*" in
     'monitors -j')
         echo '[{"name":"TEST-1","focused":true,"scale":1,"activeWorkspace":{"id":1},"specialWorkspace":{"id":-98,"name":"special:scratch"}}]' ;;
@@ -12,7 +21,7 @@ case "$*" in
  {"mapped":true,"hidden":false,"workspace":{"id":1},"at":[900,40],"size":[640,480]},
  {"mapped":true,"hidden":false,"workspace":{"id":2},"at":[0,0],"size":[2560,1440]},
  {"mapped":true,"hidden":true,"workspace":{"id":1},"at":[5,5],"size":[100,100]},
- {"mapped":true,"hidden":false,"workspace":{"id":-98},"at":[50,60],"size":[300,200]},
+ {"mapped":true,"hidden":false,"workspace":{"id":-98,"name":"special:scratch"},"at":[50,60],"size":[300,200]},
  {"mapped":true,"hidden":false,"workspace":{"id":-99},"at":[70,80],"size":[200,100]}]
 EOT
         ;;

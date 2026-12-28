@@ -120,6 +120,11 @@ assert_contains "$(cat "$FAKE_LOG/slurp.argv")" "-r" "window selection is restri
 assert_eq "$(last_argv | sed 's/ -o .*//')" "-w 640x480+900+40 $BASE -v no" "window recorded as its rectangle"
 rec stop >/dev/null
 
+reset
+FAKE_HYPR=0.56 rec start window
+assert_eq "$(cat "$FAKE_LOG/slurp.stdin")" $'10,20 800x600\n900,40 640x480\n50,60 300x200' "window boxes: the same from Hyprland 0.56, which has ids and no addresses"
+rec stop >/dev/null
+
 # --- failures ------------------------------------------------------------------------
 reset
 export FAKE_GSR=die
