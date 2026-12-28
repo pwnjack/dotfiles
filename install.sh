@@ -129,7 +129,7 @@ PACKAGES=(
     "networkmanager" "power-profiles-daemon"
     # Secret Service: the calendar's passwords live in the keyring
     "gnome-keyring"
-    # Calendar sync (scripts/calendar, docs/calendar.md)
+    # Calendar sync (scripts/calendar, docs/internals/calendar.md)
     "khal" "vdirsyncer"
     # Headset battery, for scripts/devices/devices.sh
     "headsetcontrol"

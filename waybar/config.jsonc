@@ -55,7 +55,7 @@
     "custom/power",
   ],
 
-  // Workspaces: the native module (waybar/workspaces, docs/workspaces-native.md).
+  // Workspaces: the native module (waybar/workspaces, docs/internals/workspaces.md).
   // module_path comes from the rendered workspaces.jsonc include: Waybar passes
   // it to dlopen verbatim, with no ~ expansion, so it cannot be written here.
   // Colours and insets are #workspaces in style.css.

@@ -10,22 +10,22 @@ notifications, terminal, lock screen and apps all re-theme themselves.
 
 ## Highlights
 
-- **[Automatic theming](docs/guide.md#wallpaper-colours).** One palette, drawn from
+- **[Automatic theming](docs/features/theming.md).** One palette, drawn from
   the wallpaper, colours the whole desktop, down to Neovim, Discord, Spotify
   and the browser.
 - **A bar that opens up.** Click it for the
-  [calendar](docs/calendar.md), [weather](docs/internals/weather-card.md),
-  [media](docs/internals/media-card.md), [sound](docs/internals/sound-popover.md)
-  and [updates](docs/updates.md) cards.
-- **[Settings panel](docs/settings-panel.md).** Displays, network, sound, looks
+  [calendar](docs/features/calendar.md), [weather](docs/features/weather.md),
+  [media](docs/features/media.md), [sound](docs/features/sound.md)
+  and [updates](docs/features/updates.md) cards.
+- **[Settings panel](docs/features/settings-panel.md).** Displays, network, sound, looks
   and default apps in one searchable place, with no config files to edit.
-- **[Shortcuts overlay](docs/keybinds-overlay.md).** Every keybinding on one
+- **[Shortcuts overlay](docs/features/keybinds-overlay.md).** Every keybinding on one
   screen; type to filter.
-- **[Wallpaper carousel](docs/wallpaper-carousel.md).** Browse full-screen,
+- **[Wallpaper carousel](docs/features/wallpaper-carousel.md).** Browse full-screen,
   press Enter, and the colours follow.
-- **[Capture bar](docs/capture.md).** Screenshots, screen recording, and copying
+- **[Capture bar](docs/features/capture.md).** Screenshots, screen recording, and copying
   text or QR codes straight off the screen.
-- **[Checks itself](docs/guide.md#maintenance).** `./doctor.sh` finds what is
+- **[Checks itself](docs/maintenance.md).** `./doctor.sh` finds what is
   broken on the live desktop, and the test suites run on every pull request.
 
 ## Screenshots

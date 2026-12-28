@@ -92,7 +92,7 @@ launch path, so test them there before calling gameplay fully verified.
 
 Audio: to hear WoW's 7.1 mix positionally on headphones, route it to the
 virtual surround device once from the sound popover's Apps tab; `pavucontrol`
-stays under its ⋯ menu as Advanced… (see `docs/virtual-surround.md`).
+stays under its ⋯ menu as Advanced… (see `docs/features/virtual-surround.md`).
 
 The monitor exposes VRR support, but Hyprland currently has `misc.vrr = 0`
 and `general.allow_tearing = false`. Neither `--adaptive-sync` nor the

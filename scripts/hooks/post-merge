@@ -10,7 +10,7 @@
 # Only the main worktree builds: the library installs to one shared path in
 # ~/.local, and a linked worktree's sources must not replace the live bar's.
 # A tree without the module (e.g. after reverting to the CSS dots, see
-# docs/workspaces-native.md) has no build script, and this does nothing.
+# docs/internals/workspaces.md) has no build script, and this does nothing.
 # It also re-renders the machine-state overlay (scripts/state/overlay.sh), so
 # improved defaults arrive with a pull.
 # Post-* hooks cannot fail the git operation; problems are only reported.

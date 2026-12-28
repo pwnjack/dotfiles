@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import "model.mjs" as Model
 
-// The capture strip (docs/capture.md): a segmented mode pill centred above
+// The capture strip (docs/internals/capture-bar.md): a segmented mode pill centred above
 // one row of controls. Every control shows its current value; the controller
 // (shell.qml) owns the state and the option files.
 // The option group is as wide as the wider mode and the action button as wide
