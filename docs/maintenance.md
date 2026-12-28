@@ -52,7 +52,8 @@ Add `-e CLEAN_INSTALL_AUR=1` before the image name to install the AUR packages
 too, which takes much longer. The graphical session itself is not covered.
 
 Arch moves whether or not this repo does, so `.github/workflows/upstream.yml`
-runs those checks every Monday against that day's packages, and
+runs those checks every Monday against that day's packages, with the AUR
+packages included in the clean install, and
 `scripts/upstream/check-packages.sh`, which looks up every package `install.sh`
 asks for in the Arch repos and then the AUR. When a weekly run fails it opens
 an issue titled "Weekly upstream check failed", or comments on the open one.

@@ -1,7 +1,8 @@
 # Catches breakage that arrives from upstream rather than from a commit: runs
-# tests.yml against that day's Arch packages, and checks that every package
-# install.sh asks for still exists. A pull request that touches the package
-# list runs the second part only, since tests.yml covers it already.
+# tests.yml and install.yml (with the AUR packages) against that day's Arch
+# packages, and checks that every package install.sh asks for still exists. A
+# pull request that touches the package list runs only that last part here,
+# since the other two workflows run on it themselves.
 name: upstream
 
 on:
@@ -24,6 +25,12 @@ jobs:
     if: github.event_name != 'pull_request'
     uses: ./.github/workflows/tests.yml
 
+  install:
+    if: github.event_name != 'pull_request'
+    uses: ./.github/workflows/install.yml
+    with:
+      aur: true
+
   packages:
     runs-on: ubuntu-latest
     container: archlinux:latest
@@ -42,7 +49,7 @@ jobs:
   # GitHub mails a failed scheduled run only to whoever last edited the cron
   # line, which may be a bot. An issue reaches the repo's owner either way.
   report:
-    needs: [tests, packages]
+    needs: [tests, install, packages]
     if: failure() && github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -55,12 +62,14 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TITLE: Weekly upstream check failed
           TESTS: ${{ needs.tests.result }}
+          INSTALL: ${{ needs.install.result }}
           PACKAGES: ${{ needs.packages.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           body="The weekly run against current Arch packages failed: $RUN_URL
 
           - Test suites: $TESTS
+          - Clean install, AUR packages included: $INSTALL
           - Packages install.sh needs: $PACKAGES"
           number="$(gh issue list --state open --author 'app/github-actions' --limit 100 \
               --json number,title --jq 'map(select(.title == env.TITLE)) | first | .number // empty')"
