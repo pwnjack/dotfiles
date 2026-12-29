@@ -34,9 +34,13 @@ assert_eq() {
     fi
 }
 
+# Substring tests are [[ ]], never `printf | grep -q`: grep stops at the first
+# match, and under pipefail the SIGPIPE that gives printf reads as "not found".
+# grep also takes each line of a needle as a pattern of its own.
+
 # assert_contains <text> <needle> <label>
 assert_contains() {
-    if printf '%s' "$1" | grep -qF -- "$2"; then
+    if [[ $1 == *"$2"* ]]; then
         pass "$3"
     else
         fail "$3" "expected to contain: $2" "actual:" "$1"
@@ -45,7 +49,7 @@ assert_contains() {
 
 # assert_not_contains <text> <needle> <label>
 assert_not_contains() {
-    if printf '%s' "$1" | grep -qF -- "$2"; then
+    if [[ $1 == *"$2"* ]]; then
         fail "$3" "expected NOT to contain: $2" "actual:" "$1"
     else
         pass "$3"
@@ -67,7 +71,7 @@ assert_json_field() {
 assert_json_contains() {
     local actual
     actual=$(printf '%s' "$1" | jq -r "$2" 2>/dev/null)
-    if printf '%s' "$actual" | grep -qF -- "$3"; then
+    if [[ $actual == *"$3"* ]]; then
         pass "$4"
     else
         fail "$4" "filter: $2" "expected to contain: $3" "actual: $actual"
@@ -78,7 +82,7 @@ assert_json_contains() {
 assert_json_lacks() {
     local actual
     actual=$(printf '%s' "$1" | jq -r "$2" 2>/dev/null)
-    if printf '%s' "$actual" | grep -qF -- "$3"; then
+    if [[ $actual == *"$3"* ]]; then
         fail "$4" "filter: $2" "expected NOT to contain: $3" "actual: $actual"
     else
         pass "$4"
