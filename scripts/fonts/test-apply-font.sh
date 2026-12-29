@@ -2,7 +2,6 @@
 # apply-font.sh writes the GTK font to gsettings as well as settings.ini.
 set -euo pipefail
 # The test resolves the shared assertion library from the repository root.
-# shellcheck disable=SC1091
 source "$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)/scripts/lib/assert.sh"
 
 real="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/apply-font.sh"

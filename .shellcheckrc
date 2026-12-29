@@ -1,0 +1,3 @@
+# Follow each "source=" directive, so sourced helpers and the variables they set
+# are known without a disable comment. Paths are relative to the repo root.
+external-sources=true

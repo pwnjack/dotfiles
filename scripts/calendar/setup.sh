@@ -9,7 +9,6 @@
 #   setup.sh --sign-out         forget the account and the local copy.
 # The password only ever travels through stdin: secret-tool store reads it,
 # vdirsyncer and curl fetch it themselves.
-# shellcheck disable=SC2154  # cal_* paths come from lib.sh
 set -euo pipefail
 # shellcheck source=scripts/calendar/lib.sh
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib.sh"

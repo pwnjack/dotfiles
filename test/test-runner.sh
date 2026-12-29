@@ -22,7 +22,6 @@ trap 'rm -rf "$TMP"' EXIT
 # where they mean it; inherited, it would fail the default-mode skip cases.
 unset TEST_STRICT
 
-# shellcheck disable=SC1091 # The assertion library has its own suite.
 # shellcheck source=scripts/lib/assert.sh
 . "$REPO_DIR/scripts/lib/assert.sh"
 

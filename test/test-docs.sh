@@ -21,10 +21,8 @@ CHEATSHEET="$ROOT/scripts/keybinds/keybinds-sheet.sh"
 DOC="$ROOT/docs/keybindings.md"
 CONF="$ROOT/hypr/config/software/keybinds.lua"
 
-# shellcheck disable=SC1091 # Shared libraries are checked separately.
 # shellcheck source=scripts/lib/assert.sh
 . "$ROOT/scripts/lib/assert.sh"
-# shellcheck disable=SC1091
 # shellcheck source=scripts/lib/hypr-vars.sh
 . "$ROOT/scripts/lib/hypr-vars.sh"
 

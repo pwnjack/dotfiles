@@ -10,7 +10,7 @@ SCRIPT="$TEST_DIR/file-chooser.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-# shellcheck source=scripts/lib/assert.sh disable=SC1091
+# shellcheck source=scripts/lib/assert.sh
 . "$TEST_DIR/../lib/assert.sh"
 
 mkdir -p "$TMP/bin" "$TMP/config/options" "$TMP/data" "$TMP/home"
