@@ -129,13 +129,13 @@ layer("blur-waybar", "^(waybar)$", { blur = true, ignore_alpha = 0.5 })
 layer("blur-swaync-control-center", "^(swaync-control-center)$", { blur = true, ignore_alpha = 0.1 })
 layer("blur-swaync-notifications", "^(swaync-notification-window)$", { blur = true, ignore_alpha = 0.1 })
 layer("blur-settings-panel", "^(settings-panel)$", { blur = true, ignore_alpha = 0.1 })
-layer("blur-wallpaper-carousel", "^(wallpaper-carousel)$", { blur = true, ignore_alpha = 0.1, xray = false })
-layer("blur-keybinds-overlay", "^(keybinds-overlay)$", { blur = true, ignore_alpha = 0.1, xray = false })
-layer("blur-updates-popover", "^(updates-popover)$", { blur = true, ignore_alpha = 0.1, xray = false })
-layer("blur-capture-bar", "^(capture-bar)$", { blur = true, ignore_alpha = 0.1, xray = false })
-layer("blur-calendar-card", "^(calendar-card)$", { blur = true, ignore_alpha = 0.1, xray = false })
-layer("blur-media-popover", "^(media-popover)$", { blur = true, ignore_alpha = 0.1, xray = false })
-layer("blur-sound-popover", "^(sound-popover)$", { blur = true, ignore_alpha = 0.1, xray = false })
-layer("blur-weather-popover", "^(weather-popover)$", { blur = true, ignore_alpha = 0.1, xray = false })
+-- The Quickshell cards and overlays: xray off, so what blurs is the windows
+-- behind them rather than the wallpaper.
+for _, name in ipairs({
+    "wallpaper-carousel", "keybinds-overlay", "updates-popover", "capture-bar",
+    "calendar-card", "media-popover", "sound-popover", "weather-popover",
+}) do
+    layer("blur-" .. name, "^(" .. name .. ")$", { blur = true, ignore_alpha = 0.1, xray = false })
+end
 -- No close animation: the strip must be gone from the screen before its capture starts.
 layer("noanim-capture-bar", "^(capture-bar)$", { no_anim = true })

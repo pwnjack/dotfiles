@@ -2,7 +2,6 @@
 # The tracked hypridle.conf with and without a state file, parsed by hypridle
 # itself (hyprlang 0.6 noerror + source), without connecting to a live session.
 set -euo pipefail
-# shellcheck disable=SC1091 # Resolved from the repository root; checked separately.
 source "$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)/scripts/lib/assert.sh"
 conf="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)/hypr/hypridle.conf"
 if ! command -v hypridle >/dev/null; then

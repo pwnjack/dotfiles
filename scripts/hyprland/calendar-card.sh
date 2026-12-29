@@ -13,10 +13,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib/qs-launch.sh"
 qs_launch calendar calendar Calendar 'the calendar'
 if qs_ipc toggle "$entry" >/dev/null 2>&1; then exit 0; fi
 qs_theme CALENDAR
-locale=${LC_ALL:-${LC_TIME:-${LANG:-en_US.UTF-8}}}
-export CALENDAR_ENTRY="$entry" CALENDAR_LOCALE="${locale%%.*}"
-export CALENDAR_BAR_POSITION CALENDAR_CLOCK
-# shellcheck disable=SC2154  # config_dir is set by qs-launch.sh
+qs_clock CALENDAR
+export CALENDAR_ENTRY="$entry" CALENDAR_BAR_POSITION
 CALENDAR_BAR_POSITION=$(option "$config_dir/options/bar-position" top)
-CALENDAR_CLOCK=$(option "$config_dir/options/clock" 24h)
 qs_start
