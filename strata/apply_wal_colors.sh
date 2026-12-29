@@ -10,17 +10,13 @@
 set -euo pipefail
 
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
-cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/wal"
-rendered="$cache_dir/strata-theme.toml"
-link="$config_dir/strata/themes/tokyo-night.toml"
 
-declare -a wal=()
 # shellcheck source=scripts/theming/palette.sh
 . "$config_dir/scripts/theming/palette.sh"
-wal_load
-# shellcheck disable=SC2034  # read by role_load and wal_role
-declare -A role=()
-role_load
+wal_begin
+
+rendered="$cache_dir/strata-theme.toml"
+link="$config_dir/strata/themes/tokyo-night.toml"
 
 # Keep the base in a dark or light band, like the Vesktop and Zen clamps,
 # rather than trusting a mid-tone wallpaper colour to support readable text.
@@ -48,7 +44,7 @@ else
     dim_text=$(wal_oklch "$(wal_readable_on "$bg")" 0.30 0.38 0.04)
     foreground() { wal_oklch "$1" 0.30 0.38 0.12; }
 fi
-accent=$(foreground "$(wal_role primary)")
+accent=$(foreground "${role[primary]}")
 # Keep destructive actions recognisably red even on a monochrome palette.
 danger=$(foreground '#e26f7c')
 syntax_keyword=$(foreground "${wal[5]}")
@@ -57,7 +53,6 @@ syntax_constant=$(foreground "${wal[9]}")
 syntax_type=$(foreground "${wal[3]}")
 syntax_preprocessor=$(foreground "${wal[6]}")
 
-mkdir -p "$cache_dir"
 if wal_write "$rendered" <<EOF_THEME; then
 # Generated from the matugen palette - do not edit manually.
 name = "Wallpaper"

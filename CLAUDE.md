@@ -37,7 +37,7 @@ echo "firefox" > ~/.config/options/browser   # Preferences are plain text files
 3. Be idempotent, and a no-op when its component is not installed.
 4. Reload its own running consumer if possible; the driver knows nothing about `swaync-client` or `SIGUSR2`.
 
-Use `scripts/theming/palette.sh` (`wal_load`, `role_load`, `wal_role`, `wal_readable_on`, `wal_oklch`, and `wal_write`, the one atomic writer of an output), never re-parse matugen output. Never reload Waybar for a palette. Cava, starship, Vesktop and Zen are templated (`<component>/<name>.in`): **edit the `.in` file, never the symlink.** Read `docs/internals/theming.md` before touching a themed component or `wall.sh`.
+Use `scripts/theming/palette.sh` (`wal_begin`, the first call of every component script; `wal_role`, `wal_readable_on`, `wal_oklch`; `wal_write` and `wal_render`, the only writers of an output; `wal_publish`, the only publisher of a palette), never re-parse matugen output. Never reload Waybar for a palette. Cava, starship, Vesktop and Zen are templated (`<component>/<name>.in`): **edit the `.in` file, never the symlink.** Read `docs/internals/theming.md` before touching a themed component or `wall.sh`.
 
 ### Components
 

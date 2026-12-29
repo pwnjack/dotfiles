@@ -16,29 +16,18 @@
 set -uo pipefail
 
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
-cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/wal"
+
+# shellcheck source=scripts/theming/palette.sh
+. "$config_dir/scripts/theming/palette.sh"
+wal_begin
+
 template="$config_dir/vesktop/pywal.theme.css.in"
 rendered="$cache_dir/vesktop.theme.css"
 link="$config_dir/vesktop/themes/pywal.theme.css"
 
 [ -r "$template" ] || exit 0
 
-# shellcheck disable=SC2034  # read by wal_render from palette.sh
-declare -a wal=()
-# shellcheck source=scripts/theming/palette.sh
-. "$config_dir/scripts/theming/palette.sh"
-wal_load
-# shellcheck disable=SC2034  # read by role_load, wal_role and wal_render
-declare -A role=()
-role_load
-
-mkdir -p "$cache_dir"
-
-# Rendered whole before it is published: a failed render keeps the old theme.
-staged=$(mktemp "$rendered.XXXXXX") || exit 1
-trap 'rm -f -- "$staged"' EXIT
-wal_render "$template" "$staged" || exit 1
-if wal_write "$rendered" < "$staged"; then
+if wal_render "$template" "$rendered"; then
     if [ -L "$link" ]; then
         touch -h "$link"
     fi

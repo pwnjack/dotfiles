@@ -16,17 +16,14 @@
 set -uo pipefail
 
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
-cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/wal"
 
-declare -a wal=()
 # shellcheck source=scripts/theming/palette.sh
 . "$config_dir/scripts/theming/palette.sh"
-wal_load
+wal_begin
 
-mkdir -p "$cache_dir"
-
-cat > "$cache_dir/colors-rofi.rasi" <<EOF
+wal_write "$cache_dir/colors-rofi.rasi" <<EOF
 * {
     foreground: ${wal[7]};
 }
 EOF
+[ $? -lt 2 ] || exit 1   # 1 means unchanged

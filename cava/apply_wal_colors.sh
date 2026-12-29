@@ -17,24 +17,17 @@
 set -uo pipefail
 
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
-cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/wal"
+
+# shellcheck source=scripts/theming/palette.sh
+. "$config_dir/scripts/theming/palette.sh"
+wal_begin
+
 template="$config_dir/cava/config.in"
-rendered="$cache_dir/cava-config"
 
 [ -r "$template" ] || exit 0
 
-# shellcheck disable=SC2034  # read by wal_render from palette.sh
-declare -a wal=()
-# shellcheck source=scripts/theming/palette.sh
-. "$config_dir/scripts/theming/palette.sh"
-wal_load
-# shellcheck disable=SC2034  # read by role_load and wal_render
-declare -A role=()
-role_load
-
-mkdir -p "$cache_dir"
-
-wal_render "$template" "$rendered"
+wal_render "$template" "$cache_dir/cava-config"
+[ $? -lt 2 ] || exit 1   # 1 means unchanged
 
 # Colors-only reload for any running cava. SIGUSR1 would reload the whole
 # config, which also reinitialises audio capture.

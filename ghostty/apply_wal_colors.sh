@@ -11,14 +11,10 @@
 set -uo pipefail
 
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
-cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/wal"
 
-declare -a wal=()
 # shellcheck source=scripts/theming/palette.sh
 . "$config_dir/scripts/theming/palette.sh"
-wal_load
-
-mkdir -p "$cache_dir"
+wal_begin
 
 {
     echo "# Automatically generated from the matugen palette - do not edit manually"
@@ -30,7 +26,8 @@ mkdir -p "$cache_dir"
     for i in "${!wal[@]}"; do
         echo "palette = $i=${wal[$i]}"
     done
-} > "$cache_dir/ghostty-colors" || exit 1
+} | wal_write "$cache_dir/ghostty-colors"
+[ $? -lt 2 ] || exit 1   # 1 means unchanged
 
 # Reload running ghostty so its configured palette is the new one.
 pkill -USR2 -x ghostty 2>/dev/null

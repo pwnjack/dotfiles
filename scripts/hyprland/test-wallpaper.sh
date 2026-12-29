@@ -98,7 +98,7 @@ exit "${FAIL_APPLY:-0}"
     assert (cache / 'current_wallpaper').resolve() == first
     assert (cache / 'wal/rofi-wallpaper.rasi').read_bytes() == before['rofi-wallpaper.rasi']
     assert 'apply' not in events.read_text()
-    assert not list((cache / 'wal').glob('.publish.*'))
+    assert not (cache / 'wal/next/roles.before').exists()
     (colors / 'sentinel').unlink()
     colors.rmdir()
     colors.write_bytes(before['colors'])
@@ -140,7 +140,7 @@ exit 1
                      f'start {second}', f'end {second}', f'apply {second}'], lines
     assert (cache / 'current_wallpaper').resolve() == second
     assert (cache / 'wal/colors').read_text() == (cache / 'wal/roles').read_text() == f'{second}\n'
-    assert not list((cache / 'wal').glob('.publish.*'))
+    assert not (cache / 'wal/next/roles.before').exists()
     print('ok: overlapping changes serialize and the latest wallpaper wins')
     # Waypaper drives a 2 s awww transition: the palette is staged at once and
     # published 60% of the way through it (1.2 s).

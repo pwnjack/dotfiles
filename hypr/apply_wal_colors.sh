@@ -11,14 +11,10 @@
 set -uo pipefail
 
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
-cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/wal"
 
-declare -a wal=()
 # shellcheck source=scripts/theming/palette.sh
 . "$config_dir/scripts/theming/palette.sh"
-wal_load
-
-mkdir -p "$cache_dir"
+wal_begin
 
 foreground="${wal[7]#\#}"
 background="${wal[0]#\#}"
@@ -27,13 +23,15 @@ background="${wal[0]#\#}"
     printf '%s = rgba(%sCC)\n' '$foreground' "$foreground"
     printf '%s = rgb(%s)\n\n' '$foregroundfull' "$foreground"
     printf '%s = rgba(%sCC)\n' '$background' "$background"
-} > "$cache_dir/colors-hyprland.conf" || exit 1
+} | wal_write "$cache_dir/colors-hyprland.conf"
+[ $? -lt 2 ] || exit 1   # 1 means unchanged
 
 {
     echo 'return {'
     printf '    foreground_full = "rgb(%s)",\n' "$foreground"
     echo '}'
-} > "$cache_dir/colors-hyprland.lua" || exit 1
+} | wal_write "$cache_dir/colors-hyprland.lua"
+[ $? -lt 2 ] || exit 1   # 1 means unchanged
 
 # A running Hyprland picks up the new module on reload.
 if command -v hyprctl >/dev/null 2>&1; then
