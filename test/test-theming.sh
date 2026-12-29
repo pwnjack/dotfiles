@@ -451,6 +451,14 @@ assert_eq "$?" 2 "wal_write reports a failed write"
 assert_eq "$(cat "$write_dir/out")" new "a failed write keeps the previous file"
 assert_eq "$(ls -A "$write_dir")" out "wal_write leaves no temporary file"
 
+# wal_render saves the same way: whole files only, and a template that cannot
+# be read keeps the previous output.
+wal_render "$tmp/template" "$tmp/rendered"
+assert_eq "$?" 1 "wal_render reports unchanged output"
+wal_render "$tmp/no-such-template" "$tmp/rendered" 2>/dev/null
+assert_eq "$?" 2 "wal_render reports an unreadable template"
+assert_eq "$(cat "$tmp/rendered")" "$expected" "a failed render keeps the previous output"
+
 # wal_oklch is the hex form of the CSS themes' OKLCH clamp: unclamped it must
 # round-trip, and clamped it must hold a light colour inside the dark band.
 if [ "$(wal_oklch '#6097A1' 0 1 1)" = "#6097a1" ] && [ "$(wal_oklch '#05090c' 0 1 1)" = "#05090c" ]; then

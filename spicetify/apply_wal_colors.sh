@@ -25,24 +25,18 @@
 set -uo pipefail
 
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
-cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/wal"
+
+# shellcheck source=scripts/theming/palette.sh
+. "$config_dir/scripts/theming/palette.sh"
+wal_begin
+
 state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/spotify"
 rendered="$cache_dir/spicetify-color.ini"
 spicetify_ini="$config_dir/spicetify/config-xpui.ini"
 
-declare -a wal=()
-# shellcheck source=scripts/theming/palette.sh
-. "$config_dir/scripts/theming/palette.sh"
-wal_load
-# shellcheck disable=SC2034  # read by role_load and wal_role
-declare -A role=()
-role_load
-
-mkdir -p "$cache_dir"
-
 # Spicetify wants bare hex, without the '#'.
 base() { local c; c=$(wal_oklch "${wal[0]}" 0.21 0.26 0.04 "$1") && printf '%s' "${c#\#}"; }
-accent() { local c; c=$(wal_oklch "$(wal_role primary)" 0.62 0.75 0.16 "$1") && printf '%s' "${c#\#}"; }
+accent() { local c; c=$(wal_oklch "${role[primary]}" 0.62 0.75 0.16 "$1") && printf '%s' "${c#\#}"; }
 
 {
     echo "; Generated from the matugen palette by spicetify/apply_wal_colors.sh - do not edit"

@@ -6,7 +6,6 @@ TEST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SHEET="$TEST_DIR/keybinds-sheet.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-# shellcheck disable=SC1091 # Shared assertions are checked by their own suite.
 # shellcheck source=scripts/lib/assert.sh
 . "$TEST_DIR/../lib/assert.sh"
 

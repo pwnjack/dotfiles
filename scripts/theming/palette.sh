@@ -1,9 +1,11 @@
 #!/bin/bash
 #
 # Shared matugen palette and semantic-role loader, sourced by each component.
-# wal_load() fills the caller's `wal` array with 16 hex colors in the fixed
-# slot order; role_load() fills the caller's `declare -A role=()` with all
-# fixed roles and primary tones. wal_role <name> returns a loaded role.
+# A component script calls wal_begin, renders, and saves through wal_render or
+# wal_write. The loaders behind wal_begin also work alone: wal_load() fills the
+# caller's `wal` array with 16 hex colors in the fixed slot order; role_load()
+# fills the caller's `declare -A role=()` with all fixed roles and primary
+# tones. wal_role <name> returns a loaded role.
 #
 # Read ~/.cache/wal/colors (16 plain hex lines) and roles (name=#rrggbb),
 # never evaluating generated files as shell. Slots and roles fall back
@@ -82,6 +84,20 @@ wal_role() {
     printf '%s' "${role[$1]}"
 }
 
+# wal_begin
+#
+# The start of every component script: loads the slots into `wal` and the roles
+# into `role`, and creates the cache directory the script renders into, whose
+# path is left in `cache_dir`.
+wal_begin() {
+    declare -ga wal=()
+    declare -gA role=()
+    wal_load
+    role_load
+    cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/wal"
+    mkdir -p -- "$cache_dir"
+}
+
 # Echoes whichever of wal[0] / wal[15] stays legible as text on the given
 # background color.
 #
@@ -113,8 +129,11 @@ wal_readable_on() {
 # Copies a template with every @colorN@ replaced by wal[N]. Call wal_load first.
 # When `role` is declared, replace @role_<name>@ too; call role_load first.
 # The closing @ ends every token, so @color1@ never matches inside @color15@.
+# Saved through wal_write, with its statuses; a template that cannot be read is
+# a failure (2) and keeps the old output.
 wal_render() {
     local -a sed_args=()
+    local rendered
     local i
     for ((i = 0; i <= 15; i++)); do
         sed_args+=(-e "s|@color$i@|${wal[$i]}|g")
@@ -125,26 +144,58 @@ wal_render() {
             sed_args+=(-e "s|@role_${name}@|${role[$name]}|g")
         done
     fi
-    sed "${sed_args[@]}" "$1" > "$2"
+    rendered=$(sed "${sed_args[@]}" "$1") || return 2
+    wal_write "$2" <<< "$rendered"
 }
 
 # wal_write <file>
 #
-# Replaces <file> with stdin through a temporary file and a rename, so a
-# watcher never reads it half-written. Returns 1 and leaves <file> alone when
-# the content is unchanged, and 2 when the write fails, keeping the old file.
+# Replaces <file> with the text on stdin through a temporary file and a rename,
+# so a watcher never reads it half-written. The text ends in one newline.
+# Returns 1 and leaves <file> alone when the content is unchanged, and 2 when
+# the write fails or there is nothing to write, keeping the old file.
+# Every component goes through here on each wallpaper change, so it starts one
+# program (mv) and leaves the rest to the shell.
 wal_write() {
-    local tmp status=2
-    tmp=$(mktemp "$1.XXXXXX") || return 2
-    if cat > "$tmp"; then
-        if cmp -s -- "$tmp" "$1"; then
-            status=1
-        elif chmod 644 -- "$tmp" && mv -fT -- "$tmp" "$1"; then
-            return 0
-        fi
+    local text tmp="$1.$BASHPID.tmp"
+    text=$(< /dev/stdin) && [ -n "$text" ] || return 2
+    if [ -r "$1" ] && [ "$(< "$1")" = "$text" ]; then
+        return 1
     fi
+    (umask 022 && printf '%s\n' "$text" > "$tmp") && mv -fT -- "$tmp" "$1" && return 0
     rm -f -- "$tmp"
-    return "$status"
+    return 2
+}
+
+# wal_publish <staging dir> <palette dir>
+#
+# Moves a finished `roles` and `colors` pair into place with renames, roles
+# first. Both directories must be on one filesystem, and the caller holds
+# wallpaper.lock when the palette is the live one. When either rename cannot
+# happen the old pair stays: returns 1 with the reason on stderr.
+wal_publish() {
+    local stage=$1 out=$2 name backup=''
+    for name in colors roles; do
+        if { [ -e "$out/$name" ] || [ -L "$out/$name" ]; } && [ ! -f "$out/$name" ]; then
+            echo "palette: cannot replace $out/$name: not a regular file" >&2
+            return 1
+        fi
+    done
+    if [ -e "$out/roles" ]; then
+        backup="$stage/roles.before"
+        cp -pP -- "$out/roles" "$backup" || return 1
+    fi
+    mv -fT -- "$stage/roles" "$out/roles" || return 1
+    if mv -fT -- "$stage/colors" "$out/colors"; then
+        [ -z "$backup" ] || rm -f -- "$backup"
+        return 0
+    fi
+    if [ -n "$backup" ]; then
+        mv -fT -- "$backup" "$out/roles"
+    else
+        rm -f -- "$out/roles"
+    fi
+    return 1
 }
 
 # wal_oklch <hex> <lmin> <lmax> <cmax> [dl]

@@ -75,6 +75,13 @@ qs_anchor() {
         "$1_BAR_POSITION=$(option "$config_dir/options/bar-position" top)"
 }
 
+# qs_clock <PREFIX>: exports <PREFIX>_CLOCK (12h or 24h, as the bar shows it)
+# and <PREFIX>_LOCALE, the session's time locale without its encoding.
+qs_clock() {
+    local locale=${LC_ALL:-${LC_TIME:-${LANG:-en_US.UTF-8}}}
+    export "$1_CLOCK=$(option "$config_dir/options/clock" 24h)" "$1_LOCALE=${locale%%.*}"
+}
+
 qs_start() {
     local attempt
     qs -p "$qs_entry" --no-duplicate --daemonize >"$cache_dir/session.log" 2>&1 9>&- \

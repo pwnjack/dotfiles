@@ -7,7 +7,6 @@ ROOT=$(cd -- "$TEST_DIR/.." && pwd)
 
 # shellcheck source=../scripts/lib/assert.sh
 # The shared helper is checked separately by the repository test suite.
-# shellcheck disable=SC1091
 . "$ROOT/scripts/lib/assert.sh"
 
 tmp=$(mktemp -d)

@@ -10,7 +10,6 @@ GPU="$TEST_DIR/gpu.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-# shellcheck disable=SC1091 # Shared assertions are checked by their own suite.
 # shellcheck source=scripts/lib/assert.sh
 . "$TEST_DIR/../../scripts/lib/assert.sh"
 

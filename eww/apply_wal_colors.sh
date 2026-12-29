@@ -18,15 +18,12 @@ set -uo pipefail
 command -v eww >/dev/null 2>&1 || exit 0
 
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
-cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/wal"
-out="$cache_dir/eww-colors.scss"
 
-declare -a wal=()
 # shellcheck source=scripts/theming/palette.sh
 . "$config_dir/scripts/theming/palette.sh"
-wal_load
+wal_begin
 
-mkdir -p "$cache_dir"
+out="$cache_dir/eww-colors.scss"
 
 # The palette's foreground is colour 7, which is what the Ghostty include uses too.
 text="// Generated from the matugen palette by eww/apply_wal_colors.sh - do not edit
@@ -39,11 +36,8 @@ if [ -r "$out" ] && [ "$(< "$out")" = "$text" ] && [ ! -e "$failed" ]; then
     exit 0
 fi
 
-tmp=$(mktemp "$out.XXXXXX") || exit 1
-if ! { printf '%s\n' "$text" > "$tmp" && mv -f "$tmp" "$out"; }; then
-    rm -f "$tmp"
-    exit 1
-fi
+printf '%s\n' "$text" | wal_write "$out"
+[ $? -lt 2 ] || exit 1   # 1 means unchanged
 
 [ "${1:-}" = --no-reload ] && exit 0
 

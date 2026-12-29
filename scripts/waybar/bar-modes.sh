@@ -31,6 +31,8 @@ css=${BAR_CSS:-$HOME/.local/state/waybar/bar.css}
 
 # shellcheck source=scripts/lib/options.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../lib/options.sh"
+# shellcheck source=scripts/waybar/include.sh
+. "$(dirname -- "${BASH_SOURCE[0]}")/include.sh"
 
 position=$(option "$options/bar-position")
 [[ $position == bottom ]] || position=top
@@ -88,9 +90,6 @@ for module in cpu memory disk; do
     [[ -z $keys ]] || entries+=("\"$module\": { $keys }")
 done
 
-mkdir -p "${include%/*}"
-tmp=$(mktemp "$include.XXXXXX")
-trap 'rm -f "$tmp"' EXIT
 {
     printf '{\n  "position": "%s",\n  "margin-top": %s,\n  "margin-bottom": %s,\n  "margin-left": %s,\n  "margin-right": %s' \
         "$position" "$margin_top" "$margin_bottom" "$margin_side" "$margin_side"
@@ -99,21 +98,12 @@ trap 'rm -f "$tmp"' EXIT
         printf ',\n  %s' "$entry"
     done
     printf '\n}\n'
-} > "$tmp"
-mv -f "$tmp" "$include"
+} | include_write "$include"
 
-mkdir -p "${css%/*}"
-tmp=$(mktemp "$css.XXXXXX")
 {
     printf 'window#waybar {\n    background: alpha(@background, %s);\n' "$alpha"
-    [[ $border == enabled ]] && printf '    %s\n' "$border_rule"
+    if [[ $border == enabled ]]; then printf '    %s\n' "$border_rule"; fi
     printf '    border-radius: %spx;\n}\n' "$radius"
-} > "$tmp"
-mv -f "$tmp" "$css"
-# Reload through waybar.sh, never a bare USR2: Proton VPN's tray icon does not
-# re-register after one, and waybar.sh restores it. Only a running bar is
-# reloaded -- waybar.sh would start one, and a settings change must not bring
-# back a bar the user toggled off.
-if [[ ${1:-} != --no-reload ]] && pgrep -x waybar >/dev/null 2>&1; then
-    bash "$(dirname -- "${BASH_SOURCE[0]}")/waybar.sh" || true
-fi
+} | include_write "$css"
+
+bar_reload "$@"

@@ -65,6 +65,14 @@ confirm() {
     [[ $REPLY =~ ^[Yy]$ ]]
 }
 
+# run_script PROBLEM SCRIPT [args...] -- runs one of the deployed scripts. A
+# failure is a warning that says how to retry, never the end of the install.
+run_script() {
+    local problem=$1
+    shift
+    execute bash "$@" || warning "$problem; run ${*#"$CONFIG_DIR"/} to retry"
+}
+
 check_dependency() {
     if ! command -v "$1" >/dev/null 2>&1; then
         warning "$1 not found - some features may not work"
@@ -202,11 +210,15 @@ if ! pacman -Si pacman >/dev/null 2>&1; then
 fi
 MISSING_PACMAN=()
 MISSING_AUR=("${AUR_PACKAGES[@]}")
-# pacman -T prints the names not installed (a providing package counts), in
-# one call for the whole list.
+# One call each for the whole list: pacman -Slq prints every name the configured
+# repos have, pacman -T the ones not installed (a providing package counts).
+declare -A IN_REPO=()
+while read -r pkg; do
+    [ -z "$pkg" ] || IN_REPO[$pkg]=1
+done < <(pacman -Slq 2>/dev/null || true)
 while read -r pkg; do
     [ -n "$pkg" ] || continue
-    if pacman -Si "$pkg" >/dev/null 2>&1; then
+    if [ -n "${IN_REPO[$pkg]:-}" ]; then
         MISSING_PACMAN+=("$pkg")
     else
         # Not in any configured repo - try the AUR instead
@@ -328,43 +340,31 @@ fi
 # configs by symlink or include). The driver globs for the per-component
 # scripts, and each one produces its output even before palette generation, so
 # no component needs a fallback here.
-if ! execute "$CONFIG_DIR/scripts/theming/apply-wal.sh"; then
-    warning "Some theme components failed; run scripts/theming/apply-wal.sh to retry"
-fi
+run_script "Some theme components failed" "$CONFIG_DIR/scripts/theming/apply-wal.sh"
 
 # "Show in folder" everywhere goes through D-Bus; several file managers claim
 # that service, so point it at the one in options/filemanager.
-execute bash "$CONFIG_DIR/scripts/settings/file-manager.sh"
+run_script "\"Show in folder\" not set up" "$CONFIG_DIR/scripts/settings/file-manager.sh"
 # Register Strata as the portal file chooser, with GTK as the fallback.
-execute bash "$CONFIG_DIR/scripts/settings/file-chooser.sh"
+run_script "File chooser not set up" "$CONFIG_DIR/scripts/settings/file-chooser.sh"
 
 # Desktop entries with Terminal=true (nvim, yazi, btop) open through
 # xdg-terminal-exec; point it at options/terminal.
-execute bash "$CONFIG_DIR/scripts/settings/terminal.sh"
+run_script "Default terminal not set up" "$CONFIG_DIR/scripts/settings/terminal.sh"
 
 # Spotify (if spotify-launcher is installed) starts through a wrapper that
 # keeps SpotX applied across client updates; this points its desktop entry there.
-if ! execute bash "$CONFIG_DIR/scripts/spotify/setup.sh"; then
-    warning "Spotify desktop entry not set up; run scripts/spotify/setup.sh to retry"
-fi
+run_script "Spotify desktop entry not set up" "$CONFIG_DIR/scripts/spotify/setup.sh"
 
 # With Spicetify set up, select the palette-coloured theme and its live-recolour
 # extension (Spicetify's own config is per-machine and untracked).
-if ! execute bash "$CONFIG_DIR/scripts/spotify/spicetify-theme.sh"; then
-    warning "Spicetify theme not selected; run scripts/spotify/spicetify-theme.sh to retry"
-fi
+run_script "Spicetify theme not selected" "$CONFIG_DIR/scripts/spotify/spicetify-theme.sh"
 
-if ! execute bash "$CONFIG_DIR/scripts/waybar/clock-format.sh" --no-reload; then
-    warning "Could not render the Waybar clock format"
-fi
-
-if ! execute bash "$CONFIG_DIR/scripts/waybar/bar-modes.sh" --no-reload; then
-    warning "Could not render the Waybar module modes"
-fi
-
-if ! execute bash "$CONFIG_DIR/scripts/waybar/build-workspaces.sh"; then
-    warning "The Waybar workspace module did not build; run scripts/waybar/build-workspaces.sh to retry"
-fi
+# Waybar: what options/ says about the clock and the modules, and the native
+# workspace module.
+run_script "Could not render the Waybar clock format" "$CONFIG_DIR/scripts/waybar/clock-format.sh" --no-reload
+run_script "Could not render the Waybar module modes" "$CONFIG_DIR/scripts/waybar/bar-modes.sh" --no-reload
+run_script "The Waybar workspace module did not build" "$CONFIG_DIR/scripts/waybar/build-workspaces.sh"
 
 # Seed waypaper config
 if [ ! -f "$HOME/.cache/waypaper-config.ini" ]; then
@@ -438,9 +438,7 @@ fi
 
 # iCloud calendar: never prompts. Enables the sync timer when an account is
 # already stored; otherwise points at Settings > Calendar.
-if ! execute bash "$CONFIG_DIR/scripts/calendar/setup.sh"; then
-    warning "Calendar sync timer not enabled; run scripts/calendar/setup.sh to retry"
-fi
+run_script "Calendar sync timer not enabled" "$CONFIG_DIR/scripts/calendar/setup.sh"
 
 # API keys template
 if [ ! -f "$CONFIG_DIR/.env" ] && [ -f "$CONFIG_DIR/.env.example" ]; then

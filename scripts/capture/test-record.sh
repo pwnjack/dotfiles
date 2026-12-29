@@ -13,7 +13,6 @@ TEST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RECORD="$TEST_DIR/record.sh"
 TMP="$(mktemp -d)"
 
-# shellcheck disable=SC1091 # The shared assertion library has its own suite.
 # shellcheck source=scripts/lib/assert.sh
 . "$TEST_DIR/../lib/assert.sh"
 

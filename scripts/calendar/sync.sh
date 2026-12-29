@@ -7,7 +7,6 @@
 # which therefore never land mid-sync; rendering has its own lock (render.lock).
 # A sync whose account is removed while it runs (a sign-out) writes nothing, and a
 # sign-out waits for a render (render.lock) before it removes anything.
-# shellcheck disable=SC2154  # cal_* paths come from lib.sh
 set -euo pipefail
 # shellcheck source=scripts/calendar/lib.sh
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib.sh"

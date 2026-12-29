@@ -17,7 +17,6 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 # shellcheck source=scripts/lib/assert.sh
-# shellcheck disable=SC1091
 . "$REPO_DIR/scripts/lib/assert.sh"
 
 make_fixture() { mktemp -d "$TMP/fixture.XXXXXXXX"; }

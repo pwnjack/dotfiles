@@ -13,7 +13,6 @@ case "$mode" in
 esac
 # shellcheck source=scripts/lib/qs-launch.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/qs-launch.sh"
-# shellcheck disable=SC2154  # config_dir is set by qs-launch.sh
 record="$config_dir/scripts/capture/record.sh"
 if [ "$mode" = record ] && "$record" status >/dev/null 2>&1; then
     exec "$record" stop

@@ -14,7 +14,6 @@
 # iCloud and rewrites the copy, so a write never lands between a sync and its
 # publish; a write waits up to 15 s for a running sync, then refuses.
 # Errors print {"ok":false,"error":"..."} and exit 1.
-# shellcheck disable=SC2154  # cal_* paths come from lib.sh
 set -euo pipefail
 # shellcheck source=scripts/calendar/lib.sh
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib.sh"

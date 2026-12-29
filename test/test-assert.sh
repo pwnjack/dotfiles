@@ -37,6 +37,11 @@ expect pass "assert_contains finds a substring"    assert_contains "a-b-c" "b-" 
 expect fail "assert_contains misses"               assert_contains "a-b-c" "z" l
 expect pass "assert_not_contains on absence"       assert_not_contains "abc" "z" l
 expect fail "assert_not_contains on presence"      assert_not_contains "abc" "b" l
+expect fail "a needle of two lines must match as a whole" assert_contains $'a\nb' $'a\nc' l
+# Long enough that a writer would still be writing when a reader found the match.
+long=$'needle\n'$(seq 200000)
+expect pass "assert_contains finds an early match in a long text" assert_contains "$long" needle l
+expect fail "assert_not_contains sees an early match in a long text" assert_not_contains "$long" needle l
 expect pass "assert_json_field matches"            assert_json_field "$json" '.a' one l
 expect fail "assert_json_field mismatches"         assert_json_field "$json" '.a' two l
 expect pass "assert_json_contains finds"           assert_json_contains "$json" '.b | join(",")' 'x,y' l

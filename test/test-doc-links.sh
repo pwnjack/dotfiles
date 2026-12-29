@@ -13,7 +13,6 @@ set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# shellcheck disable=SC1091 # Shared libraries are checked separately.
 # shellcheck source=scripts/lib/assert.sh
 . "$ROOT/scripts/lib/assert.sh"
 

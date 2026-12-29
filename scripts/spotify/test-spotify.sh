@@ -19,7 +19,6 @@ LAUNCH="$TMP/launch.sh"
 cp "$TEST_DIR/launch.sh" "$LAUNCH"
 
 # shellcheck source=scripts/lib/assert.sh
-# shellcheck disable=SC1091
 . "$TEST_DIR/../lib/assert.sh"
 
 mkdir -p "$TMP/bin"

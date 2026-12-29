@@ -9,7 +9,6 @@
 # with their privileges. Credentials reach curl as a config on stdin (-K -),
 # never argv. The files are replaced together, only after every request
 # succeeded; on any failure the previous ones stay.
-# shellcheck disable=SC2154  # cal_* paths come from lib.sh
 set -euo pipefail
 # shellcheck source=scripts/calendar/lib.sh
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib.sh"

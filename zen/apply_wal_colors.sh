@@ -16,7 +16,11 @@
 set -uo pipefail
 
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
-cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/wal"
+
+# shellcheck source=scripts/theming/palette.sh
+. "$config_dir/scripts/theming/palette.sh"
+wal_begin
+
 template="$config_dir/zen/userChrome.css.in"
 rendered="$cache_dir/zen-userChrome.css"
 zen_dir="$HOME/.zen"
@@ -24,18 +28,8 @@ pref='user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);'
 
 [ -r "$template" ] || exit 0
 
-# shellcheck disable=SC2034  # read by wal_render from palette.sh
-declare -a wal=()
-# shellcheck source=scripts/theming/palette.sh
-. "$config_dir/scripts/theming/palette.sh"
-wal_load
-# shellcheck disable=SC2034  # read by role_load, wal_role and wal_render
-declare -A role=()
-role_load
-
-mkdir -p "$cache_dir"
-
-wal_render "$template" "$rendered" || exit 1
+wal_render "$template" "$rendered"
+[ $? -lt 2 ] || exit 1   # 1 means unchanged
 
 # The profile Zen launches: its install's Default= in profiles.ini, which can
 # differ from the profile marked Default=1. The path is relative to ~/.zen

@@ -12,13 +12,11 @@ TEST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-# shellcheck disable=SC1091 # Shared assertions are checked by their own suite.
 # shellcheck source=scripts/lib/assert.sh
 . "$TEST_DIR/../lib/assert.sh"
 # The user's own Bar page choice must not steer the baseline: an empty options
 # directory means every mode is its default. Mode tests set NET_MODE.
 export BAR_OPTIONS="$TMP/no-options"
-# shellcheck disable=SC1091 # network.sh is linted on its own.
 . "$TEST_DIR/network.sh"
 
 # fixture — a fresh sysfs and proc root; NET_SYSFS/NET_PROC point at them

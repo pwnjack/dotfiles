@@ -38,10 +38,11 @@ colours are lowercase. Missing matugen, failure of either pass or invalid
 conversion returns 1 with a diagnostic and leaves the previous palette in
 place. Each matugen pass has its own 30-second timeout, overridable with
 `GENERATE_TIMEOUT` for tests. Publication to the default cache takes
-`flock -w 30` on `wallpaper.lock`, copies complete files into a temporary
-directory on the same filesystem, and renames `roles` before `colors`,
-restoring the previous roles if the second rename fails. Other output directories do
-not take this lock, so `wall.sh` can generate into staging while holding it.
+`flock -w 30` on `wallpaper.lock`. Other output directories do not take this
+lock, so `wall.sh` can generate into staging while holding it. Both scripts
+publish through `wal_publish` in `palette.sh`: it moves a finished pair from
+staging on the same filesystem, `roles` before `colors`, and restores the
+previous roles if the second rename fails.
 
 `wall.sh` holds a cache-backed `flock` across generation, publication and
 fan-out, which keeps wallpaper runs serialised. It reads the current selection after taking the lock, so a queued
@@ -106,16 +107,18 @@ The primary tones come from matugen's `.palettes.primary`. Templates refer to
 roles with `@role_<name>@`, for example `@role_primary@`. `@colorN@` tokens
 select a slot.
 
-`scripts/theming/palette.sh` is the shared loader. `wal_load` fills the
+`scripts/theming/palette.sh` is the shared loader. A component script starts
+with `wal_begin`, which loads slots and roles and creates the cache directory
+(`cache_dir`), and saves through `wal_render` or `wal_write`. `wal_load` fills the
 caller's `wal` array from `wal/colors`; `role_load` fills a declared
 associative `role` array from `wal/roles`; `wal_role <name>` returns a loaded
 role. Slots and roles fall back independently, so an old pywal cache without
-`roles` remains usable until the first generation. `wal_render` replaces slot
-and role tokens after their loaders have run. `wal_write <file>` replaces a
-file with its stdin through a temporary file and a rename, leaves it alone
-when the content is unchanged (status 1) and keeps it when the write fails
-(status 2), so a watching consumer never reads a partial file or restyles for
-nothing. Use these helpers instead of parsing matugen JSON in a component.
+`roles` remains usable until the first generation. `wal_write <file>` replaces a
+file with the text on its stdin through a temporary file and a rename, leaves
+it alone when the content is unchanged (status 1) and keeps it when the write
+fails or the text is empty (status 2), so a watching consumer never reads a
+partial file or restyles for nothing. `wal_render <template> <file>` replaces
+slot and role tokens and saves the same way, with the same statuses. Use these helpers instead of parsing matugen JSON in a component.
 
 `wal_readable_on <hex>` chooses the darkest or lightest palette text for a
 background using perceived brightness. `wal_oklch <hex> <lmin> <lmax> <cmax>

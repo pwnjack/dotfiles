@@ -17,14 +17,11 @@
 set -uo pipefail
 
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
-cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/wal"
 
-declare -a wal=()
 # shellcheck source=scripts/theming/palette.sh
 . "$config_dir/scripts/theming/palette.sh"
-wal_load
+wal_begin
 
-mkdir -p "$cache_dir" || exit 1
 {
     printf '%s\n' '" Special'
     printf 'let background = "%s"\n' "${wal[0],,}"

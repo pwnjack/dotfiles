@@ -7,9 +7,11 @@ set -uo pipefail
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
 cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}"
 
+here="$(dirname "${BASH_SOURCE[0]}")"
 # shellcheck source=scripts/lib/wallpaper.sh
-# shellcheck disable=SC1091
-. "$(dirname "${BASH_SOURCE[0]}")/../lib/wallpaper.sh"
+. "$here/../lib/wallpaper.sh"
+# shellcheck source=scripts/theming/palette.sh
+. "$here/../theming/palette.sh"
 
 notify() {
     command -v notify-send >/dev/null 2>&1 || return 0
@@ -108,32 +110,8 @@ if [ "$queued" -eq 1 ] && [ "$cache_dir/current_wallpaper" -ef "$wallpaper" ] \
     exit 0
 fi
 
-# Publish complete files with same-filesystem renames, roles before colors.
 # Consumers update only when the driver below renders their own outputs.
-publish=$(mktemp -d "$cache_dir/wal/.publish.XXXXXX") \
-    || fail "Could not apply the colors from $(basename "$wallpaper")"
-trap 'rm -rf -- "$publish"' EXIT
-had_roles=0
-if [ -e "$cache_dir/wal/roles" ] || [ -L "$cache_dir/wal/roles" ]; then
-    cp -pP -- "$cache_dir/wal/roles" "$publish/roles.before" \
-        || fail "Could not apply the colors from $(basename "$wallpaper")"
-    had_roles=1
-fi
-if ! cp -- "$stage/roles" "$stage/colors" "$publish/" \
-        || ! mv -fT -- "$publish/roles" "$cache_dir/wal/roles"; then
-    fail "Could not apply the colors from $(basename "$wallpaper")"
-fi
-if ! mv -fT -- "$publish/colors" "$cache_dir/wal/colors"; then
-    if [ "$had_roles" -eq 1 ]; then
-        mv -fT -- "$publish/roles.before" "$cache_dir/wal/roles"
-    else
-        rm -f -- "$cache_dir/wal/roles"
-    fi
-    fail "Could not apply the colors from $(basename "$wallpaper")"
-fi
-rm -f -- "$publish/roles.before"
-rmdir -- "$publish"
-trap - EXIT
+wal_publish "$stage" "$cache_dir/wal" || fail "Could not apply the colors from $(basename "$wallpaper")"
 wallpaper_record "$wallpaper" || fail "Cannot save the current wallpaper"
 
 failed=0

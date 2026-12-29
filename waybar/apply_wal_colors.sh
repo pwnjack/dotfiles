@@ -14,17 +14,10 @@
 set -uo pipefail
 
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
-cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/wal"
 
-declare -a wal=()
 # shellcheck source=scripts/theming/palette.sh
 . "$config_dir/scripts/theming/palette.sh"
-wal_load
-# shellcheck disable=SC2034  # read by role_load and wal_role
-declare -A role=()
-role_load
-
-mkdir -p "$cache_dir"
+wal_begin
 
 # Replaced only when it differs: Waybar watches this file, so a truncating
 # write could be read half-written, and a second render in the same fan-out
@@ -33,7 +26,7 @@ mkdir -p "$cache_dir"
     echo "@define-color foreground ${wal[7]};"
     echo "@define-color background ${wal[0]};"
     echo "@define-color color8 ${wal[8]};"
-    echo "@define-color accent $(wal_role primary);"
+    echo "@define-color accent ${role[primary]};"
     for name in surface_container secondary_container on_secondary_container error; do
         echo "@define-color $name $(wal_role "$name");"
     done

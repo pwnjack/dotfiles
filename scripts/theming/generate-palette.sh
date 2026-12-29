@@ -33,8 +33,11 @@ stage=''
 trap 'rm -rf -- "$scratch" "$stage"' EXIT
 trap 'echo "generate-palette: palette generation failed" >&2; exit 1' ERR
 
+here="$(dirname "${BASH_SOURCE[0]}")"
 # shellcheck source=scripts/lib/options.sh
-. "$(dirname "${BASH_SOURCE[0]}")/../lib/options.sh"
+. "$here/../lib/options.sh"
+# shellcheck source=scripts/theming/palette.sh
+. "$here/palette.sh"
 read_option() {
     local name=$1 default=$2 pattern=$3 value
     value=$(option "$config/options/$name" "$default")
@@ -77,27 +80,7 @@ if [ "$out" -ef "$default_out" ]; then
     exec 9>"$out/wallpaper.lock"
     flock -w 30 9 || { echo 'generate-palette: timed out waiting for wallpaper.lock' >&2; exit 1; }
 fi
-# Reject non-file targets before replacing either member of the palette.
-for name in colors roles; do
-    if { [ -e "$out/$name" ] || [ -L "$out/$name" ]; } && [ ! -f "$out/$name" ]; then
-        echo "generate-palette: cannot replace $out/$name: not a regular file" >&2
-        exit 1
-    fi
-done
-# Same-filesystem renames publish complete files. If the second fails, restore
-# the first. Publish roles before colors, matching wall.sh's order.
-had_roles=0
-if [ -e "$out/roles" ]; then
-    cp -pP -- "$out/roles" "$stage/roles.before"
-    had_roles=1
-fi
-mv -fT -- "$stage/roles" "$out/roles"
-if ! mv -fT -- "$stage/colors" "$out/colors"; then
-    if [ "$had_roles" -eq 1 ]; then
-        mv -fT -- "$stage/roles.before" "$out/roles"
-    else
-        rm -f -- "$out/roles"
-    fi
+if ! wal_publish "$stage" "$out"; then
     echo 'generate-palette: palette publication failed' >&2
     exit 1
 fi

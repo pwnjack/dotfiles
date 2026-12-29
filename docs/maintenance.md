@@ -34,7 +34,9 @@ how the hook builds its snapshot are in
 GitHub Actions runs the same checks on every push to `main` and every pull
 request (`.github/workflows/tests.yml`): `shellcheck -S warning` on every
 shell script, then `TEST_STRICT=1 ./test.sh` in an Arch Linux container, from
-a copy of the repo at `~/.config` and as an unprivileged user. The doctor stays local, since
+a copy of the repo at `~/.config` and as an unprivileged user. `.shellcheckrc`
+makes shellcheck follow every `# shellcheck source=` line, so a variable a
+sourced helper sets needs no disable comment. The doctor stays local, since
 it inspects the running desktop.
 
 A second workflow, `.github/workflows/install.yml`, runs `install.sh` as a new

@@ -152,7 +152,6 @@ window_rects() {
         | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"'
 }
 
-# shellcheck disable=SC1091 # Checked separately; relative to this script.
 # shellcheck source=scripts/capture/toast.sh
 . "${BASH_SOURCE[0]%/*}/toast.sh"
 
