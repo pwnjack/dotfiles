@@ -30,11 +30,13 @@ render() {
 }
 
 # mods — the include without the layout keys, for the per-module assertions
-# (the disk's tooltip-format is asserted on its own with tip)
+# (the tooltip-formats of disk and cpu are asserted on their own)
 mods() {
     jq -c 'del(.position, .["margin-top"], .["margin-bottom"], .["margin-left"], .["margin-right"], .output)
-        | del(.disk["tooltip-format"]) | if .disk == {} then del(.disk) else . end'
+        | del(.disk["tooltip-format"], .cpu["tooltip-format"])
+        | if .disk == {} then del(.disk) else . end | if .cpu == {} then del(.cpu) else . end'
 }
+cpu_tip() { BAR_CORES=$1 render --no-reload | jq -r '.cpu["tooltip-format"]'; }
 tip() { jq -r '.disk["tooltip-format"]'; }
 
 # set_mode <module> <value>
@@ -43,6 +45,15 @@ set_mode() { printf '%s\n' "$2" > "$TMP/opt/bar-$1"; }
 out=$(render --no-reload)
 assert_eq "$(mods <<< "$out")" '{}' "no option files render an empty include"
 assert_eq "$(tip <<< "$out")" $'Disk {percentage_used}%\n\nUsed: {used} / {total}\nFree: {free}' "a shown disk gets its tooltip from the include"
+
+# The CPU tooltip names exactly this machine's cores: one too many fails it whole.
+head='CPU {usage}% [{avg_frequency}GHz]'
+assert_eq "$(cpu_tip 4)" "$head"$'\n\nCore0: {usage0}%  Core1: {usage1}%\nCore2: {usage2}%  Core3: {usage3}%' "four cores, two per row"
+assert_eq "$(cpu_tip 1)" "$head"$'\n\nCore0: {usage0}%' "one core"
+assert_eq "$(cpu_tip 16 | wc -l)" 6 "sixteen cores fit in four rows"
+assert_eq "$(cpu_tip 16 | grep -o 'usage[0-9]\+' | sort -u | wc -l)" 16 "...and every one is listed once"
+assert_eq "$(cpu_tip banana)" "$head" "an unknown count lists no core"
+assert_eq "$(render --no-reload | jq -r '.cpu["tooltip-format"]' | grep -o 'usage[0-9]\+' | wc -l)" "$(getconf _NPROCESSORS_ONLN)" "the count is this machine's"
 
 set_mode cpu always; set_mode memory banana; set_mode disk always
 out=$(render --no-reload)
@@ -141,11 +152,13 @@ if grep -Eq '"format-(normal|warning|critical)"' < <(sed -n '/^  "\(cpu\|memory\
 else
     pass "config.jsonc leaves the per-state formats to the include"
 fi
-if grep -q '"tooltip-format"' < <(sed -n '/^  "disk": {/,/^  },/p' "$config"); then
-    fail "config.jsonc must not set the disk's tooltip-format bar.jsonc controls"
-else
-    pass "config.jsonc leaves the disk's tooltip-format to the include"
-fi
+for module in cpu disk; do
+    if grep -q '"tooltip-format"' < <(sed -n "/^  \"$module\": {/,/^  },/p" "$config"); then
+        fail "config.jsonc must not set the $module's tooltip-format bar.jsonc controls"
+    else
+        pass "config.jsonc leaves the $module's tooltip-format to the include"
+    fi
+done
 
 for key in position margin-top margin-bottom margin-left margin-right output; do
     if grep -Eq "^[[:space:]]*\"$key\"" "$config"; then

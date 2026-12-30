@@ -238,8 +238,8 @@
     // once it is high, so this file must never set format-normal itself.
     "states": { "normal": 0, "warning": 70, "critical": 90 },
     "format": "<span size='large' letter_spacing='4096'></span> {usage}%",
+    // tooltip-format comes from bar.jsonc: it names each of this machine's cores.
     "on-click": "resources",
-    "tooltip-format": "CPU {usage}% [{avg_frequency}GHz]\n\nCore0: {usage0}%  Core1: {usage1}%\nCore2: {usage2}%  Core3: {usage3}%\nCore4: {usage4}%  Core5: {usage5}%\nCore6: {usage6}%  Core7: {usage7}%",
   },
 
   // Memory
