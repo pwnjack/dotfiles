@@ -38,6 +38,21 @@ case "$1" in
     open)
         [ -e "$STUB_STATE/daemon" ] || exit 1
         if [ -n "${STUB_FAIL_SCREEN:-}" ] && [[ " $* " == *" --screen "* ]]; then echo "Failed to get monitor" >&2; exit 1; fi
+        # A daemon slower than eww's 100 ms limit: `late` takes the request and
+        # opens the window after eww gave up, `deaf` misses the first request.
+        # Without --no-daemonize eww starts a second daemon.
+        if [ -n "${STUB_BUSY:-}" ] && [ ! -e "$STUB_STATE/asked" ]; then
+            [[ " $* " == *" --no-daemonize "* ]] || touch "$STUB_STATE/second-daemon"
+            touch "$STUB_STATE/asked"
+            if [ "$STUB_BUSY" = late ]; then
+                (sleep 0.1; touch "$STUB_STATE/open") </dev/null >/dev/null 2>&1 &
+                echo "Error while forwarding command to server" >&2
+            else
+                echo "Failed to connect to daemon" >&2
+            fi
+            exit 1
+        fi
+        if [ -n "${STUB_FAIL_OPEN:-}" ]; then echo "No window named 'clock'" >&2; exit 1; fi
         touch "$STUB_STATE/open" ;;
     close) rm -f "$STUB_STATE/open" ;;
     active-windows) [ -e "$STUB_STATE/open" ] && echo "clock: clock"; exit 0 ;;
@@ -176,6 +191,21 @@ reset; opt mainmonitor FIX-B; out=$(STUB_FAIL_SCREEN=1 clock apply); rc=$?
 assert_contains "$(calls)" "open clock --arg" "a monitor eww rejects falls back to monitor 0"
 assert_eq "$rc:$out" "0:" "...without failing"
 opt mainmonitor ""
+
+# A busy daemon is waited for, and never joined by a second one drawing a
+# second clock.
+for busy in late deaf; do
+    reset; out=$(STUB_BUSY=$busy clock apply); rc=$?
+    assert_eq "$rc:$out" "0:" "a $busy daemon still opens the clock"
+    assert_exists "$state/open" "...and it is open ($busy)"
+    assert_absent "$state/second-daemon" "...without a second daemon ($busy)"
+    asked=$(grep -c ' open ' <<< "$(calls)")
+    if [ "$busy" = late ]; then assert_eq "$asked" 1 "a request that was taken is not sent twice"
+    else assert_eq "$asked" 2 "a request that was missed is sent again"; fi
+done
+reset; out=$(STUB_FAIL_OPEN=1 clock apply); rc=$?
+assert_eq "$rc:$(grep -c ' open ' <<< "$(calls)")" "1:1" "a refusal is a failure, not retried"
+assert_contains "$out" "No window named" "...with eww's reason"
 
 # Palette reload: only a running, open clock.
 reset; clock reload >/dev/null
