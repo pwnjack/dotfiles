@@ -114,7 +114,11 @@ Apps' Launcher & updates section.
   reset is refused while a variant override exists.
 - Sources: `gtk` writes gsettings, and for rows that declare an `ini` key also
   both `settings.ini` files (GTK 3 on Wayland reads some keys from
-  each; Text Size is gsettings-only); `kvantum` edits `theme=` under
+  each; Text Size is gsettings-only). A new account has no gsettings values, and
+  GTK on Wayland would open every app light with Adwaita icons, so
+  `scripts/settings/gtk-defaults.sh` runs at login and copies the theme, icon
+  theme and dark preference from `settings.ini` into the keys nobody has set
+  (`dconf read` prints nothing for those); `kvantum` edits `theme=` under
   `[General]`; `mime` writes `xdg-mime default` into
   `mimeapps.list`, only for the row's types the chosen app declares or declares a
   parent of (never via `application/octet-stream`, which everything is),
