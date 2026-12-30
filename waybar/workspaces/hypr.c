@@ -24,6 +24,7 @@ struct HyprClient {
     GInputStream *events_in; /* borrowed from `events` */
     GByteArray *acc;         /* bytes read from the event socket, no full line yet */
     guint retry_id;
+    guint snapshot_retry_id; /* a failed snapshot is asked for again */
     gboolean snapshot_busy, snapshot_again;
     gboolean has_pending_active; /* an active event arrived while a snapshot was in flight */
     int pending_active;
@@ -188,6 +189,38 @@ static void snapshot_end(HyprClient *c)
     }
 }
 
+static gboolean snapshot_retry_fire(gpointer user)
+{
+    HyprClient *c = user;
+    c->snapshot_retry_id = 0;
+    snapshot_start(c);
+    return G_SOURCE_REMOVE;
+}
+
+static void snapshot_retry_release(gpointer user)
+{
+    unref(user);
+}
+
+static void snapshot_retry_cancel(HyprClient *c)
+{
+    if (c->snapshot_retry_id) {
+        g_source_remove(c->snapshot_retry_id);
+        c->snapshot_retry_id = 0;
+    }
+}
+
+/* Hyprland did not answer in time, as when the machine is busy at login. The
+ * next event may be minutes away, and until then the bar would show no
+ * workspace at all, so ask again. A lost connection re-snapshots by itself. */
+static void snapshot_failed(HyprClient *c)
+{
+    if (c->dead || !c->events || c->snapshot_retry_id)
+        return;
+    c->snapshot_retry_id = g_timeout_add_full(G_PRIORITY_DEFAULT, HYPR_RETRY_MS,
+                                              snapshot_retry_fire, ref(c), snapshot_retry_release);
+}
+
 static void snapshot_active_done(HyprClient *c, char *reply, gpointer data)
 {
     Snap *snap = data;
@@ -203,8 +236,10 @@ static void snapshot_active_done(HyprClient *c, char *reply, gpointer data)
             /* The consumer may free the client here; nothing below touches
              * the owner, and the query still holds a reference. */
             c->cb.on_snapshot(st, c->cb.data);
-        } else
+        } else {
             g_printerr("workspaces: j/activeworkspace failed; keeping the last state\n");
+            snapshot_failed(c);
+        }
     }
     g_free(reply);
     g_free(snap);
@@ -215,8 +250,10 @@ static void snapshot_workspaces_done(HyprClient *c, char *reply, gpointer data)
 {
     Snap *snap = data;
     if (c->dead || !reply || !ws_parse_workspaces(reply, &snap->st)) {
-        if (!c->dead)
+        if (!c->dead) {
             g_printerr("workspaces: j/workspaces failed; keeping the last state\n");
+            snapshot_failed(c);
+        }
         g_free(reply);
         g_free(snap);
         snapshot_end(c);
@@ -232,6 +269,7 @@ static void snapshot_start(HyprClient *c)
         c->snapshot_again = TRUE;
         return;
     }
+    snapshot_retry_cancel(c); /* this one replaces it */
     c->snapshot_busy = TRUE;
     c->has_pending_active = FALSE;
     Snap *snap = g_new0(Snap, 1);
@@ -265,6 +303,7 @@ static void disconnected(HyprClient *c)
     c->generation++;
     c->events_in = NULL;
     g_clear_object(&c->events);
+    snapshot_retry_cancel(c);
     if (c->acc)
         g_byte_array_set_size(c->acc, 0);
     if (c->dead)
@@ -434,6 +473,7 @@ void hypr_client_free(HyprClient *c)
         g_source_remove(c->retry_id);
         c->retry_id = 0;
     }
+    snapshot_retry_cancel(c);
     g_cancellable_cancel(c->cancel);
     unref(c);
 }

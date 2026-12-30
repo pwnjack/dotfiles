@@ -108,15 +108,37 @@ monitor_model() {
     [ "$count" = 1 ] && printf '%s' "$model"
 }
 
+# eww gives the daemon 100 ms to answer, and `open` then starts a second
+# daemon. On a machine busy with login the first one is only late: both open the
+# clock and it is drawn twice. --no-daemonize makes that an error instead. A
+# late daemon either never took the request, so ask again, or took it and is
+# still opening the window, so only look for it: asking twice would rebuild it.
+# Anything else is a real failure.
+open_window() {
+    local out taken='' deadline=$((SECONDS + 10))
+    while ((SECONDS < deadline)); do
+        if [ -z "$taken" ]; then
+            out=$(ew open clock "$@" --no-daemonize 2>&1) && return 0
+            case "$out" in
+                *"forwarding command to server"*) taken=1 ;;
+                *"connect to daemon"*) ;;
+                *) break ;;
+            esac
+        fi
+        sleep 0.2
+        clock_open && return 0
+    done
+    printf '%s\n' "$out"
+    return 1
+}
+
 open_clock() {
     local model out
-    local -a screen=()
     model=$(monitor_model)
-    [ -z "$model" ] || screen=(--screen "$model")
-    if ! out=$(ew open clock "${screen[@]}" --arg "time_fmt=$(time_format)" 2>&1); then
-        if [ "${#screen[@]}" -gt 0 ] && out=$(ew open clock --arg "time_fmt=$(time_format)" 2>&1); then
-            return 0
-        fi
+    if [ -n "$model" ] && open_window --screen "$model" --arg "time_fmt=$(time_format)" >/dev/null; then
+        return 0
+    fi
+    if ! out=$(open_window --arg "time_fmt=$(time_format)"); then
         echo "desktop-clock: could not open the clock: $out" >&2
         return 1
     fi
@@ -142,9 +164,12 @@ close_clock() {
 
 # eww reports a stylesheet or config it cannot load to the client; pass that
 # on, so neither the panel nor the palette driver reports a stale clock as done.
+# A daemon that took the request but needed more than eww's 100 ms is reloading,
+# not failing: reporting it would show a "theme failed" toast on a busy machine.
 reload_style() {
     local out
     out=$(ew reload 2>&1) && return 0
+    [[ "$out" != *"forwarding command to server"* ]] || return 0
     echo "desktop-clock: eww could not reload: $out" >&2
     return 1
 }

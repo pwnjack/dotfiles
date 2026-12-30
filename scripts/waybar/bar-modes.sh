@@ -11,8 +11,8 @@
 #   always  nothing rendered
 #   high    format-normal ""                  (shows from warning up)
 #   hidden  format-normal/-warning/-critical ""
-# config.jsonc must never set those three keys, nor the disk's tooltip-format,
-# itself: the main file wins over an include key by key, so a mode would
+# config.jsonc must never set those three keys, nor the cpu's and the disk's
+# tooltip-format, itself: the main file wins over an include key by key, so a mode would
 # silently stop working.
 #
 # Layout options (bar-position, -style, -opacity, -border, -output) are
@@ -76,6 +76,21 @@ fi
 # hoverable pill stays behind. That makes the tooltip a per-mode key, so it is
 # rendered here like the formats: in "high" the readout shows without one.
 disk_tooltip='Disk {percentage_used}%\n\nUsed: {used} / {total}\nFree: {free}'
+
+# The CPU tooltip lists every core, and Waybar fails the whole tooltip (and
+# logs an error on every update) when it names a core the machine does not
+# have, so it is rendered here for this machine's count. Two per row, four
+# once that would be more than four rows.
+cores=${BAR_CORES:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || true)}
+[[ $cores =~ ^[1-9][0-9]{0,3}$ ]] || cores=0
+if ((cores > 8)); then per_row=4; else per_row=2; fi
+cpu_tooltip='CPU {usage}% [{avg_frequency}GHz]'
+((cores == 0)) || cpu_tooltip+='\n'
+for ((core = 0; core < cores; core++)); do
+    if ((core % per_row)); then cpu_tooltip+='  '; else cpu_tooltip+='\n'; fi
+    cpu_tooltip+="Core$core: {usage$core}%"
+done
+
 entries=()
 for module in cpu memory disk; do
     case $(option "$options/bar-$module") in
@@ -87,6 +102,7 @@ for module in cpu memory disk; do
         if [[ $keys ]]; then tip=''; else tip=$disk_tooltip; fi
         keys+="${keys:+, }\"tooltip-format\": \"$tip\""
     fi
+    [[ $module != cpu ]] || keys+="${keys:+, }\"tooltip-format\": \"$cpu_tooltip\""
     [[ -z $keys ]] || entries+=("\"$module\": { $keys }")
 done
 

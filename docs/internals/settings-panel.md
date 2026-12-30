@@ -348,7 +348,9 @@ Whoever renders a module applies its mode:
   Waybar. The include blanks per-state formats: `format-normal` for "high" (config.jsonc
   gives each a `"normal": 0` state below warning), all three for "hidden". An empty format
   hides the module. Disk's `tooltip-format` is rendered there too, blank whenever a format
-  is: Waybar 0.16 keeps a disk box on screen while its tooltip renders.
+  is: Waybar 0.16 keeps a disk box on screen while its tooltip renders. So is the CPU's,
+  with one entry for each core this machine has: Waybar drops the whole tooltip and logs an
+  error on every update when it names a core that is not there.
 - **gpu.sh, network.sh, updates.sh** read their own option when Waybar (re)starts them,
   which the same reload does. A hidden GPU never calls `nvidia-smi` and hidden updates never
   run `checkupdates`, so hiding a module also stops its polling.
@@ -379,7 +381,7 @@ Traps:
 
 - **The main config wins over an include key by key.** `waybar/config.jsonc` must never set
   `format-normal`, `format-warning` or `format-critical` on cpu/memory/disk, nor
-  `tooltip-format` on disk, or a mode silently stops working; `test-bar-modes.sh` fails if
+  `tooltip-format` on cpu or disk, or a mode silently stops working; `test-bar-modes.sh` fails if
   it does. The same reason puts the GPU
   mode in its script: an include cannot override the `exec` the main config sets.
 - **Unknown values read as the default; a missing file does not.** The backend shows an

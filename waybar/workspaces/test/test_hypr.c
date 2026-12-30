@@ -275,17 +275,18 @@ int main(void)
     wait_stable(&n_snap);
     gate_set(NULL, TRUE);
 
-    /* A reply beyond HYPR_REPLY_MAX is dropped; the next snapshot still works. */
+    /* A reply beyond HYPR_REPLY_MAX is dropped. */
     wait_stable(&n_snap);
     before = n_snap;
     g_atomic_int_set(&big_reply, TRUE);
     send_event("openwindow>>b,1,kitty,t\n");
     SPIN(n_snap > before, 700);
     CHECK(n_snap == before, "an oversized j/workspaces reply yields no snapshot");
+    /* No event follows: a failed snapshot is asked for again by itself, or the
+     * bar would show no workspaces until the next one. */
     g_atomic_int_set(&big_reply, FALSE);
-    send_event("openwindow>>b2,1,kitty,t\n");
     SPIN(n_snap > before, 2000);
-    CHECK(n_snap > before, "a normal snapshot works afterwards");
+    CHECK(n_snap > before, "a failed snapshot is retried without an event");
     wait_stable(&n_snap);
 
     /* An event line of 100 KiB without a newline loses the connection. */
