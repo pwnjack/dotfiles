@@ -138,6 +138,15 @@ else
 fi
 
 step "Second install"
+# Someone who has since picked another wallpaper keeps it, and its colours.
+picked=$home/Pictures/Wallpapers/wall2.jpg
+colors=$home/.cache/wal/colors
+default_colors=$(sha256sum <"$colors")
+as_user "cd ~/.config/scripts && theming/generate-palette.sh '$picked' && theming/apply-wal.sh \
+    && . lib/wallpaper.sh && wallpaper_record '$picked'" >"$log/pick" 2>&1 \
+    || { cat "$log/pick"; bad "could not switch to another wallpaper"; }
+picked_colors=$(sha256sum <"$colors")
+[ "$picked_colors" != "$default_colors" ] || bad "both wallpapers give the same palette, so the check below proves nothing"
 fingerprint >"$log/first"
 if as_user 'bash ~/dotfiles/install.sh --yes --no-backup' >"$log/again" 2>&1 </dev/null; then
     ok "a second run succeeds"
@@ -149,6 +158,11 @@ if diff "$log/first" "$log/second"; then
     ok "a second run changes nothing in ~/.config"
 else
     bad "a second run changed the files above"
+fi
+if [ "$(readlink "$home/.cache/current_wallpaper")" = "$picked" ] && [ "$(sha256sum <"$colors")" = "$picked_colors" ]; then
+    ok "a second run keeps the wallpaper and its colours"
+else
+    bad "a second run replaced the wallpaper or its colours"
 fi
 
 exit "$failed"
