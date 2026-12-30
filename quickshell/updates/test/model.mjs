@@ -238,7 +238,7 @@ assert.deepEqual(model.summary(null), { title: 'Checking for updates…', subtit
     const plan = { repo: [{ name: 'a' }, { name: 'b' }], aur: [{ name: 'c' }], bytes: 434110464, kernel: true }
     assert.deepEqual(model.summary(plan), {
         title: '3 updates', subtitle: '414 MiB to download · restart needed after',
-        repo: 2, canUpdate: true, note: '1 of them from the AUR', terminal: 'aur', busy: false,
+        repo: 2, canUpdate: true, note: '1 from the AUR', terminal: 'aur', busy: false,
     })
     assert.equal(model.summary({ ...plan, bytes: 0 }).subtitle, 'Already downloaded · restart needed after')
     assert.equal(model.summary({ repo: [], aur: [{ name: 'c' }], bytes: 0, kernel: false }).canUpdate, false)
@@ -303,9 +303,9 @@ assert.equal(model.glide(0.9996, 1, 0.016), 1)
     }
     assert.deepEqual(link(pkg, none, 0), [true, '', ''])
     assert.deepEqual(link(pkg, none, 2), [true, '', ''])
-    assert.deepEqual(link(none, pkg, 0), [false, 'aur', '1 of them from the AUR'])
-    assert.deepEqual(link(none, pkg, 2), [false, 'aur', '1 of them from the AUR'])
-    assert.deepEqual(link(pkg, pkg, 2), [true, 'aur', '1 of them from the AUR'])
+    assert.deepEqual(link(none, pkg, 0), [false, 'aur', '1 from the AUR'])
+    assert.deepEqual(link(none, pkg, 2), [false, 'aur', '1 from the AUR'])
+    assert.deepEqual(link(pkg, pkg, 2), [true, 'aur', '1 from the AUR'])
     assert.deepEqual(link(none, none, 1), [false, 'flatpak', '1 Flatpak app'])
     assert.deepEqual(link(none, none, 3), [false, 'flatpak', '3 Flatpak apps'])
     // The plan's byte count covers repo packages only, so it says nothing without them.

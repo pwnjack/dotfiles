@@ -188,6 +188,7 @@ Column {
             anchors.right: terminalLink.left
             anchors.rightMargin: view.card.px(10)
             anchors.verticalCenter: parent.verticalCenter
+            objectName: "note"
             elide: Text.ElideRight
             text: view.info.note
             color: view.card.dim

@@ -182,6 +182,14 @@ Item {
             mouseClick(link);
             compare(controller.lastTerminal, "aur");
         }
+        // The note shares its line with the terminal link; it once lost "AUR".
+        function test_noteFits() {
+            const note = findChild(card, "note");
+            tryVerify(() => note.visible, 1000);
+            controller.plan = { repo: [], aur: Array(12).fill({ name: "a", old: "1", new: "2" }), bytes: 0, kernel: false, flatpak: 0 };
+            compare(note.text, "12 from the AUR");
+            verify(!note.truncated, "elided at " + note.width);
+        }
         function test_flatpakOnlyHasTerminalPath() {
             controller.plan = { repo: [], aur: [], bytes: 0, kernel: false, flatpak: 2 };
             const link = findChild(card, "terminalLink");
