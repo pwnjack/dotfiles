@@ -25,6 +25,10 @@ yes to every question except the optional agent harness; `sudo` and `chsh` can
 still ask for your password. If an AUR package fails to build, the rest of the
 setup continues, and running the installer again retries it.
 
+Running it again on a machine that is already set up keeps the current
+wallpaper and its colours. The default wallpaper is only for a first install,
+or when the current image no longer exists.
+
 Log out and select Hyprland from your display manager.
 
 To keep `~/.config` itself under git afterwards (this repo is designed to

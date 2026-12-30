@@ -312,12 +312,21 @@ fi
 # Palette initialization
 # ------------------------------------------------------------------
 info "Initializing color palette..."
-FIRST_WALLPAPER="$CONFIG_DIR/wallpapers/wall1.jpg"
-if [ ! -f "$FIRST_WALLPAPER" ]; then
-    FIRST_WALLPAPER=$(find "$HOME/Pictures/Wallpapers" -type f \( -iname "*.jpg" -o -iname "*.png" \) 2>/dev/null | head -n 1)
+# shellcheck source=scripts/lib/wallpaper.sh
+. "$DOTFILES_DIR/scripts/lib/wallpaper.sh"
+# Running the installer again keeps the wallpaper in use; the default is for a
+# first install, or when that image is gone.
+WALLPAPER=$(wallpaper_recorded)
+if [ -n "$WALLPAPER" ]; then
+    info "Keeping the current wallpaper: $WALLPAPER"
+else
+    WALLPAPER="$CONFIG_DIR/wallpapers/wall1.jpg"
 fi
-if [ -n "$FIRST_WALLPAPER" ] && check_dependency "matugen" \
-        && execute "$CONFIG_DIR/scripts/theming/generate-palette.sh" "$FIRST_WALLPAPER"; then
+if [ ! -f "$WALLPAPER" ]; then
+    WALLPAPER=$(find "$HOME/Pictures/Wallpapers" -type f \( -iname "*.jpg" -o -iname "*.png" \) 2>/dev/null | head -n 1)
+fi
+if [ -n "$WALLPAPER" ] && check_dependency "matugen" \
+        && execute "$CONFIG_DIR/scripts/theming/generate-palette.sh" "$WALLPAPER"; then
     success "Palette initialized"
 else
     warning "Could not generate a palette - change the wallpaper (Super+Ctrl+W) to retry"
@@ -325,13 +334,11 @@ fi
 
 # Current-wallpaper state (cache-backed, symlinked from the repo), through the
 # same helper wall.sh uses.
-if [ -n "$FIRST_WALLPAPER" ]; then
-    # shellcheck source=scripts/lib/wallpaper.sh
-    . "$DOTFILES_DIR/scripts/lib/wallpaper.sh"
+if [ -n "$WALLPAPER" ]; then
     if [ "$DRY_RUN" = false ]; then
-        wallpaper_record "$FIRST_WALLPAPER"
+        wallpaper_record "$WALLPAPER"
     else
-        echo "[DRY RUN] record $FIRST_WALLPAPER as the current wallpaper"
+        echo "[DRY RUN] record $WALLPAPER as the current wallpaper"
     fi
     success "Wallpaper state initialized"
 fi

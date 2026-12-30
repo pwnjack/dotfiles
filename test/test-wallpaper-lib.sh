@@ -60,8 +60,17 @@ prefer "FIXTURE-GONE"
 assert_eq "$(wallpaper_from_cache "$tmp/awww")" "" "no entry for the preferred monitor: empty"
 assert_eq "$(wallpaper_from_cache "$tmp/missing")" "" "no cache directory: empty"
 
+# What install.sh keeps when it runs again.
+export XDG_CACHE_HOME="$tmp/cache"
+mkdir -p "$XDG_CACHE_HOME"
+assert_eq "$(wallpaper_recorded)" "" "nothing recorded yet: empty"
+wallpaper_record "$new"
+assert_eq "$(wallpaper_recorded)" "$new" "the recorded wallpaper is read back"
+wallpaper_record "$tmp/walls/deleted.jpg"
+assert_eq "$(wallpaper_recorded)" "" "a recorded wallpaper that no longer exists: empty"
+
 rm "$tmp/options/mainmonitor"
-status=$(bash -ec '. "$1"; x=$(wallpaper_from_cache "$2/missing"); y=$(wallpaper_from_query ""); echo survived' \
+status=$(bash -ec '. "$1"; x=$(wallpaper_from_cache "$2/missing"); y=$(wallpaper_from_query ""); z=$(wallpaper_recorded); echo survived' \
     _ "$ROOT/scripts/lib/wallpaper.sh" "$tmp")
 assert_eq "$status" "survived" "empty answers do not abort a set -e caller"
 

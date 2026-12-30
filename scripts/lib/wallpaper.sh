@@ -36,6 +36,15 @@ wallpaper_record() {
     printf '* { wallpaper: url("%s", width); }\n' "$escaped" > "$cache_dir/wal/rofi-wallpaper.rasi"
 }
 
+# wallpaper_recorded -> the image wallpaper_record last published, empty when
+# there is none or the image is gone.
+wallpaper_recorded() {
+    local image
+    image=$(readlink "${XDG_CACHE_HOME:-$HOME/.cache}/current_wallpaper") || return 0
+    [[ "$image" == /* && -f "$image" ]] || return 0
+    printf '%s' "$image"
+}
+
 # wallpaper_from_query <awww-query-output> -> image path, empty when none.
 #
 # awww query prints one line per monitor: ": <output>: 2560x1440, ... image: /path".
