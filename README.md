@@ -39,6 +39,14 @@ Each wallpaper re-themes the whole desktop: bar, borders and terminals.
 | ![Synthwave](screenshots/synthwave-1.webp) | ![Synthwave, terminals](screenshots/synthwave-2.webp) |
 | ![Lakeside knight](screenshots/lake-1.webp) | ![Lakeside knight, terminals](screenshots/lake-2.webp) |
 
+What opens on top of it: the calendar card, the settings panel, the shortcuts
+overlay and the wallpaper carousel.
+
+| | |
+|---|---|
+| ![Calendar card under the bar](screenshots/calendar.webp) | ![Settings panel](screenshots/settings.webp) |
+| ![Shortcuts overlay](screenshots/shortcuts.webp) | ![Wallpaper carousel](screenshots/carousel.webp) |
+
 ## Install
 
 On a fresh Arch Linux or CachyOS system, logged in as your normal user:
