@@ -215,7 +215,7 @@ export function summary(plan, error = '', blocked = false) {
     // plan.bytes is the repo download only; AUR and Flatpak sizes are unknown here.
     const size = !repo ? 'Runs in a terminal' : plan.bytes ? `${mib(plan.bytes)} to download` : 'Already downloaded'
     let note = '', terminal = ''
-    if (aur) { note = `${aur} of them from the AUR`; terminal = 'aur' }
+    if (aur) { note = `${aur} from the AUR`; terminal = 'aur' }
     else if (!repo) { note = `${flatpak} Flatpak app${flatpak === 1 ? '' : 's'}`; terminal = 'flatpak' }
     return {
         title: `${count} update${count === 1 ? '' : 's'}`,
