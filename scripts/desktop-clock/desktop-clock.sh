@@ -164,9 +164,12 @@ close_clock() {
 
 # eww reports a stylesheet or config it cannot load to the client; pass that
 # on, so neither the panel nor the palette driver reports a stale clock as done.
+# A daemon that took the request but needed more than eww's 100 ms is reloading,
+# not failing: reporting it would show a "theme failed" toast on a busy machine.
 reload_style() {
     local out
     out=$(ew reload 2>&1) && return 0
+    [[ "$out" != *"forwarding command to server"* ]] || return 0
     echo "desktop-clock: eww could not reload: $out" >&2
     return 1
 }

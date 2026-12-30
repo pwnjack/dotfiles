@@ -58,6 +58,7 @@ case "$1" in
     active-windows) [ -e "$STUB_STATE/open" ] && echo "clock: clock"; exit 0 ;;
     reload)
         [ -e "$STUB_STATE/daemon" ] || exit 1
+        if [ -n "${STUB_SLOW_RELOAD:-}" ]; then echo "Error while forwarding command to server" >&2; exit 1; fi
         if [ -n "${STUB_FAIL_RELOAD:-}" ]; then echo "Error: stylesheet does not parse" >&2; exit 1; fi ;;
     kill)
         rm -f "$STUB_STATE/open"
@@ -148,6 +149,10 @@ assert_contains "$out" "stylesheet does not parse" "apply passes on eww's reason
 reset; touch "$state/daemon" "$state/open"
 out=$(STUB_FAIL_RELOAD=1 clock reload); rc=$?
 assert_eq "$rc" 1 "reload fails when eww rejects it"
+
+reset; touch "$state/daemon" "$state/open"
+out=$(STUB_SLOW_RELOAD=1 clock reload); rc=$?
+assert_eq "$rc:$out" "0:" "a reload slower than eww's 100 ms limit is not a failure"
 
 # A daemon that outlives the call must hold neither the caller's pipes (the
 # panel waits for them to close) nor the lock (later calls would block).
