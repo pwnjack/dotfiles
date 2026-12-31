@@ -19,6 +19,12 @@ rendering), and until then letters and `Enter` go to the window underneath,
 which may be a terminal. Rofi opens fast enough, but it cannot show results from
 several sources that answer at different speeds, nor a preview beside its list.
 
+Staying warm shortens that gap, it does not remove it: a new window cannot take
+keys before its first frame. Typing without a pause across the shortcut lost
+about 70 ms of letters to the window underneath, and 140 to 180 ms on the first
+opening after login (same software rendering). Measure that again before adding
+anything to the first frame.
+
 So `autostart.lua` starts it with `--warm`: no window, no timers, and no
 processor time while hidden (0 ticks over 5 s). The window exists only while the
 bar is open, and closing drops the query, the results and the clipboard text.
