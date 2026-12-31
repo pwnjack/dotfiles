@@ -94,8 +94,11 @@ Item {
                 const c = card(w.id);
                 compare([c.x, c.y, c.width, c.height], [w.x, w.y, w.w, w.h]);
             }
+            // Read as it happens: a busy machine looks again only once it has moved.
+            let first = 0;
+            view.readyChanged.connect(() => first = card("0x1").width);
             tryCompare(view, "ready", true, 1000, "a slow picture holds it up for a moment only");
-            verify(card("0x1").width > 900, "the first frame is the desktop");
+            compare(first, 945, "the first frame is the desktop");
             settle();
             verify(card("0x1").width < 700);
             verify(view.arrived);
