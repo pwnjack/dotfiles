@@ -17,8 +17,13 @@ TMP="$(mktemp -d)"
 export FAKE_LOG="$TMP/log" CAPTURE_OPTIONS="$TMP/options"
 export CAPTURE_STATE_DIR="$TMP/state" CAPTURE_VIDEOS="$TMP/videos"
 export XDG_RUNTIME_DIR="$TMP/run"
-# lock.sh finds record.sh under $XDG_CONFIG_HOME, which is this checkout.
-export XDG_CONFIG_HOME="$ROOT"
+# lock.sh finds record.sh under $XDG_CONFIG_HOME: this checkout's scripts, but
+# never its options/, which are this machine's. With the Quickshell lock on there,
+# the suite would start the real one and lock the session it runs in.
+export XDG_CONFIG_HOME="$TMP/config"
+mkdir -p "$XDG_CONFIG_HOME/options"
+ln -s "$ROOT/scripts" "$XDG_CONFIG_HOME/scripts"
+echo disabled > "$XDG_CONFIG_HOME/options/quickshell-lock"
 export PATH="$ROOT/scripts/capture/fakes:$PATH"
 mkdir -p "$FAKE_LOG" "$CAPTURE_OPTIONS" "$XDG_RUNTIME_DIR"
 cleanup() {
