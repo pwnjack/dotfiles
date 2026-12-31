@@ -4,7 +4,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "displays.mjs" as Displays
 
-// One output as one group of rows. Edits are staged here and applied together:
+// The display picked on the map, as one group of rows; its place is the map's. Edits are staged here and applied together:
 // one Apply, one countdown.
 SettingsSection {
     id: card
@@ -13,9 +13,13 @@ SettingsSection {
     readonly property var saved: monitor.saved || (monitor.disabled ? {disabled: true} : Displays.AUTOMATIC)
     // Staged edits live on the controller: a refresh recreates every card.
     readonly property var staged: controller.stagedDisplays[monitor.name] || ({})
-    readonly property var config: Object.assign({}, saved.disabled ? Displays.AUTOMATIC : saved, {disabled: !!saved.disabled}, staged)
+    readonly property var config: Displays.configOf(monitor, staged)
     readonly property var scales: Displays.scaleChoices(...Displays.modeSize(config.mode, monitor))
-    readonly property bool changed: Object.keys(staged).some(key => staged[key] !== (key === "disabled" ? !!saved.disabled : saved[key]))
+    // A staged place alone is the map's to apply; Apply here sends it along with the rest.
+    readonly property bool changed: Object.keys(staged).some(key => key !== "position" && staged[key] !== (key === "disabled" ? !!saved.disabled : saved[key]))
+    readonly property bool isMain: controller.mainMonitor === monitor.name
+    // Faded while it cannot be changed; a save in flight only pauses it.
+    readonly property bool dimmed: monitor.handEdited || !!controller.pendingDisplay || !!config.disabled
     readonly property bool locked: monitor.handEdited || !!controller.pendingDisplay || controller.busy
     function stage(key, value) {
         const next = Object.assign({}, staged, {[key]: value});
@@ -27,48 +31,42 @@ SettingsSection {
         if (!Object.keys(next).length) return unstage();
         controller.stagedDisplays = Object.assign({}, controller.stagedDisplays, {[monitor.name]: next});
     }
-    function unstage() {
-        const rest = Object.assign({}, controller.stagedDisplays);
-        delete rest[monitor.name];
-        controller.stagedDisplays = rest;
-    }
+    function unstage() { controller.stagedDisplays = Displays.without(controller.stagedDisplays, monitor.name); }
     // An open dropdown keeps display refreshes from recreating this card under it.
     function interact(open) { controller.interacting = open ? "display:" + monitor.name : ""; }
     function apply() {
-        const c = config;
+        const request = Displays.applyRequest(monitor, staged);
         unstage();
-        controller.submit(c.disabled ? {op: "displayApply", output: monitor.name, disabled: true}
-            : {op: "displayApply", output: monitor.name, mode: c.mode, position: c.position, scale: c.scale, transform: c.transform});
+        controller.submit(request);
     }
-    title: monitor.name + " · " + (monitor.model || "Display")
+    title: (monitor.model || "Display") + " · " + monitor.name
     PanelRow {
         theme: card.theme
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 2
-            Label {
-                text: card.monitor.disabled ? "Off" : card.monitor.width + " × " + card.monitor.height + " · " + Number(card.monitor.refreshRate).toFixed(1) + " Hz · scale " + Number(card.monitor.scale).toFixed(2)
-                color: card.theme.foreground; font.pixelSize: 13; font.weight: Font.Medium
-                Layout.fillWidth: true
-            }
-            Label {
-                objectName: "handEdited-" + card.monitor.name
-                visible: !!card.monitor.handEdited
-                text: "Edited by hand in monitors.lua. Use Edit file below to change it."
-                color: card.theme.dim; font.pixelSize: 12; wrapMode: Text.WordWrap; Layout.fillWidth: true
-            }
+        RowLabel {
+            theme: card.theme
+            title: card.monitor.disabled ? "Off" : card.monitor.width + " × " + card.monitor.height + " at " + Math.round(card.monitor.refreshRate) + " Hz"
+            detail: card.monitor.handEdited ? "Edited by hand in monitors.lua. Use Edit file below to change it."
+                : card.monitor.disabled ? "" : Math.round(card.monitor.scale * 100) + " % scale"
+            detailName: (card.monitor.handEdited ? "handEdited-" : "displayScale-") + card.monitor.name
+        }
+        Label {
+            objectName: "isMain-" + card.monitor.name
+            visible: card.isMain
+            text: "Main display"
+            color: card.theme.dim; font.pixelSize: 12
         }
         PanelButton {
             objectName: "mainDisplay-" + card.monitor.name
             theme: card.theme
-            text: card.controller.mainMonitor === card.monitor.name ? "Main display" : "Set as main"
-            enabled: !card.controller.busy && !card.controller.pendingDisplay && card.controller.mainMonitor !== card.monitor.name && !card.monitor.disabled
+            visible: !card.isMain
+            text: "Set as main"
+            enabled: !card.controller.busy && !card.controller.pendingDisplay && !card.isMain && !card.monitor.disabled
             onClicked: card.controller.submit({op: "mainMonitor", value: card.monitor.name})
         }
         PanelSwitch {
             objectName: "enableDisplay-" + card.monitor.name
             theme: card.theme
-            text: "On"
+            Accessible.name: "Use " + card.monitor.name
             enabled: !card.locked
             checked: !card.config.disabled
             onToggled: card.stage("disabled", !checked)
@@ -77,31 +75,31 @@ SettingsSection {
     PanelRow {
         theme: card.theme; divider: true
         enabled: !card.locked && !card.config.disabled
-        Label { text: "Mode"; color: card.theme.foreground; font.pixelSize: 13; Layout.fillWidth: true }
-        PanelCombo { Layout.preferredWidth: 240; theme: card.theme; key: card.monitor.name + "-mode"; choices: card.monitor.choices.modes; value: card.config.mode; onOpenChanged: card.interact(open); onPicked: value => card.stage("mode", value) }
+        RowLabel { theme: card.theme; title: "Resolution" }
+        PanelCombo { theme: card.theme; dimmed: card.dimmed; key: card.monitor.name + "-mode"; choices: card.monitor.choices.modes; value: card.config.mode; onOpenChanged: card.interact(open); onPicked: value => card.stage("mode", value) }
     }
     PanelRow {
         theme: card.theme; divider: true
         enabled: !card.locked && !card.config.disabled
-        Label { text: "Scale"; color: card.theme.foreground; font.pixelSize: 13; Layout.fillWidth: true }
-        PanelCombo { Layout.preferredWidth: 240; theme: card.theme; key: card.monitor.name + "-scale"; choices: card.scales; value: card.config.scale; onOpenChanged: card.interact(open); onPicked: value => card.stage("scale", value) }
+        RowLabel { theme: card.theme; title: "Scale" }
+        PanelCombo { theme: card.theme; dimmed: card.dimmed; key: card.monitor.name + "-scale"; choices: card.scales; value: card.config.scale; onOpenChanged: card.interact(open); onPicked: value => card.stage("scale", value) }
     }
     PanelRow {
         theme: card.theme; divider: true
         enabled: !card.locked && !card.config.disabled
-        Label { text: "Position"; color: card.theme.foreground; font.pixelSize: 13; Layout.fillWidth: true }
-        PanelCombo { Layout.preferredWidth: 240; theme: card.theme; key: card.monitor.name + "-position"; choices: card.monitor.choices.positions; value: card.config.position; onOpenChanged: card.interact(open); onPicked: value => card.stage("position", value) }
+        RowLabel { theme: card.theme; title: "Rotation" }
+        PanelCombo { theme: card.theme; dimmed: card.dimmed; key: card.monitor.name + "-rotation"; choices: card.monitor.choices.transforms; value: card.config.transform; onOpenChanged: card.interact(open); onPicked: value => card.stage("transform", value) }
     }
     PanelRow {
         theme: card.theme; divider: true
-        enabled: !card.locked && !card.config.disabled
-        Label { text: "Rotation"; color: card.theme.foreground; font.pixelSize: 13; Layout.fillWidth: true }
-        PanelCombo { Layout.preferredWidth: 240; theme: card.theme; key: card.monitor.name + "-rotation"; choices: card.monitor.choices.transforms; value: card.config.transform; onOpenChanged: card.interact(open); onPicked: value => card.stage("transform", value) }
-    }
-    PanelRow {
-        theme: card.theme; divider: true
-        Item { Layout.fillWidth: true }
-        PanelButton { objectName: "automaticDisplay-" + card.monitor.name; theme: card.theme; text: "Automatic"; enabled: !card.locked && card.monitor.saved !== null; onClicked: { card.unstage(); card.controller.submit({op: "displayApply", output: card.monitor.name, automatic: true}); } }
+        // Says where the layout stands, so the two buttons need no explaining.
+        Label {
+            objectName: "layoutState-" + card.monitor.name
+            text: card.changed ? "Not applied yet" : card.monitor.handEdited ? "Edited by hand" : card.monitor.saved ? "Set for this display" : "Chosen automatically"
+            color: card.changed ? card.theme.foreground : card.theme.dim; font.pixelSize: 12
+            Layout.fillWidth: true
+        }
+        PanelButton { objectName: "automaticDisplay-" + card.monitor.name; theme: card.theme; text: "Use automatic"; enabled: !card.locked && card.monitor.saved !== null; onClicked: { card.unstage(); card.controller.submit({op: "displayApply", output: card.monitor.name, automatic: true}); } }
         PanelButton { objectName: "applyDisplay-" + card.monitor.name; theme: card.theme; primary: true; text: "Apply"; enabled: !card.locked && card.changed; onClicked: card.apply() }
     }
 }

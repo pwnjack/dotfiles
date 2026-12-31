@@ -19,7 +19,7 @@ return function(apps)
     hl.bind("SUPER + SHIFT + E", hl.dsp.exec_cmd("~/.config/scripts/hyprland/calendar-card.sh new")) -- New calendar event
     hl.bind("SUPER + G", hl.dsp.exec_cmd(apps.codeeditor)) -- Code editor ($codeeditor)
     hl.bind("SUPER + K", hl.dsp.exec_cmd("gnome-calculator")) -- Calculator
-    hl.bind("SUPER + A", hl.dsp.exec_cmd("~/.config/scripts/hyprland/launch-chatbox.sh")) -- AI assistant sidebar
+    hl.bind("SUPER + A", hl.dsp.exec_cmd("~/.config/scripts/hyprland/ai-chat.sh")) -- AI assistant sidebar
 
     -- ## Window Management
     hl.bind("SUPER + Q", hl.dsp.window.close()) -- Close window
@@ -33,12 +33,12 @@ return function(apps)
     hl.bind("SUPER + SHIFT + V", hl.dsp.window.pin()) -- Pin window (always on top)
     hl.bind("SUPER + L", hl.dsp.exec_cmd("~/.config/scripts/hyprland/lock.sh")) -- Lock screen
 
-    -- ## Rofi Menus
-    hl.bind("SUPER + SPACE", hl.dsp.exec_cmd("~/.config/rofi/launcher.sh")) -- App launcher
+    -- ## Search & Menus
+    hl.bind("SUPER + SPACE", hl.dsp.exec_cmd("~/.config/scripts/hyprland/search-bar.sh")) -- Search bar
     hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("~/.config/rofi/powermenu.sh")) -- Power menu
-    hl.bind("SUPER + C", hl.dsp.exec_cmd("~/.config/rofi/clipboard.sh")) -- Clipboard history
+    hl.bind("SUPER + C", hl.dsp.exec_cmd("~/.config/scripts/hyprland/search-bar.sh clipboard")) -- Clipboard history
     hl.bind("SUPER + SHIFT + C", hl.dsp.exec_cmd("~/.config/scripts/hyprland/colorpicker.sh")) -- Colour picker (copies hex)
-    hl.bind("SUPER + period", hl.dsp.exec_cmd("rofi -modi emoji -show emoji")) -- Emoji picker
+    hl.bind("SUPER + period", hl.dsp.exec_cmd("~/.config/scripts/hyprland/search-bar.sh emoji")) -- Emoji picker
 
     -- ## Notifications
     hl.bind("SUPER + SHIFT + N", hl.dsp.exec_cmd("swaync-client -t -sw")) -- Toggle notification sidebar

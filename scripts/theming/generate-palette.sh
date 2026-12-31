@@ -10,14 +10,23 @@
 # surfaces and semantic roles still follow the chosen scheme and contrast.
 # The 30-second matugen timeout applies to each pass independently.
 # On failure nothing is replaced; conversion finishes before publication.
+# --previews <image> publishes nothing: it prints one JSON object with, for
+# every scheme, the background, foreground, accent and accentText the panel's
+# palette tiles show, at the chosen contrast. The image is read once, for its
+# source colour; matugen gives the same palette from that colour as from the image.
 set -euo pipefail
 
 if ! command -v matugen >/dev/null 2>&1; then
     echo 'generate-palette: matugen is not installed' >&2
     exit 1
 fi
-if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo 'Usage: generate-palette.sh <image> [out-dir]' >&2
+previews=false
+if [ "${1:-}" = --previews ]; then
+    previews=true
+    shift
+fi
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ] || { "$previews" && [ "$#" -ne 1 ]; }; then
+    echo 'Usage: generate-palette.sh <image> [out-dir] | --previews <image>' >&2
     exit 1
 fi
 config="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -48,7 +57,8 @@ read_option() {
         printf '%s' "$default"
     fi
 }
-scheme=$(read_option theme-scheme scheme-tonal-spot '^scheme-(content|expressive|fidelity|fruit-salad|monochrome|neutral|rainbow|tonal-spot|vibrant)$')
+schemes=(content expressive fidelity fruit-salad monochrome neutral rainbow tonal-spot vibrant)
+scheme=$(read_option theme-scheme scheme-tonal-spot "^scheme-($(IFS='|'; printf '%s' "${schemes[*]}"))\$")
 contrast=$(read_option theme-contrast 0 '^-?(0(\.[0-9]+)?|1(\.0+)?)$')
 prefer=$(read_option theme-prefer saturation '^(darkness|lightness|saturation|less-saturation|value|closest-to-fallback)$')
 
@@ -62,6 +72,21 @@ generate_json() {
         return 1
     fi
 }
+if "$previews"; then
+    command -v jq >/dev/null 2>&1 || { echo 'generate-palette: jq is not installed' >&2; exit 1; }
+    generate_json scheme-tonal-spot 0 "$scratch/source.json"
+    source_color=$(jq -er '.colors.source_color.dark.color | select(test("^#[0-9a-fA-F]{6}$"))' "$scratch/source.json")
+    for name in "${schemes[@]}"; do
+        (cd "$scratch" && timeout -k 5 "${GENERATE_TIMEOUT:-30}" matugen color hex "$source_color" \
+            -c "$config/matugen/config.toml" -m dark -t "scheme-$name" --contrast "$contrast" \
+            --dry-run --json hex -q > "scheme-$name.json")
+    done
+    jq -ecn '[inputs | {key: (input_filename | sub("^.*/"; "") | sub("\\.json$"; "")), value: (.colors | {
+        background: .surface.dark.color, foreground: .on_surface.dark.color,
+        accent: .primary.dark.color, accentText: .on_primary.dark.color} | map_values(ascii_downcase))}]
+        | from_entries' "$scratch"/scheme-*.json
+    exit 0
+fi
 generate_json "$scheme" "$contrast" "$scratch/matugen.json"
 ansi_args=()
 if [[ "$scheme" != scheme-tonal-spot || ! "$contrast" =~ ^-?0(\.0+)?$ ]]; then

@@ -12,8 +12,10 @@
 # Usage: keybinds-sheet.sh --print|--markdown|--json
 #   --print      aligned plain text, for a quick look in a terminal
 #   --markdown   markdown tables, for docs/keybindings.md
-#   --json       {"sections":[{"name","rows":[{"keys":[...],"label"}]}]},
-#                read by quickshell/keybinds-overlay
+#   --json       {"sections":[{"name","rows":[{"keys":[...],"label","run"}]}]},
+#                read by quickshell/keybinds-overlay and quickshell/search.
+#                `run` is the bind's dispatcher as `hyprctl dispatch` takes it,
+#                absent when the row cannot run by itself (see _runnable)
 #
 # How a line becomes a row:
 #
@@ -201,12 +203,27 @@ _format_keys() {
     done
 }
 
+# _runnable <line> -> REPLY holds the dispatcher of a one-line bind, or nothing
+# when it only means something as a key: a mouse drag, one that uses a Lua
+# variable, moving the focus or a window by direction, and leaving Hyprland,
+# which the power menu asks about first.
+_runnable() {
+    local expr
+    REPLY=""
+    [[ "$1" != *"mouse = true"* && "$1" =~ ^[[:space:]]*hl\.bind\(\"[^\"]+\",[[:space:]]*(hl\.dsp\..*)$ ]] || return 0
+    expr="${BASH_REMATCH[1]}"
+    if [[ "$expr" == *") -- "* ]]; then expr="${expr%) -- *}"; else expr="${expr%)*}"; fi
+    expr="${expr%, \{ *\}}"
+    [[ "$expr" =~ (apps\.|direction|cycle_next|relative|hl\.dsp\.exit|workspace) ]] && return 0
+    REPLY="$expr"
+}
+
 # Record separators: \x1f between the fields of a fold key, \x1e between the
 # keys accumulated into one row. Both are outside anything a config can hold.
 US=$'\x1f'
 RS=$'\x1e'
 
-declare -A ROW_SECTION=() ROW_MODS=() ROW_KEYS=() ROW_DESC=()
+declare -A ROW_SECTION=() ROW_MODS=() ROW_KEYS=() ROW_DESC=() ROW_RUN=()
 declare -a ORDER=()
 
 # Binds above the first `## Heading` still need a section a reader can name.
@@ -250,6 +267,8 @@ while IFS= read -r line || [ -n "$line" ]; do
         ROW_MODS[$sig]="$(_mods_display "$mods")"
         ROW_KEYS[$sig]="$(_key_display "$key")"
         ROW_DESC[$sig]="$desc"
+        _runnable "$line"
+        ROW_RUN[$sig]="$REPLY"
     else
         ROW_KEYS[$sig]="${ROW_KEYS[$sig]}$RS$(_key_display "$key")"
     fi
@@ -258,7 +277,7 @@ done < "$conf"
 # Two passes: the first settles the key column's width so the descriptions
 # line up, the second prints. Both walk ORDER, so file order is preserved.
 # MODS and KEYTXT keep the combo's parts apart for the JSON skin.
-declare -a COMBOS=() LABELS=() SECTIONS=() MODS=() KEYTXT=()
+declare -a COMBOS=() LABELS=() SECTIONS=() MODS=() KEYTXT=() RUNS=()
 width=0
 for sig in "${ORDER[@]}"; do
     IFS="$RS" read -r -a keys <<< "${ROW_KEYS[$sig]}"
@@ -272,6 +291,7 @@ for sig in "${ORDER[@]}"; do
     SECTIONS+=("${ROW_SECTION[$sig]}")
     MODS+=("${ROW_MODS[$sig]}")
     KEYTXT+=("$keytxt")
+    RUNS+=("${ROW_RUN[$sig]}")
     [ "${#combo}" -gt "$width" ] && width="${#combo}"
 done
 
@@ -351,7 +371,12 @@ render_json() {
         _json_str "${KEYTXT[i]}"
         printf '%s%s],"label":' "$key_sep" "$REPLY"
         _json_str "${LABELS[i]}"
-        printf '%s}' "$REPLY"
+        printf '%s' "$REPLY"
+        if [ -n "${RUNS[i]}" ]; then
+            _json_str "${RUNS[i]}"
+            printf ',"run":%s' "$REPLY"
+        fi
+        printf '}'
     done
     if [ "$open" -eq 1 ]; then printf ']}'; fi
     printf ']}\n'

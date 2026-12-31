@@ -14,11 +14,13 @@ What each one does and how to use it.
 
 | Feature | Open it with |
 |---|---|
+| [Search bar](features/search.md) | `Super + Space` |
 | [Automatic theming](features/theming.md) | Change the wallpaper |
 | [Wallpaper carousel](features/wallpaper-carousel.md) | `Super + Ctrl + W` |
 | [Settings panel](features/settings-panel.md) | `Super + I` |
 | [Shortcuts overlay](features/keybinds-overlay.md) | `Super + H` |
 | [Capture bar](features/capture.md) | `Super + Shift + S` |
+| [AI sidebar](features/ai-sidebar.md) | `Super + A` |
 | [Calendar](features/calendar.md) | The bar's clock or next event |
 | [Weather](features/weather.md) | The bar's weather |
 | [Media](features/media.md) | The bar's track title |
@@ -26,7 +28,7 @@ What each one does and how to use it.
 | [Updates](features/updates.md) | The bar's update count |
 | [Night light](features/night-light.md) | `Super + Shift + D` |
 | [Desktop clock](features/desktop-clock.md) | On the wallpaper by default |
-| [Desktop basics](features/desktop-basics.md) | Clipboard, colour picker, idle lock, AI sidebar |
+| [Desktop basics](features/desktop-basics.md) | Colour picker, idle lock |
 | [Spotify](features/spotify.md) | Ad-blocking and the wallpaper theme |
 | [Virtual surround](features/virtual-surround.md) | 7.1 for headphones |
 | [Login screen](../sddm/README.md) | Follows the wallpaper |
@@ -50,8 +52,10 @@ Design notes, rules and traps, for changing the code rather than using it.
 
 **Other components:** [settings panel](internals/settings-panel.md) ·
 [shortcuts overlay](internals/keybinds-overlay.md) ·
+[search bar](internals/search-bar.md) ·
 [wallpaper carousel](internals/wallpaper-carousel.md) ·
 [capture bar](internals/capture-bar.md) ·
+[AI sidebar](internals/ai-chat.md) ·
 [night light](internals/night-light.md) ·
 [desktop clock](internals/desktop-clock.md) ·
 [Spotify](internals/spotify.md) · [SDDM](internals/sddm.md) ·

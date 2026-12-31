@@ -53,7 +53,7 @@ After each sync `scripts/state/derived.sh` renders what is computed from options
 
 `hypr/hypridle.conf` is tracked and never written. It defines `$lock_timeout` and `$dpms_timeout`, then `source`s `~/.local/state/hypr/hypridle.conf`, which the settings panel writes and which may redefine them and add a suspend listener. The path is fixed because Hyprlang does not expand `XDG_STATE_HOME`.
 
-`hypr/hyprsunset.conf` is rendered from `defaults/hypr/hyprsunset.conf`. Its schedule is four `$variables` (times and temperatures) that the panel's Power page overrides; the profiles refer to them. Only variables the default declares are kept. Edits to the live file outside the `$` lines are replaced on the next render, so change the default instead. `nightlight.sh` resolves profile temperatures through the variables.
+`hypr/hyprsunset.conf` is rendered from `defaults/hypr/hyprsunset.conf`. Its schedule is four `$variables` (times and temperatures) that the panel's Displays page overrides; the profiles refer to them. Only variables the default declares are kept. Edits to the live file outside the `$` lines are replaced on the next render, so change the default instead. `nightlight.sh` resolves profile temperatures through the variables.
 
 ## Resetting a setting
 

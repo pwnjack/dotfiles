@@ -10,8 +10,8 @@ SettingsSection {
     id: page
     required property var controller
     objectName: "soundView"
-    title: "Devices"
-    footer: "Hidden devices are left out of the sound popover. Nothing is disabled."
+    title: "Names & visibility"
+    footer: "Switched-off devices are left out of the bar's volume menu. They keep working."
     // The Repeater draws this array, not controller.sound: replacing a Repeater's array rebuilds its
     // delegates and wipes typed text, so a reply that lands while a name is being edited is held and
     // drawn once that field lets go.
@@ -22,7 +22,7 @@ SettingsSection {
     function build() {
         const sound = page.sound;
         if (!sound) return [];
-        const tagged = (devices, tag) => (devices || []).map(device => ({ device: device, tag: device.virtual ? "Virtual" : tag,
+        const tagged = (devices, tag) => (devices || []).map(device => ({ device: device, input: tag === "Mic", tag: device.virtual ? "Virtual" : tag,
             inUse: device.name === (tag === "Mic" ? sound.defaultSource : sound.defaultSink) }));
         return tagged(sound.outputs, "Speaker").concat(tagged(sound.inputs, "Mic"));
     }
@@ -72,14 +72,19 @@ SettingsSection {
             readonly property bool changed: name.text.trim() !== device.custom
             theme: page.theme
             divider: index > 0
-            Label {
-                objectName: "soundTag-" + line.device.name
-                text: line.modelData.tag
-                color: page.theme.dim
-                font.pixelSize: 12
-                Layout.preferredWidth: 52
+            IconTile {
+                theme: page.theme
+                // md-microphone, md-surround_sound, md-speaker
+                glyph: page.theme.glyph(line.modelData.input ? "f036c" : line.device.virtual ? "f05c5" : "f04c3")
             }
-            Item { Layout.fillWidth: true }
+            RowLabel {
+                theme: page.theme
+                title: line.device.custom || line.device.label
+                titleName: "soundLabel-" + line.device.name
+                detail: line.modelData.tag + (line.modelData.inUse ? " · In use, so always shown" : line.device.shown ? "" : " · Hidden")
+                detailName: "soundTag-" + line.device.name
+                clipped: true
+            }
             PanelButton {
                 objectName: "soundApply-" + line.device.name
                 theme: page.theme
@@ -92,8 +97,8 @@ SettingsSection {
                 id: name
                 objectName: "soundName-" + line.device.name
                 theme: page.theme
-                Layout.preferredWidth: 240
-                placeholderText: line.device.label
+                Layout.preferredWidth: 200
+                placeholderText: "Own name"
                 text: line.device.custom
                 pending: line.changed
                 Accessible.name: line.device.description
@@ -103,32 +108,14 @@ SettingsSection {
                     else if (page.editing === line.device.name) page.editing = "";
                 }
             }
-            Item {
-                implicitWidth: toggle.implicitWidth; implicitHeight: toggle.implicitHeight
-                PanelSwitch {
-                    id: toggle
-                    objectName: "show-" + line.device.name
-                    theme: page.theme
-                    checked: line.device.shown
-                    // The current device has to stay in the popover, so it cannot be hidden.
-                    enabled: !line.modelData.inUse
-                    onToggled: page.controller.submit({ op: "soundShow", name: line.device.name, shown: checked })
-                }
-                MouseArea { // a11y: not a control; it only shows a tooltip
-                    id: tipArea
-                    anchors.fill: parent
-                    enabled: !toggle.enabled
-                    hoverEnabled: true
-                    acceptedButtons: Qt.NoButton
-                    ToolTip {
-                        popupType: Popup.Item
-                        visible: tipArea.containsMouse
-                        delay: 600
-                        text: "In use"
-                        contentItem: Text { text: "In use"; color: page.theme.foreground; font.pixelSize: 12 }
-                        background: Rectangle { color: page.theme.raised; radius: 6; border.color: page.theme.line }
-                    }
-                }
+            PanelSwitch {
+                objectName: "show-" + line.device.name
+                theme: page.theme
+                checked: line.device.shown
+                // The current device has to stay in the popover, so it cannot be hidden.
+                enabled: !line.modelData.inUse
+                Accessible.name: "Show " + (line.device.custom || line.device.label)
+                onToggled: page.controller.submit({ op: "soundShow", name: line.device.name, shown: checked })
             }
             function apply() { page.controller.submit({ op: "soundName", name: device.name, label: name.text }); }
         }

@@ -21,12 +21,7 @@ a lowercase hex value and sends a notification.
 
 ## Clipboard history
 
-`Super + C` opens the clipboard history in Rofi: pick an entry to copy it
-again, or **Clear history**. The same from a terminal:
-
-```bash
-~/.config/rofi/clipboard.sh
-```
+`Super + C` opens the [search bar](search.md) on what you copied.
 
 ## Idle lock
 
@@ -34,12 +29,6 @@ The **idle lock** engages after 30 minutes without input and the displays turn
 off after an hour (the Power page changes both). For five seconds after an idle
 lock, a key press or a mouse move dismisses it without a password; `Super + L`,
 the power menu and suspend ask at once.
-
-## AI sidebar
-
-The **AI sidebar** (`Super + A`) opens aichat in a narrow Ghostty window on its
-own special workspace; its API key comes from `~/.config/.env` (see
-[API keys](../customise.md#api-keys-and-environment-variables)).
 
 ## The bar
 

@@ -8,8 +8,8 @@ What the desktop is made of, and how the repository is laid out.
 |-----------|-------------|
 | Window manager | Hyprland |
 | Status bar | Waybar |
-| Launcher | Rofi |
-| Settings panel and overlays | Quickshell (started on demand, exit when closed) |
+| Launcher | Quickshell search bar; Rofi for the power menu and as fallback |
+| Settings panel and overlays | Quickshell (started on demand, exit when closed; the search bar stays) |
 | Terminal | Ghostty (`options/terminal`) |
 | Notifications | SwayNC |
 | Lock screen | Hyprlock |
@@ -34,8 +34,11 @@ notes behind each piece. Files ending in `.in` are templates rendered into
 ## Idle efficiency
 
 The settings panel, wallpaper carousel, keybindings overlay, capture bar,
-calendar card, media card, sound popover, update card and weather card are launched on
-demand and exit when closed, so none keeps a UI runtime resident. The desktop
+calendar card, media card, sound popover, update card, weather card and AI
+sidebar are launched on demand and exit when closed (the sidebar once a reply
+that is still arriving is saved), so none keeps a UI runtime resident. The search
+bar is the exception: it waits hidden, using memory but no processor time
+([why](search-bar.md#it-stays-running)). The desktop
 clock's eww daemon runs only while the clock is on, and the time costs no
 process per tick. The workspace dots are a native
 Waybar module that listens to Hyprland's event socket instead of polling.

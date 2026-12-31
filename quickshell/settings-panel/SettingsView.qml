@@ -40,7 +40,27 @@ FocusScope {
     readonly property var page: controller.catalog.categories.find(c => c.id === controller.category)
     // The page drawn by its own view, if any; a search shows rows only.
     readonly property string customPage: !searching && Pages.CUSTOM_PAGES.includes(controller.category) ? controller.category : ""
+    readonly property var foundPages: searching ? Pages.matchPages(controller.catalog.categories, controller.query) : []
     readonly property var sections: Pages.pageSections(controller.catalog.categories, controller.visibleRows, searching)
+    // ── The desktop preview ──
+    // Read by look.sh: wallpapers, palettes. null until then, and the preview draws the panel's own colours.
+    readonly property var look: controller.look || null
+    readonly property bool previewing: !searching && ["appearance", "windows", "bar"].includes(controller.category)
+    // Edits not read back yet: a slider being held, or a change still being saved.
+    property var live: ({})
+    function preview(id, value) { live = Object.assign({}, live, {[id]: value}); }
+    readonly property var previewValues: {
+        const values = {};
+        for (const id of Object.keys(controller.values)) values[id] = controller.values[id].value;
+        return Object.assign(values, live);
+    }
+    property var offeredPalette: null
+    // ── Displays ──
+    property string chosenDisplay: ""
+    readonly property string selectedDisplay: {
+        const names = (controller.monitors || []).map(monitor => monitor.name);
+        return names.includes(chosenDisplay) ? chosenDisplay : names.includes(controller.mainMonitor) ? controller.mainMonitor : names[0] || "";
+    }
     // A section whose catalog entry has titleFrom names the current default device: "Output · Speakers".
     // controller.sound is absent until the sound state loads, and the plain title stands in until then.
     function sectionTitle(section) {
@@ -79,15 +99,22 @@ FocusScope {
             if (view.controller.busy) view.justSaved = false;
             else if (!view.controller.problem) { view.justSaved = true; savedTimer.restart(); }
         }
-        function onCategoryChanged() { scroll.contentItem.contentY = 0; pageFade.restart(); }
+        // What was read back replaces the edits, except the one still in hand.
+        function onValuesChanged() {
+            const held = view.controller.interacting;
+            view.live = held && view.live[held] !== undefined ? {[held]: view.live[held]} : {};
+        }
+        function onCategoryChanged() { view.offeredPalette = null; scroll.contentItem.contentY = 0; pageFade.restart(); }
     }
     Timer { id: savedTimer; interval: 1500; onTriggered: view.justSaved = false }
+    // Escape steps back: out of a search first, then out of the panel.
+    function stepBack() { if (controller.query) controller.query = ""; else controller.close(); }
     function run(action) { actionsMenu.close(); controller.action(action); }
     focus: true
-    Keys.onEscapePressed: controller.close()
-    Shortcut { sequence: "Ctrl+F"; onActivated: search.forceActiveFocus() }
+    Keys.onEscapePressed: stepBack()
+    Shortcut { sequence: "Ctrl+F"; onActivated: { search.forceActiveFocus(); search.selectAll(); } }
     // While the ⋯ menu is open, Escape closes the menu (its closePolicy), not the panel.
-    Shortcut { sequence: "Escape"; enabled: !actionsMenu.visible; onActivated: view.controller.close() }
+    Shortcut { sequence: "Escape"; enabled: !actionsMenu.visible; onActivated: view.stepBack() }
     Rectangle { anchors.fill: parent; color: Qt.rgba(view.background.r, view.background.g, view.background.b, 0.24) }
     MouseArea { anchors.fill: parent; onClicked: view.controller.close() } // a11y: not a control
     Rectangle {
@@ -95,7 +122,7 @@ FocusScope {
         objectName: "settingsPanel"
         anchors.centerIn: parent
         width: Math.min(1080, parent.width - 48)
-        height: Math.min(760, parent.height - 48)
+        height: Math.min(800, parent.height - 48)
         radius: 20
         color: view.background
         border.color: view.tone(0.14)
@@ -105,6 +132,7 @@ FocusScope {
             anchors.margins: 1
             spacing: 0
             Rectangle {
+                id: sidebar
                 Layout.preferredWidth: 236
                 Layout.fillHeight: true
                 color: view.sidebar
@@ -122,7 +150,7 @@ FocusScope {
                         Layout.fillWidth: true
                         Layout.leftMargin: 4; Layout.rightMargin: 4
                         implicitHeight: 32
-                        leftPadding: 30; rightPadding: 10; topPadding: 0; bottomPadding: 0
+                        leftPadding: 30; rightPadding: text ? 32 : 10; topPadding: 0; bottomPadding: 0
                         verticalAlignment: TextInput.AlignVCenter
                         font.pixelSize: 13
                         placeholderText: "Search"
@@ -134,6 +162,20 @@ FocusScope {
                         selectedTextColor: view.accentText
                         selectByMouse: true
                         Accessible.name: "Search settings"
+                        // Return opens the first page found, as in a launcher.
+                        onAccepted: if (view.foundPages.length) view.controller.select(view.foundPages[0].id)
+                        IconButton {
+                            objectName: "clearSearch"
+                            visible: !!search.text
+                            anchors.right: parent.right; anchors.rightMargin: 5; anchors.verticalCenter: parent.verticalCenter
+                            theme: view
+                            flat: true
+                            size: 22
+                            // md-close
+                            glyph: view.glyph("f0156")
+                            label: "Clear search"
+                            onClicked: { view.controller.query = ""; search.forceActiveFocus(); }
+                        }
                         background: Rectangle {
                             color: view.raised; radius: 8
                             border.width: search.activeFocus ? 2 : 0
@@ -161,8 +203,14 @@ FocusScope {
                         clip: true
                         spacing: 2
                         boundsBehavior: Flickable.StopAtBounds
-                        // Only an overflowing list shows a bar, so hidden pages stay discoverable.
-                        ScrollBar.vertical: ScrollBar { policy: categoryList.contentHeight > categoryList.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff }
+                        // Only an overflowing list shows a bar, in the sidebar's margin rather than over the entries.
+                        ScrollBar.vertical: PanelScrollBar {
+                            theme: view
+                            parent: sidebar
+                            x: sidebar.width - width - 3
+                            y: 16 + categoryList.y
+                            height: categoryList.height
+                        }
                         model: Pages.navEntries(view.controller.catalog.categories)
                         delegate: Item {
                             id: entry
@@ -206,7 +254,7 @@ FocusScope {
                                 background: Rectangle {
                                     radius: 7
                                     color: nav.selected ? view.accent : nav.hovered ? view.tone(0.06) : "transparent"
-                                    border.width: nav.activeFocus ? 2 : 0
+                                    border.width: nav.visualFocus ? 2 : 0
                                     border.color: nav.selected ? view.accentText : view.accent
                                     Behavior on color { ColorAnimation { duration: 100 } }
                                 }
@@ -351,6 +399,15 @@ FocusScope {
                             spacing: 8
                             Text { text: view.glyph("f002a"); font.family: view.iconFont; font.pixelSize: 15; color: view.warn; Accessible.ignored: true }
                             Label { textFormat: Text.PlainText; text: view.controller.problem; color: view.foreground; wrapMode: Text.Wrap; Layout.fillWidth: true; font.pixelSize: 13; Accessible.role: Accessible.AlertMessage }
+                            IconButton {
+                                objectName: "dismissProblem"
+                                theme: view
+                                flat: true
+                                size: 22
+                                glyph: view.glyph("f0156")
+                                label: "Dismiss"
+                                onClicked: view.controller.problem = ""
+                            }
                         }
                     }
                     Rectangle {
@@ -384,6 +441,20 @@ FocusScope {
                         }
                     }
                 }
+                // Stays put while the rows scroll, so the result of each is always in sight.
+                DesktopPreview {
+                    objectName: "desktopPreview"
+                    visible: view.previewing
+                    opacity: view.controller.loaded ? 1 : 0
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 28; Layout.rightMargin: 28; Layout.topMargin: 16; Layout.bottomMargin: 2
+                    Layout.preferredHeight: Math.min(270, Math.round(panel.height * 0.36))
+                    theme: view
+                    values: view.previewValues
+                    showcase: view.controller.category === "appearance"
+                    wallpaper: view.look ? view.look.current.url : ""
+                    palette: view.offeredPalette
+                }
                 ScrollView {
                     id: scroll
                     objectName: "settingsScroll"
@@ -395,14 +466,33 @@ FocusScope {
                     contentHeight: content.implicitHeight + 40
                     clip: true
                     ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                    ScrollBar.vertical: PanelScrollBar {
+                        theme: view
+                        parent: scroll
+                        x: scroll.width - width - 5
+                        y: 6
+                        height: scroll.height - 12
+                    }
                     ColumnLayout {
                         id: content
                         x: 28; y: 20
                         width: scroll.availableWidth - 56
                         spacing: 22
                         NumberAnimation { id: pageFade; target: content; property: "opacity"; from: 0; to: 1; duration: 150 }
+                        DisplayMap {
+                            visible: view.customPage === "monitors" && view.controller.monitors.length > 0
+                            theme: view
+                            controller: view.controller
+                            selected: view.selectedDisplay
+                            onChosen: name => view.chosenDisplay = name
+                        }
+                        WallpaperPicker {
+                            visible: !view.searching && view.controller.category === "appearance"
+                            theme: view
+                            controller: view.controller
+                        }
                         Repeater {
-                            model: view.customPage === "monitors" ? view.controller.monitors : []
+                            model: view.customPage === "monitors" ? view.controller.monitors.filter(monitor => monitor.name === view.selectedDisplay) : []
                             delegate: DisplayCard {
                                 required property var modelData
                                 Layout.fillWidth: true
@@ -435,11 +525,31 @@ FocusScope {
                             controller: view.controller
                             theme: view
                         }
+                        SettingsSection {
+                            objectName: "foundPages"
+                            visible: view.foundPages.length > 0
+                            theme: view
+                            title: "Pages"
+                            Repeater {
+                                model: view.foundPages
+                                delegate: PageResult {
+                                    required property var modelData
+                                    required property int index
+                                    objectName: "page-" + modelData.id
+                                    theme: view
+                                    divider: index > 0
+                                    text: modelData.title
+                                    glyph: view.glyph(modelData.icon)
+                                    onClicked: view.controller.select(modelData.id)
+                                }
+                            }
+                        }
                         Label {
                             objectName: "noSettingsMatch"
                             // Never under a custom view: its rows are legitimately empty of generic controls.
-                            visible: !view.controller.loading && !view.controller.visibleRows.length && (view.searching || !view.customPage)
-                            text: "No settings match your search."
+                            visible: !view.controller.loading && !view.controller.visibleRows.length && !view.foundPages.length && (view.searching || !view.customPage)
+                            textFormat: Text.PlainText
+                            text: "Nothing matches “" + view.controller.query.trim() + "”"
                             color: view.dim; font.pixelSize: 13
                             Layout.alignment: Qt.AlignHCenter
                             Layout.topMargin: 40
@@ -458,14 +568,37 @@ FocusScope {
                                 onTriggered: action => view.controller.action(action)
                                 Repeater {
                                     model: group.modelData.rows
-                                    delegate: SettingControl {
+                                    delegate: ColumnLayout {
+                                        id: rowItem
                                         required property var modelData
                                         required property int index
-                                        divider: index > 0
-                                        row: modelData
-                                        theme: view
-                                        settingState: view.controller.values[modelData.id] || ({})
-                                        controller: view.controller
+                                        Layout.fillWidth: true
+                                        spacing: 0
+                                        SettingControl {
+                                            id: rowControl
+                                            divider: rowItem.index > 0
+                                            row: rowItem.modelData
+                                            theme: view
+                                            settingState: view.controller.values[rowItem.modelData.id] || ({})
+                                            controller: view.controller
+                                            onPreviewed: value => view.preview(rowItem.modelData.id, value)
+                                        }
+                                        Loader {
+                                            active: rowItem.modelData.control === "palette"
+                                            visible: active
+                                            Layout.fillWidth: true
+                                            Layout.leftMargin: 14; Layout.rightMargin: 14; Layout.bottomMargin: active ? 14 : 0
+                                            sourceComponent: PalettePicker {
+                                                theme: view
+                                                row: rowItem.modelData
+                                                value: view.previewValues[rowItem.modelData.id]
+                                                palettes: view.look ? view.look.palettes : ({})
+                                                enabled: rowControl.editable
+                                                dimmed: rowControl.dimmed
+                                                onPicked: value => rowControl.commit(value)
+                                                onOffered: palette => view.offeredPalette = palette
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -488,29 +621,56 @@ FocusScope {
                         SettingsSection {
                             visible: view.customPage === "monitors"
                             theme: view
-                            title: "Display rules"
+                            title: "Advanced"
                             PanelRow {
                                 theme: view
-                                ColumnLayout {
-                                    Layout.fillWidth: true; spacing: 2
-                                    Label { text: "monitors.lua"; color: view.foreground; font.pixelSize: 13; font.weight: Font.Medium; Layout.fillWidth: true }
-                                    Label { text: "Per-machine rules written by this page, kept outside the repo"; color: view.dim; font.pixelSize: 12; wrapMode: Text.WordWrap; Layout.fillWidth: true }
-                                }
+                                RowLabel { theme: view; title: "Display file"; detail: "monitors.lua, written by this page and kept on this machine" }
                                 PanelButton { objectName: "editDisplaysFile"; theme: view; text: "Edit file"; enabled: !view.controller.pendingDisplay; onClicked: view.controller.action("displays-file") }
                             }
                             PanelRow {
                                 theme: view
                                 divider: true
-                                ColumnLayout {
-                                    Layout.fillWidth: true; spacing: 2
-                                    Label { text: "Main display"; color: view.foreground; font.pixelSize: 13; font.weight: Font.Medium; Layout.fillWidth: true }
-                                    Label { text: view.controller.mainMonitor ? "Set to " + view.controller.mainMonitor : "Automatic: the first display Hyprland reports"; color: view.dim; font.pixelSize: 12 }
-                                }
+                                RowLabel { theme: view; title: "Main display"; detail: view.controller.mainMonitor ? "Set to " + view.controller.mainMonitor : "Automatic: the first display Hyprland reports" }
                                 PanelButton { objectName: "automaticMainDisplay"; theme: view; text: "Use automatic"; enabled: !!view.controller.mainMonitor && !view.controller.busy && !view.controller.pendingDisplay; onClicked: view.controller.submit({op: "mainMonitor", value: ""}) }
                             }
                         }
                     }
                 }
+            }
+        }
+    }
+    // A page a search found: opens it, like its sidebar entry.
+    component PageResult: Button {
+        id: result
+        required property var theme
+        property bool divider: false
+        property string glyph: ""
+        Layout.fillWidth: true
+        implicitHeight: 46
+        leftPadding: 14; rightPadding: 14
+        hoverEnabled: true
+        Keys.onReturnPressed: clicked()
+        Keys.onEnterPressed: clicked()
+        contentItem: RowLayout {
+            spacing: 12
+            IconTile { theme: result.theme; glyph: result.glyph; size: 26 }
+            RowLabel { theme: result.theme; title: result.text }
+            Text {
+                // md-chevron_right
+                text: result.theme.glyph("f0142")
+                font.family: result.theme.iconFont; font.pixelSize: 16
+                color: result.theme.dim
+                Accessible.ignored: true
+            }
+        }
+        background: Item {
+            Rectangle { visible: result.divider; anchors.left: parent.left; anchors.right: parent.right; anchors.leftMargin: 14; height: 1; color: result.theme.line }
+            Rectangle {
+                anchors.fill: parent; anchors.margins: 3
+                radius: 9
+                color: result.hovered ? result.theme.tone(0.05) : "transparent"
+                border.width: result.visualFocus ? 2 : 0
+                border.color: result.theme.accent
             }
         }
     }

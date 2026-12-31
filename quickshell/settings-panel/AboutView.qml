@@ -95,16 +95,12 @@ ColumnLayout {
         required property int index
         objectName: "about-" + modelData.id
         divider: index > 0
-        Label {
-            text: info.modelData.label
-            color: info.theme.foreground; font.pixelSize: 13
-            Layout.fillWidth: true
-        }
+        RowLabel { theme: info.theme; title: info.modelData.label }
         Rectangle {
             objectName: info.modelData.id === "storage" ? "about-storage-bar" : ""
             visible: info.modelData.id === "storage"
             implicitWidth: 120; implicitHeight: 5; radius: 2.5
-            color: info.theme.raised
+            color: info.theme.tone(0.16)
             Rectangle {
                 height: parent.height
                 width: parent.width * Math.max(0, Math.min(1, info.modelData.fraction || 0))

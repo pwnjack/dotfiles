@@ -29,6 +29,8 @@ Item {
         property var calendar: null
         property var sound: null
         property string soundError: ""
+        property var look: null
+        function iconSource(name) { return ""; }
         property color background: "#05090c"
         property color foreground: "#cfddde"
         property color accent: "#6097a1"
@@ -40,7 +42,7 @@ Item {
         property bool keepPendingOnRevert: false
         function keepDisplay() { calls = calls.concat([{op:"displayKeep"}]); }
         function revertDisplay() { if (!keepPendingOnRevert) pendingDisplay = null; calls = calls.concat([{op:"displayRevert"}]); }
-        property var catalog: ({categories: [{id:"appearance",title:"Appearance",description:"Look and feel"}, {id:"input",title:"Input",description:"Mouse and keyboard"}, {id:"monitors",title:"Displays",description:"Screens"}, {id:"network",title:"Network",description:"Connections"}, {id:"startup",title:"Startup",description:"Login"}, {id:"devices",title:"Devices",description:"Wireless peripherals"}, {id:"calendar",title:"Calendar",description:"iCloud calendars"}, {id:"sound",title:"Sound",description:"Ports and profiles",sections:[{id:"output",title:"Output",titleFrom:"sound-output"},{id:"input",title:"Input",titleFrom:"sound-input"}]}, {id:"about",title:"About this machine",placement:"footer"}], rows: [
+        property var catalog: ({categories: [{id:"appearance",title:"Appearance",description:"Look and feel"}, {id:"input",title:"Input",description:"Mouse and keyboard",icon:"f030c",keywords:["trackpad"]}, {id:"monitors",title:"Displays",description:"Screens"}, {id:"network",title:"Network",description:"Connections"}, {id:"startup",title:"Startup",description:"Login"}, {id:"devices",title:"Devices",description:"Wireless peripherals"}, {id:"calendar",title:"Calendar",description:"iCloud calendars"}, {id:"sound",title:"Sound",description:"Ports and profiles",sections:[{id:"output",title:"Output",titleFrom:"sound-output"},{id:"input",title:"Input",titleFrom:"sound-input"}]}, {id:"about",title:"About this machine",placement:"footer"}], rows: [
             {id:"blur",category:"appearance",title:"Blur",description:"Frosted glass",kind:"toggle"},
             {id:"size",category:"appearance",title:"Size",description:"Radius",kind:"slider",min:1,max:20,step:1},
             {id:"font",category:"appearance",title:"Font",description:"Main font",kind:"text"},
@@ -52,12 +54,14 @@ Item {
             {id:"idle",category:"input",title:"Idle",description:"Hide",kind:"slider",min:0,max:30,step:1,format:"seconds",zeroLabel:"Never"},
             {id:"mic",category:"input",title:"Mic",description:"Level",kind:"slider",min:0,max:100,step:1,format:"percent"},
             {id:"speed",category:"input",title:"Speed",description:"Animation speed",kind:"slider",min:1,max:10,step:1,ends:["Slow","Fast"],invert:true,dependsOn:"ntp"},
+            {id:"side",category:"input",title:"Side",description:"",kind:"select",control:"segments",items:[{label:"Left",value:"left"},{label:"Right",value:"right"}]},
+            {id:"lock",category:"input",title:"Lock after",description:"",kind:"slider",min:0,max:7200,step:60,format:"duration",stops:[0,300,600],zeroLabel:"Never"},
             {id:"network.wifi",category:"network",title:"Wi-Fi",description:"Radio",kind:"toggle",inView:true},
             {id:"opt-lock",category:"startup",title:"Lock",description:"Lock on autologin",kind:"toggle"},
             {id:"sound.output-port",category:"sound",section:"output",title:"Port",description:"Connector",kind:"toggle"},
             {id:"sound.input-port",category:"sound",section:"input",title:"Port",description:"Connector",kind:"toggle"}
         ]})
-        property var values: ({blur:{value:true,reset:true},size:{value:4},font:{value:"Sans"},nickname:{value:"Bob"},theme:{value:"B",choices:[{label:"A",value:"A"},{label:"B",value:"B"}]},focus:{value:"1"},zone:{value:"Europe/Rome",choices:Array.from({length:30},(_,i)=>i===7?{label:"Europe / Rome",value:"Europe/Rome"}:i===8?{label:"New York",value:"America/New_York"}:{label:"Zone "+i,value:"Z"+i})},ntp:{value:true,note:"Synchronized with a time server"},idle:{value:0},mic:{value:62},speed:{value:3},"network.wifi":{value:true},"opt-lock":{value:false}})
+        property var values: ({blur:{value:true,reset:true},size:{value:4},font:{value:"Sans"},nickname:{value:"Bob"},theme:{value:"B",choices:[{label:"A",value:"A"},{label:"B",value:"B"}]},focus:{value:"1"},zone:{value:"Europe/Rome",choices:Array.from({length:30},(_,i)=>i===7?{label:"Europe / Rome",value:"Europe/Rome"}:i===8?{label:"New York",value:"America/New_York"}:{label:"Zone "+i,value:"Z"+i})},ntp:{value:true,note:"Synchronized with a time server"},idle:{value:0},mic:{value:62},speed:{value:3},"network.wifi":{value:true},"opt-lock":{value:false},side:{value:"left"},lock:{value:420}})
         readonly property var visibleRows: catalog.rows.filter(row => query ? row.title.toLowerCase().includes(query.toLowerCase()) : row.category === category && !row.inView)
         function close() { closed = true; }
         function select(id) { query = ""; category = id; }
@@ -93,7 +97,8 @@ Item {
                 {id:"1-8",name:"CX 2.4G Wireless Receiver",kind:"keyboard",percent:null,level:null,charging:false,state:"receiver",alert:"none"}];
             controller.select("devices"); wait(20);
             compare(findChild(view,"device-gip0.0-value").text,"Critical");
-            compare(findChild(view,"device-hidpp_battery_0-state").text,"Asleep · last 36%");
+            compare(findChild(view,"device-hidpp_battery_0-state").text,"Asleep · last reading");
+            compare(findChild(view,"device-hidpp_battery_0-value").text,"36 %");
             compare(findChild(view,"device-1-8-value").text,"No battery info");
             compare(findChild(view,"device-1-8-state").text,"Connected");
             compare(findChild(view,"device-gip0.0-icon").text.codePointAt(0),0xf0297);
@@ -287,9 +292,11 @@ Item {
             controller.select("sound"); wait(20);
             verify(findChild(view,"soundView").visible);
             compare(findChild(view,"soundTag-alsa_output.hdmi").text, "Speaker");
-            compare(findChild(view,"soundTag-virtual_surround").text, "Virtual");
-            compare(findChild(view,"soundTag-alsa_input.usb").text, "Mic");
-            compare(findChild(view,"soundName-alsa_output.hdmi").placeholderText, "HDMI");
+            compare(findChild(view,"soundTag-virtual_surround").text, "Virtual · In use, so always shown");
+            compare(findChild(view,"soundTag-alsa_input.usb").text, "Mic · In use, so always shown");
+            compare(findChild(view,"soundLabel-alsa_output.hdmi").text, "HDMI");
+            compare(findChild(view,"soundLabel-alsa_input.usb").text, "Headset mic");
+            compare(findChild(view,"soundName-alsa_output.hdmi").text, "");
             compare(findChild(view,"soundName-alsa_input.usb").text, "Headset mic");
             verify(findChild(view,"show-alsa_output.hdmi").enabled);
             verify(!findChild(view,"show-virtual_surround").enabled, "the default output stays shown");
@@ -385,7 +392,7 @@ Item {
             controller.loaded = true; controller.loading = false;
             controller.pendingDisplay = null; controller.monitors = []; controller.stagedDisplays = ({}); controller.keepPendingOnRevert = false;
             controller.network = null; controller.startup = null; controller.devices = null; controller.about = null; controller.calendar = null; controller.sound = null; controller.soundError = "";
-            controller.values = ({blur:{value:true,reset:true},size:{value:4},font:{value:"Sans"},nickname:{value:"Bob"},theme:{value:"B",choices:[{label:"A",value:"A"},{label:"B",value:"B"}]},focus:{value:"1"},zone:{value:"Europe/Rome",choices:Array.from({length:30},(_,i)=>i===7?{label:"Europe / Rome",value:"Europe/Rome"}:i===8?{label:"New York",value:"America/New_York"}:{label:"Zone "+i,value:"Z"+i})},ntp:{value:true,note:"Synchronized with a time server"},idle:{value:0},mic:{value:62},speed:{value:3},"network.wifi":{value:true},"opt-lock":{value:false}});
+            controller.values = ({blur:{value:true,reset:true},size:{value:4},font:{value:"Sans"},nickname:{value:"Bob"},theme:{value:"B",choices:[{label:"A",value:"A"},{label:"B",value:"B"}]},focus:{value:"1"},zone:{value:"Europe/Rome",choices:Array.from({length:30},(_,i)=>i===7?{label:"Europe / Rome",value:"Europe/Rome"}:i===8?{label:"New York",value:"America/New_York"}:{label:"Zone "+i,value:"Z"+i})},ntp:{value:true,note:"Synchronized with a time server"},idle:{value:0},mic:{value:62},speed:{value:3},"network.wifi":{value:true},"opt-lock":{value:false},side:{value:"left"},lock:{value:420}});
             view.forceActiveFocus();
             findChild(view,"settingsScroll").contentItem.contentY = 0;
             renderFrame(view);
@@ -487,7 +494,61 @@ Item {
         }
         function test_escape_from_search() {
             findChild(view,"settingsSearch").forceActiveFocus();
+            controller.query = "blur"; wait(20);
+            keyClick(Qt.Key_Escape);
+            compare(controller.query,""); compare(controller.closed,false,"Escape leaves the search first");
             keyClick(Qt.Key_Escape); compare(controller.closed,true);
+        }
+        function test_search_clear_button() {
+            const clear = findChild(view,"clearSearch");
+            verify(!clear.visible);
+            controller.query = "blur"; renderFrame(view);
+            verify(clear.visible);
+            mouseClick(clear);
+            compare(controller.query,"");
+            verify(findChild(view,"settingsSearch").activeFocus);
+        }
+        function test_search_finds_pages() {
+            controller.query = "trackpad"; wait(20);
+            verify(findChild(view,"foundPages").visible);
+            verify(!findChild(view,"noSettingsMatch").visible, "a page is a result too");
+            mouseClick(findChild(view,"page-input"));
+            compare(controller.category,"input"); compare(controller.query,"");
+            controller.select("appearance"); controller.query = "trackpad"; wait(20);
+            findChild(view,"settingsSearch").forceActiveFocus();
+            keyClick(Qt.Key_Return);
+            compare(controller.category,"input", "Return opens the first page found");
+        }
+        function test_problem_can_be_dismissed() {
+            controller.problem = "It broke"; renderFrame(view);
+            mouseClick(findChild(view,"dismissProblem"));
+            compare(controller.problem,"");
+        }
+        function test_segments_pick_once() {
+            controller.select("input"); wait(20);
+            const left = findChild(view,"segment-side-left"), right = findChild(view,"segment-side-right");
+            left.clicked(); compare(controller.calls.length,0,"the current choice writes nothing");
+            right.clicked();
+            compare(controller.calls,[{id:"side",value:"right"}]);
+            verify(right.current, "drawn as picked while the save runs");
+            // A failed save re-reads the old value: the segments must go back to it.
+            controller.values = Object.assign({}, controller.values, {side:{value:"left"}}); wait(20);
+            verify(findChild(view,"segment-side-left").current);
+        }
+        function test_stops_list_times_in_words() {
+            controller.select("input"); wait(20);
+            const combo = findChild(view,"select-lock");
+            compare(combo.displayText,"7 min");
+            compare(combo.choices.map(c => c.label),["5 min","7 min","10 min","Never"]);
+            combo.activated(0);
+            compare(controller.calls,[{id:"lock",value:300}]);
+        }
+        function test_dropdown_ticks_the_current_choice() {
+            const combo = findChild(view,"select-theme");
+            combo.popup.open(); wait(50);
+            verify(findChild(combo.popup.contentItem,"current-theme-B").visible);
+            verify(!findChild(combo.popup.contentItem,"current-theme-A").visible);
+            combo.popup.close();
         }
         function test_outside_closes_inside_does_not() {
             mouseClick(view,640,95); compare(controller.closed,false);
@@ -800,6 +861,134 @@ Item {
             compare(controller.calls.length,1);
             compare(JSON.stringify(controller.calls[0]),JSON.stringify({op:"displayApply",output:"DP-1",mode:"2560x1440@120.00",position:"auto",scale:1.25,transform:0}));
         }
+        function hdmi(extra) {
+            return pg279q(Object.assign({name:"HDMI-A-1",model:"U2720Q",width:1920,height:1080,x:2560,y:0,availableModes:["1920x1080@60.00Hz"]}, extra || {}));
+        }
+        function test_map_drag_snaps_and_applies_once() {
+            controller.monitors = [pg279q({x:0,y:0}), hdmi()]; controller.select("monitors"); wait(20);
+            compare(findChild(view,"arrangement").text,"PG279Q is left of U2720Q");
+            const tile = findChild(view,"displayTile-HDMI-A-1"), area = findChild(view,"displayArea");
+            const from = tile.mapToItem(area, tile.width / 2, tile.height / 2);
+            mousePress(area, from.x, from.y);
+            for (const x of [20, 200, 400]) mouseMove(area, from.x - x, from.y);
+            verify(findChild(view,"dropGhost").visible);
+            compare(controller.interacting,"display:map","a refresh cannot recreate the tile in hand");
+            mouseRelease(area, from.x - 400, from.y);
+            compare(controller.interacting,"");
+            compare(JSON.stringify(controller.stagedDisplays),JSON.stringify({"HDMI-A-1":{position:"auto-left"}}));
+            compare(controller.calls.length,0,"nothing moves before Apply");
+            verify(findChild(view,"displayTile-HDMI-A-1").x < findChild(view,"displayTile-DP-1").x);
+            verify(findChild(view,"applyDisplay-HDMI-A-1") !== null,"the display moved is the one shown below");
+            mouseClick(findChild(view,"applyArrangement"));
+            compare(JSON.stringify(controller.calls),JSON.stringify([{op:"displayApply",output:"HDMI-A-1",mode:"highres@highrr",position:"auto-left",scale:1,transform:0}]));
+            compare(JSON.stringify(controller.stagedDisplays),"{}");
+        }
+        function test_map_moves_with_the_keyboard_and_undoes() {
+            controller.monitors = [pg279q({x:0,y:0}), hdmi()]; controller.select("monitors"); wait(20);
+            findChild(view,"displayTile-HDMI-A-1").forceActiveFocus();
+            keyClick(Qt.Key_Up);
+            compare(controller.stagedDisplays["HDMI-A-1"].position,"auto-center-up");
+            compare(findChild(view,"arrangement").text,"Not applied yet");
+            mouseClick(findChild(view,"undoArrangement"));
+            compare(JSON.stringify(controller.stagedDisplays),"{}");
+            // Tapping a display shows its settings; one that is off can still be picked.
+            controller.monitors = [pg279q({x:0,y:0}), hdmi({disabled:true})]; wait(20);
+            mouseClick(findChild(view,"displayTile-HDMI-A-1"));
+            verify(findChild(view,"enableDisplay-HDMI-A-1") !== null);
+            compare(findChild(view,"enableDisplay-DP-1"),null);
+            keyClick(Qt.Key_Left);
+            compare(JSON.stringify(controller.stagedDisplays),"{}","one display has nowhere to go");
+        }
+        function test_map_waits_while_a_change_is_pending() {
+            controller.monitors = [pg279q({x:0,y:0}), hdmi()]; controller.select("monitors");
+            controller.pendingDisplay = {output:"DP-1",deadline:Date.now() + 60000}; wait(20);
+            findChild(view,"displayTile-HDMI-A-1").forceActiveFocus();
+            keyClick(Qt.Key_Left);
+            compare(JSON.stringify(controller.stagedDisplays),"{}");
+            controller.pendingDisplay = null;
+        }
+        function test_preview_follows_a_slider_before_it_is_saved() {
+            controller.select("appearance"); wait(20);
+            const preview = findChild(view,"desktopPreview"), slider = findChild(view,"slider-size");
+            verify(preview.visible);
+            const scroll = findChild(view,"settingsScroll").contentItem;
+            scroll.contentY = slider.mapToItem(scroll.contentItem, 0, 0).y - 40; wait(20);
+            compare(preview.values.size,4);
+            mousePress(slider, slider.width / 2, slider.height / 2);
+            verify(preview.values.size > 4, "while held");
+            compare(controller.calls.length,0);
+            const held = preview.values.size;
+            controller.values = Object.assign({}, controller.values); wait(10);
+            compare(preview.values.size,held,"a refresh does not take it back mid-drag");
+            mouseRelease(slider, slider.width / 2, slider.height / 2);
+            compare(controller.calls.length,1);
+            compare(preview.values.size,held,"nor does the moment before it is read back");
+            controller.values = Object.assign({}, controller.values); wait(10);
+            compare(preview.values.size,4,"what was read wins");
+            controller.select("input"); wait(20);
+            verify(!preview.visible);
+        }
+        function test_wallpaper_tiles_apply_once() {
+            controller.look = {wallpapers:Array.from({length:12},(_, i) => ({path:"/w/" + i + ".png",url:"",name:i + ".png"})),current:{path:"/w/11.png",url:""},palettes:{},error:""};
+            controller.select("appearance"); wait(20);
+            const first = findChild(view,"wallpaper-0"), second = findChild(view,"wallpaper-1");
+            compare(first.modelData.path,"/w/11.png","the one in use is shown even past the first ten");
+            verify(first.selected);
+            compare(findChild(view,"wallpaper-10"),null);
+            compare(findChild(view,"wallpaperCount").text,"12 pictures, in the carousel");
+            mouseClick(first);
+            compare(controller.calls.length,0,"the one in use is not applied again");
+            mouseClick(second);
+            compare(JSON.stringify(controller.calls),JSON.stringify([{op:"wallpaper",path:"/w/0.png"}]));
+            verify(second.selected && !first.selected,"marked at once");
+            controller.look = Object.assign({}, controller.look); wait(20);
+            verify(findChild(view,"wallpaper-0").selected,"a change that did not happen gives the mark back");
+            controller.look = null;
+        }
+        function test_palette_tiles_offer_and_pick() {
+            const saved = controller.catalog, values = controller.values;
+            controller.catalog = {categories:saved.categories,rows:saved.rows.concat([{id:"scheme",category:"appearance",title:"Style",description:"",kind:"select",control:"palette",items:[{label:"Calm",value:"calm"},{label:"Loud",value:"loud"}]}])};
+            controller.values = Object.assign({}, values, {scheme:{value:"calm"}});
+            const loud = {background:"#101010",foreground:"#fefefe",accent:"#ff0000",accentText:"#000000"};
+            controller.look = {wallpapers:[],current:{path:"",url:""},palettes:{loud:loud},error:""};
+            controller.select("appearance"); wait(20);
+            const tile = findChild(view,"palette-loud"), scroll = findChild(view,"settingsScroll").contentItem;
+            compare(findChild(view,"select-scheme"),null,"tiles replace the dropdown");
+            verify(findChild(view,"palette-calm").selected);
+            scroll.contentY = tile.mapToItem(scroll.contentItem, 0, 0).y - 40; wait(20);
+            mouseMove(tile, 10, 10); wait(20);
+            compare(findChild(view,"desktopPreview").colours.accent,"#ff0000","pointing at one shows it");
+            mouseClick(tile);
+            compare(JSON.stringify(controller.calls),JSON.stringify([{id:"scheme",value:"loud"}]));
+            verify(findChild(view,"palette-loud").selected);
+            mouseMove(view, 2, 2);
+            controller.catalog = saved; controller.values = values; controller.look = null; wait(20);
+        }
+        function test_app_picker_lists_apps_and_takes_a_command() {
+            const saved = controller.catalog, values = controller.values;
+            controller.catalog = {categories:saved.categories,rows:saved.rows.concat([{id:"browser",category:"input",title:"Browser",description:"",kind:"text",control:"app"}])};
+            controller.values = Object.assign({}, values, {browser:{value:"my-browser",choices:[{label:"Firefox",value:"firefox",icon:"firefox"}]}});
+            controller.select("input"); wait(20);
+            const combo = findChild(view,"select-browser"), scroll = findChild(view,"settingsScroll").contentItem;
+            scroll.contentY = Math.max(0, scroll.contentHeight - scroll.height); wait(20);
+            compare(combo.displayText,"my-browser","a command that is no app is still shown");
+            compare(combo.choices.map(c => c.label),["Firefox","my-browser","Other command…"]);
+            mouseClick(combo); tryCompare(combo.popup,"visible",true);
+            keyClick(Qt.Key_Home); keyClick(Qt.Key_Return); tryCompare(combo.popup,"visible",false);
+            compare(JSON.stringify(controller.calls),JSON.stringify([{id:"browser",value:"firefox"}]));
+            mouseClick(combo); tryCompare(combo.popup,"visible",true);
+            keyClick(Qt.Key_End); keyClick(Qt.Key_Return); wait(20);
+            const entry = findChild(view,"entry-browser");
+            verify(entry.visible && entry.activeFocus && !combo.visible);
+            compare(controller.calls.length,1,"Other command… writes nothing itself");
+            keyClick(Qt.Key_Escape);
+            verify(combo.visible && !controller.closed,"Escape goes back to the list, not out of the panel");
+            mouseClick(combo); tryCompare(combo.popup,"visible",true);
+            keyClick(Qt.Key_End); keyClick(Qt.Key_Return); wait(20);
+            entry.text = "librewolf --new-window"; keyClick(Qt.Key_Return);
+            compare(controller.calls[1].value,"librewolf --new-window");
+            controller.catalog = saved; controller.values = values; wait(20);
+        }
         function test_hand_edited_display_is_locked() {
             controller.monitors = [pg279q({handEdited:true})]; controller.select("monitors"); wait(20);
             verify(!findChild(view,"applyDisplay-DP-1").enabled);
@@ -927,6 +1116,13 @@ Item {
             openNetwork();
             verify(findChild(view, "forget-Home"));
             verify(!findChild(view, "forget-Cafe"));
+            const before = controller.calls.length;
+            mouseClick(findChild(view, "forget-Home"));
+            compare(controller.calls.length, before, "the first press only asks");
+            compare(findChild(view, "forget-Home").text, "Confirm");
+            // A live read rebuilds the rows; the question must survive it.
+            controller.network = JSON.parse(JSON.stringify(controller.network)); renderFrame(view);
+            compare(findChild(view, "forget-Home").text, "Confirm");
             mouseClick(findChild(view, "forget-Home"));
             compare(controller.calls[controller.calls.length - 1], {op: "wifiForget", ssid: "Home"});
         }
@@ -1139,6 +1335,7 @@ Item {
             const early = findChild(view,"section-appearance/early"), late = findChild(view,"section-appearance/late");
             verify(early && late);
             verify(early.y < late.y, "declared order, not row order");
+            findChild(view,"settingsScroll").contentItem.contentY = late.y; wait(20);
             mouseClick(findChild(late,"sectionAction-waybar"));
             compare(controller.calls[controller.calls.length - 1], {action:"waybar"});
             controller.query = "blur"; wait(20);

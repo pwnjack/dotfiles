@@ -2,30 +2,36 @@
 
 `Super + I`, or the gear on the bar, opens one panel for the whole desktop:
 looks, bar, displays, network, sound, power, default apps and more. Type to
-search every setting.
+search every setting and every page; `Return` opens the first page found.
 
+- Appearance, Bar and Windows keep a small desktop on top. It shows what a
+  slider does while you drag it, before anything is saved.
 - Most changes apply at once. They stay on this machine: the panel never edits a
   file the repository tracks.
 - Text fields apply with `Return` or their Apply button, sliders when you let go.
-- Each row can be reset to its default.
+- A changed row shows a small arrow that puts its default back.
+- Fonts are picked from the ones installed, and times from a list.
+- Removing something (a saved Wi-Fi network, a login app, the calendar account)
+  asks for a second press.
 - A new display layout has to be kept within 15 seconds, or it reverts, so a bad
   mode cannot leave you with a dark screen.
-- `Esc`, a click outside or `Super + I` closes it.
+- `Esc`, a click outside or `Super + I` closes it. During a search the first
+  `Esc` clears the search.
 
 ## Pages
 
 | Page | Group | Sections |
 | --- | --- | --- |
-| Appearance | look | Style, Themes, Palette, Fonts, Desktop clock, Cursor, Window style, Transparency & effects |
+| Appearance | look | Wallpaper, Palette, Themes, Fonts, Cursor, Desktop clock |
 | Bar | look | Layout, Clock & workspaces, Modules (see [Bar](../internals/settings-panel.md#bar)) |
-| Windows | look | Tiling, Focus, Advanced |
-| Animations | look | General, Speed |
+| Windows | look | Window style (rounding, border, gaps), Transparency & effects, Tiling, Focus, Advanced |
+| Animations | look | Animations, Speed |
 | Notifications | look | Position, Timing, Size |
 | Network | connectivity | Its own view: Wi-Fi, Wired, VPN (see [Network](../internals/settings-panel.md#network)) |
 | Devices | connectivity | Its own view: wireless peripherals (see [Devices](../internals/settings-panel.md#devices)) |
-| Displays | hardware | One card per output, plus Options (see [Displays](../internals/settings-panel.md#displays)) |
-| Sound | hardware | Output, Input, then its own Devices list (see [Sound](../internals/settings-panel.md#sound)) |
-| Power | hardware | Power mode, Lock & sleep, Wake screen, Night Light |
+| Displays | hardware | Arrangement, the display you picked on it, Gaming & video, Night light, Advanced (see [Displays](../internals/settings-panel.md#displays)) |
+| Sound | hardware | Output, Input, then its own Names & visibility list (see [Sound](../internals/settings-panel.md#sound)) |
+| Power | hardware | Power mode, Lock & sleep, Wake the screen |
 | Keyboard & Mouse | input | Keyboard, Mouse, Touchpad, Pointer |
 | Accessibility | input | Vision |
 | Date & Region | system | Date & time, Language & formats (see [Date & Region](../internals/settings-panel.md#date--region)) |
@@ -34,9 +40,28 @@ search every setting.
 | Default Apps | system | Applications, File types, Launcher & updates |
 | About this machine | system | Opened from the account card under the sidebar |
 
+## Wallpaper and palette
+
+Appearance shows your first ten wallpapers; click one to use it, or Browse… for
+all of them in the [carousel](wallpaper-carousel.md). Under it, every palette
+style shows the background, text and accent colours it would take from the
+wallpaper. Point at one to see it on the small desktop, click to use it. The
+panel itself changes colour with the rest.
+
+## Arranging displays
+
+Displays draws your monitors as they stand on the desk. Drag one, or select it
+and press an arrow key; an outline shows where it will snap. Apply moves it, and
+you then have 15 seconds to keep it. Click a monitor to see its resolution,
+scale and rotation below. One that is off waits in the corner of the map.
+
+## Default apps
+
+Each app is picked from the installed ones of its kind, with their icons. Choose
+Other command… to type any other command.
+
 ## What lives elsewhere
 
-- Picking a wallpaper: the [carousel](wallpaper-carousel.md)
 - Output, input and volume per app: the [sound popover](sound.md)
 - Running updates with a progress bar: the [update card](updates.md)
 - Screenshot and recording options: the [capture bar](capture.md)

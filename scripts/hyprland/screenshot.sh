@@ -2,7 +2,7 @@
 #
 # Capture a screenshot.
 #
-# Usage: screenshot.sh screen|window|region [--annotate|--text] [--delay N]
+# Usage: screenshot.sh screen|window|region [--annotate|--text|--stdout] [--delay N]
 #
 # The one capture command: Super+S, Super+Alt+S, Super+Shift+T and the capture
 # strip all call it, so all of them honour options/capture-freeze ("true"
@@ -15,11 +15,12 @@
 #              is then swappy's decision, from swappy/config
 #   --text     read a QR code, a barcode or text in the shot and copy it
 #              (scripts/capture/read-text.sh); no file is written
+#   --stdout   write the PNG to stdout, for the AI sidebar; no file is written
 #   --delay N  wait N seconds first (the strip's delay; Super+S has none)
 #
-# Without --annotate or --text the file goes to ~/Pictures/Screenshots.
+# Without --annotate, --text or --stdout the file goes to ~/Pictures/Screenshots.
 #
-# --annotate and --text use hyprshot's LONG --raw, and never -s. Both rules
+# All three use hyprshot's LONG --raw, and never -s. Both rules
 # come from reading /usr/bin/hyprshot rather than its --help:
 #
 #   * -s is a no-op here. save_geometry() does
@@ -35,17 +36,18 @@
 #
 
 usage() {
-    echo "usage: ${0##*/} screen|window|region [--annotate|--text] [--delay N]" >&2
+    echo "usage: ${0##*/} screen|window|region [--annotate|--text|--stdout] [--delay N]" >&2
     exit 2
 }
 
 mode="${1:-region}"
 [ $# -gt 0 ] && shift
-annotate=0 text=0 delay=0
+annotate=0 text=0 stdout=0 delay=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --annotate) annotate=1 ;;
         --text) text=1 ;;
+        --stdout) stdout=1 ;;
         --delay) delay="${2-}"; shift ;;
         *) usage ;;
     esac
@@ -55,7 +57,7 @@ case "$mode" in
     screen|window|region) ;;
     *) usage ;;
 esac
-(( annotate && text )) && usage
+(( annotate + text + stdout > 1 )) && usage
 [[ "$delay" =~ ^[0-9]+$ ]] || usage
 delay=$((10#$delay))
 
@@ -75,7 +77,7 @@ fi
 
 # hyprshot's window picker filters clients with jq's `.workspace.id | contains(N)`,
 # which fails for every window as soon as one sits on a workspace without an id:
-# since Hyprland 0.57 that is any named or special one, the AI sidebar's included.
+# since Hyprland 0.57 that is any named or special one.
 # hyprshot is a bash script, so it inherits this function. 0 never matches a
 # monitor's active workspace; named workspaces share -1.
 if [ "$mode" = window ]; then
@@ -89,6 +91,13 @@ fi
 
 (( delay > 0 )) && sleep "$delay"
 
+if (( stdout )); then
+    # hyprshot returns when the selection ends: with grim still writing, and
+    # with status 1 unless the screen was frozen. The pipe waits for the
+    # picture, and its status is cat's; a cancelled selection is empty output.
+    hyprshot "${args[@]}" --raw | cat
+    exit
+fi
 if (( annotate )); then
     hyprshot "${args[@]}" --raw | swappy -f -
     exit

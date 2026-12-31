@@ -28,19 +28,6 @@ ColumnLayout {
     Timer { interval: 130000; running: page.syncing; onTriggered: page.syncBaseline = -1 }
     spacing: 22
 
-    // The account's badge: the provider's mark on an accent tile, as the Devices page draws its devices.
-    component Badge: Rectangle {
-        implicitWidth: 36; implicitHeight: 36; radius: 9
-        color: Qt.rgba(page.theme.accent.r, page.theme.accent.g, page.theme.accent.b, 0.22)
-        Text {
-            anchors.centerIn: parent
-            text: page.providerGlyph
-            font.family: page.theme.iconFont; font.pixelSize: 21
-            color: page.theme.accent
-            Accessible.ignored: true
-        }
-    }
-
     SettingsSection {
         theme: page.theme
         title: "Account"
@@ -55,14 +42,8 @@ ColumnLayout {
                 spacing: 12
                 RowLayout {
                     spacing: 12
-                    Badge {}
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 2
-                        Label { objectName: "signInProvider"; text: page.provider; color: page.theme.foreground; font.pixelSize: 14; font.weight: Font.DemiBold }
-                        Label { text: "Sign in to show its calendars on the bar and in the calendar card"; color: page.theme.dim; font.pixelSize: 12
-                            wrapMode: Text.Wrap; Layout.fillWidth: true }
-                    }
+                    IconTile { theme: page.theme; glyph: page.providerGlyph }
+                    RowLabel { theme: page.theme; title: page.provider; titleName: "signInProvider"; detail: "Sign in to show its calendars on the bar and in the calendar card" }
                 }
                 PanelField { id: appleId; objectName: "appleIdField"; theme: page.theme; placeholderText: "Apple ID"; Layout.fillWidth: true }
                 PanelField {
@@ -108,38 +89,21 @@ ColumnLayout {
             objectName: "signedInRow"
             visible: page.signedIn
             theme: page.theme
-            Badge {}
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-                Label { objectName: "providerName"; text: page.provider; color: page.theme.foreground; font.pixelSize: 14; font.weight: Font.DemiBold }
-                Label { objectName: "calendarAccount"; textFormat: Text.PlainText; text: page.model ? page.model.account : ""; color: page.theme.dim; font.pixelSize: 12
-                    elide: Text.ElideRight; Layout.fillWidth: true }
-            }
+            IconTile { theme: page.theme; glyph: page.providerGlyph }
+            RowLabel { theme: page.theme; title: page.provider; titleName: "providerName"; detail: page.model ? page.model.account : ""; detailName: "calendarAccount"; clipped: true }
         }
         PanelRow {
             objectName: "syncRow"
             visible: page.signedIn
             theme: page.theme
             divider: true
-            Rectangle {
-                objectName: "syncDot"
-                implicitWidth: 8; implicitHeight: 8; radius: 4
-                color: page.failed ? page.theme.warn : page.theme.accent
-            }
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-                Label {
-                    objectName: "syncLine"
-                    textFormat: Text.PlainText
-                    text: page.model ? page.model.line : ""
-                    color: page.failed ? page.theme.warn : page.theme.foreground
-                    font.pixelSize: 13
-                    wrapMode: Text.Wrap; Layout.fillWidth: true
-                }
-                Label { text: "Every 15 minutes, and whenever the calendar card opens"; color: page.theme.dim; font.pixelSize: 12
-                    wrapMode: Text.Wrap; Layout.fillWidth: true }
+            RowLabel {
+                theme: page.theme
+                title: page.failed ? "Sync failed" : page.model ? page.model.line : ""
+                titleName: "syncLine"
+                detail: page.failed ? page.model.line : "Every 15 minutes, and whenever the calendar card opens"
+                detailName: "syncDetail"
+                warn: page.failed
             }
             PanelButton {
                 objectName: "syncNow"
@@ -157,34 +121,21 @@ ColumnLayout {
             visible: page.signedIn
             theme: page.theme
             divider: true
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-                Label { text: "Sign out"; color: page.theme.foreground; font.pixelSize: 13 }
-                Label {
-                    objectName: "signOutNote"
-                    text: signOut.confirm ? "Press again to sign out. Your events stay in " + page.provider + "."
-                                          : "Removes the account and this computer's copy of its calendars"
-                    color: signOut.confirm ? page.theme.warn : page.theme.dim
-                    font.pixelSize: 12
-                    wrapMode: Text.Wrap; Layout.fillWidth: true
-                }
+            RowLabel {
+                theme: page.theme
+                title: "Sign out"
+                detail: signOut.confirm ? "Press again to sign out. Your events stay in " + page.provider + "."
+                    : "Removes the account and this computer's copy of its calendars"
+                detailName: "signOutNote"
+                warn: signOut.confirm
             }
-            PanelButton {
+            ConfirmButton {
                 id: signOut
                 objectName: "signOut"
                 theme: page.theme
-                danger: true
-                property bool confirm: false
-                primary: confirm
-                text: confirm ? "Confirm sign out" : "Sign out"
-                // An unanswered confirmation lapses, so a later stray click cannot sign out.
-                Timer { interval: 5000; running: signOut.confirm; onTriggered: signOut.confirm = false }
-                onClicked: {
-                    if (!confirm) { confirm = true; return; }
-                    confirm = false;
-                    page.controller.submit({ op: "calendarSignOut" });
-                }
+                label: "Sign out"
+                question: "Confirm sign out"
+                onConfirmed: page.controller.submit({ op: "calendarSignOut" })
             }
         }
     }
@@ -207,14 +158,7 @@ ColumnLayout {
                 theme: page.theme
                 divider: index > 0
                 Rectangle { implicitWidth: 10; implicitHeight: 10; radius: 5; color: calRow.modelData.color || page.theme.accent }
-                Label {
-                    textFormat: Text.PlainText
-                    text: calRow.modelData.name
-                    color: page.theme.foreground
-                    font.pixelSize: 14
-                    elide: Text.ElideRight
-                    Layout.fillWidth: true
-                }
+                RowLabel { theme: page.theme; title: calRow.modelData.name; clipped: true }
                 Label {
                     visible: !calRow.modelData.writable
                     text: "Read-only"
@@ -225,6 +169,7 @@ ColumnLayout {
                     objectName: "show-" + calRow.modelData.name
                     theme: page.theme
                     checked: calRow.modelData.shown
+                    Accessible.name: "Show " + calRow.modelData.name
                     onToggled: page.controller.submit({ op: "calendarShow", name: calRow.modelData.name, shown: checked })
                 }
             }

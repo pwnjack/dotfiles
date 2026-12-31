@@ -13,6 +13,10 @@ ComboBox {
     property var value
     property string key: ""
     property bool commitOnArrows: true
+    property bool dimmed: !enabled
+    // For choices with an `icon` (an app): turns an icon name into a picture's URL, "" when the theme has none.
+    property var iconSource: null
+    readonly property bool pictured: choices.some(item => item.icon !== undefined)
     readonly property bool open: popup.visible
     signal picked(var value)
     objectName: "select-" + key
@@ -21,8 +25,9 @@ ComboBox {
     // padding, which reserves room for the indicator again, would truncate a label that fits.
     leftPadding: 0
     rightPadding: 0
-    // Sized to the longest label, within 120–260 px. Measured once per choices change, not per frame.
-    implicitWidth: Math.max(120, Math.min(260, Math.ceil(widest) + 42))
+    // At least as wide as a text field, so a page's controls share their left edge, and wider
+    // for a label that needs it. Measured once per choices change, not per frame.
+    implicitWidth: Math.max(200, Math.min(260, Math.ceil(widest) + 42 + (pictured ? 26 : 0)))
     readonly property real widest: {
         let width = metrics.advanceWidth(String(combo.displayText));
         for (const item of combo.choices) width = Math.max(width, metrics.advanceWidth(String(item.label)));
@@ -30,7 +35,7 @@ ComboBox {
     }
     FontMetrics { id: metrics; font.pixelSize: 13 }
     hoverEnabled: true
-    opacity: enabled ? 1 : 0.42
+    opacity: dimmed ? 0.42 : 1
     property string filter: ""
     property int filterIndex: -1
     readonly property bool filterable: combo.choices.length > 20
@@ -61,15 +66,27 @@ ComboBox {
     palette.text: combo.theme.foreground
     palette.highlight: combo.theme.accent
     palette.highlightedText: combo.theme.accentText
-    contentItem: Text {
-        textFormat: Text.PlainText
-        text: combo.displayText
-        color: combo.theme.foreground
-        font.pixelSize: 13
-        verticalAlignment: Text.AlignVCenter
-        elide: Text.ElideRight
-        leftPadding: 10
-        rightPadding: 26
+    contentItem: RowLayout {
+        spacing: 8
+        ChoiceIcon {
+            Layout.leftMargin: 9
+            visible: combo.pictured
+            theme: combo.theme
+            choice: combo.choices.find(item => String(item.value) === String(combo.value)) || ({})
+            source: combo.iconSource
+        }
+        Text {
+            textFormat: Text.PlainText
+            text: combo.displayText
+            color: combo.theme.foreground
+            font.pixelSize: 13
+            verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
+            leftPadding: combo.pictured ? 0 : 10
+            rightPadding: 26
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+        }
     }
     indicator: Text {
         x: combo.width - width - 8
@@ -89,14 +106,36 @@ ComboBox {
         hoverEnabled: true
         highlighted: combo.filterable ? combo.filterIndex === index : combo.highlightedIndex === index
         onHoveredChanged: { if (hovered && combo.filterable) combo.filterIndex = index; }
-        contentItem: Text {
-            textFormat: Text.PlainText
-            text: choice.modelData.label
-            color: choice.highlighted ? combo.theme.accentText : combo.theme.foreground
-            font.pixelSize: 13
-            verticalAlignment: Text.AlignVCenter
-            elide: Text.ElideRight
-            leftPadding: 8
+        readonly property bool current: String(modelData.value) === String(combo.value)
+        leftPadding: 7; rightPadding: 8; topPadding: 0; bottomPadding: 0
+        contentItem: RowLayout {
+            spacing: 8
+            ChoiceIcon {
+                visible: combo.pictured
+                theme: combo.theme
+                choice: choice.modelData
+                source: combo.iconSource
+                lit: choice.highlighted
+            }
+            Text {
+                textFormat: Text.PlainText
+                text: choice.modelData.label
+                color: choice.highlighted ? combo.theme.accentText : combo.theme.foreground
+                font.pixelSize: 13
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+                Layout.fillWidth: true
+            }
+            // The highlight follows the pointer; the tick stays on what is set now.
+            Text {
+                objectName: "current-" + combo.key + "-" + choice.modelData.value
+                visible: choice.current
+                // md-check
+                text: String.fromCodePoint(0xf012c)
+                font.family: combo.theme.iconFont; font.pixelSize: 14
+                color: choice.highlighted ? combo.theme.accentText : combo.theme.accent
+                Accessible.ignored: true
+            }
         }
         background: Rectangle { radius: 6; color: choice.highlighted ? combo.theme.accent : combo.theme.plate }
     }
@@ -105,14 +144,16 @@ ComboBox {
         // Keep the popup in the panel scene, independent of platform menus.
         popupType: Popup.Item
         y: combo.height + 4
-        // Never narrower than a readable list; right-aligned under a right-aligned button.
-        width: Math.max(combo.width, 220)
+        // The button and its list share both edges; a narrow button still opens a readable list.
+        width: Math.max(combo.width, 200)
         x: combo.width - width
         // Keeps a right-aligned popup inside the window when its combo sits near the left edge.
         margins: 8
         padding: 4
         implicitHeight: Math.min(contentItem.implicitHeight + topPadding + bottomPadding, 320)
-        onOpened: { combo.filter = ""; combo.filterIndex = -1; if (combo.filterable) filterField.forceActiveFocus(); }
+        onOpened: { combo.filter = ""; combo.filterIndex = -1; if (combo.filterable) filterField.forceActiveFocus();
+            // A long list opens at the current choice, not at the top.
+            if (combo.currentIndex > 0) list.positionViewAtIndex(combo.currentIndex, ListView.Center); }
         onClosed: { combo.filter = ""; combo.filterIndex = -1; }
         background: Rectangle {
             radius: 10
@@ -138,7 +179,9 @@ ComboBox {
                 Keys.onEscapePressed: combo.popup.close()
             }
             ListView {
+                id: list
                 clip: true
+                ScrollBar.vertical: PanelScrollBar { theme: combo.theme }
                 Layout.fillWidth: true
                 implicitHeight: Math.min(contentHeight, combo.filterable ? 272 : 312)
                 model: combo.popup.visible ? combo.delegateModel : null
@@ -150,7 +193,33 @@ ComboBox {
     background: Rectangle {
         radius: 7
         color: combo.down || combo.open ? combo.theme.pressed : combo.hovered ? combo.theme.hover : combo.theme.raised
-        border.width: combo.activeFocus ? 2 : 1
-        border.color: combo.activeFocus ? combo.theme.accent : combo.theme.line
+        border.width: combo.visualFocus ? 2 : 1
+        border.color: combo.visualFocus ? combo.theme.accent : combo.theme.line
+    }
+    // An app's icon, or a glyph when it has none, in the same 18 px.
+    component ChoiceIcon: Item {
+        id: mark
+        required property var theme
+        property var choice: ({})
+        property var source: null
+        property bool lit: false
+        readonly property string url: choice.icon && source ? source(choice.icon) : ""
+        implicitWidth: 18; implicitHeight: 18
+        Image {
+            anchors.fill: parent
+            visible: !!mark.url
+            source: mark.url
+            sourceSize: Qt.size(36, 36)
+            asynchronous: true
+        }
+        Text {
+            anchors.centerIn: parent
+            visible: !mark.url
+            // md-application_outline
+            text: mark.theme.glyph(mark.choice.glyph || "f0614")
+            font.family: mark.theme.iconFont; font.pixelSize: 16
+            color: mark.lit ? mark.theme.accentText : mark.theme.accent
+            Accessible.ignored: true
+        }
     }
 }

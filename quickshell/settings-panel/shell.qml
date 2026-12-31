@@ -37,6 +37,13 @@ ShellRoot {
     property var sound: null
     // The last failed soundDevices read, shown on the Sound page with a Retry; cleared by the next good read.
     property string soundError: ""
+    // Wallpapers, palette previews and the palette in use (look.sh): read when a page that
+    // draws them is shown, and after a write that changes them.
+    property var look: null
+    // Set by a write that changes any of it; a slider's write does not read pictures again.
+    property bool lookStale: false
+    readonly property bool lookShown: opened && !closing && (["appearance", "windows", "bar"].includes(category) || visibleRows.some(row => row.control === "palette"))
+    onLookShownChanged: if (lookShown && (!look || lookStale)) readLook()
     readonly property bool soundShown: opened && !closing && category === "sound" && !query.trim()
     readonly property bool calendarShown: opened && !closing && category === "calendar" && !query.trim()
     readonly property bool devicesShown: opened && !closing && category === "devices" && !query.trim()
@@ -114,11 +121,13 @@ ShellRoot {
     readonly property double startedAt: Number(Quickshell.env("SETTINGS_STARTED_MS")) || Date.now()
     property int frameMs: -1
     property int readyMs: -1
-    readonly property color background: Quickshell.env("SETTINGS_BACKGROUND") || "#0e1416"
-    readonly property color foreground: Quickshell.env("SETTINGS_FOREGROUND") || "#dee3e5"
-    readonly property color accent: Quickshell.env("SETTINGS_ACCENT") || "#82d3e1"
-    readonly property color accentText: Quickshell.env("SETTINGS_ON_ACCENT") || "#00363d"
-    readonly property color errorColor: Quickshell.env("SETTINGS_ERROR") || "#ffb4ab"
+    // The palette the launcher exported, then the one look.sh reads after a change, so the
+    // open panel turns with the desktop.
+    readonly property color background: look?.theme?.background || Quickshell.env("SETTINGS_BACKGROUND") || "#0e1416"
+    readonly property color foreground: look?.theme?.foreground || Quickshell.env("SETTINGS_FOREGROUND") || "#dee3e5"
+    readonly property color accent: look?.theme?.accent || Quickshell.env("SETTINGS_ACCENT") || "#82d3e1"
+    readonly property color accentText: look?.theme?.accentText || Quickshell.env("SETTINGS_ON_ACCENT") || "#00363d"
+    readonly property color errorColor: look?.theme?.error || Quickshell.env("SETTINGS_ERROR") || "#ffb4ab"
     readonly property var visibleRows: {
         const words = query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
         return catalog.rows.filter(row => {
@@ -195,6 +204,7 @@ ShellRoot {
     function submit(request, auth) {
         if (closing) return;
         problem = "";
+        if (request.op === "wallpaper" || String(request.id || "").startsWith("appearance.theme-")) lookStale = true;
         queue = queue.concat([{request: request, auth: auth === true}]);
         busy = true;
         drain();
@@ -204,7 +214,7 @@ ShellRoot {
         if (!queue.length) {
             busy = false;
             if (closing) Qt.quit();
-            else { refresh(); readSound(); }
+            else { refresh(); readSound(); if (lookStale) readLook(); }
             return;
         }
         busy = true;
@@ -234,7 +244,7 @@ ShellRoot {
                 if (root.catalog.categories.some(c => c.id === root.initialPage)) root.category = root.initialPage;
                 root.refresh();
             }
-            catch (error) { root.problem = "Could not load settings: " + error; root.loading = false; }
+            catch (error) { root.problem = "Could not load settings: " + error.message; root.loading = false; }
         }
         onLoadFailed: { root.problem = "Could not read the settings catalog."; root.loading = false; }
     }
@@ -357,6 +367,34 @@ ShellRoot {
     function retrySound() { readSound(); }
     // Audio events come in bursts (a profile switch is several): one read after they settle.
     Timer { id: soundTimer; interval: 300; onTriggered: root.readSound() }
+    function readLook() {
+        // Read again when the queue drains: until then this would show the state before the write.
+        if (!lookShown || busy) return;
+        if (lookReader.running) { lookReader.again = true; return; }
+        lookReader.again = false;
+        lookStale = false;
+        lookReader.running = true;
+    }
+    Process {
+        id: lookReader
+        // Not panel-request.sh: it only reads, and must not hold the write lock while it does.
+        command: ["bash", root.configDir + "/scripts/settings/look.sh"]
+        property bool again: false
+        property string reply: ""
+        stdout: StdioCollector { onStreamFinished: lookReader.reply = text }
+        onExited: code => {
+            // A failed read keeps what is shown; without any, the preview draws no wallpaper.
+            // One overtaken by a write is stale, and the drain reads again.
+            if (!again && !root.busy) {
+                try { if (code === 0) root.look = JSON.parse(reply); } catch (error) { console.warn("Look not read: " + error); }
+                if (!root.look) root.look = { wallpapers: [], current: { path: "", url: "" }, palettes: {}, theme: null, error: "Could not read the wallpapers." };
+            }
+            reply = "";
+            if (again) root.readLook();
+        }
+    }
+    // An app's icon from the icon theme; "" when it has none, so the list draws its own glyph.
+    function iconSource(name) { return name ? (name.startsWith("/") ? "file://" + name.split("/").map(encodeURIComponent).join("/") : Quickshell.iconPath(name, true)) : ""; }
     Process {
         id: reader
         stdout: StdioCollector { onStreamFinished: root.readReply = text }
@@ -371,7 +409,7 @@ ShellRoot {
                 if (result.about) root.about = root.readerAboutFull ? result.about : Object.assign({}, root.about || {}, result.about);
                 root.readyMs = Date.now() - root.startedAt;
                 console.info("Settings ready in " + root.readyMs + " ms");
-            } catch (error) { root.problem = root.readError.trim() || "Could not read settings: " + error; }
+            } catch (error) { root.problem = root.readError.trim() || "Could not read settings: " + error.message; }
             root.loading = false;
             root.loaded = true;
             if (root.queue.length || root.closing) root.drain();
@@ -398,7 +436,7 @@ ShellRoot {
                 // yet, and submit() ignores requests once closing, so queue it directly.
                 if (root.closing && result.pending) { root.pendingDisplay = null; root.queue = root.queue.concat([{request: {op: "displayRevert"}, auth: false}]); }
             } catch (error) {
-                root.problem = String(error);
+                root.problem = error.message || String(error);
                 if (!root.writeReply.trim()) root.problem = root.writeError.trim() || "The settings helper stopped before confirming the change.";
                 // The polkit dialog outlives a timed-out call: stay out of its way (hidden,
                 // no keyboard grab) until the user opens the panel again.

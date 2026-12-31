@@ -49,3 +49,48 @@ console.log('ok: unparseable modes are skipped, never fatal')
 const twice = displays.stateFileWith('','DP-1',line) + line + '\n'
 assert.deepEqual([...displays.parseStateFile(twice).handEdited],['DP-1'])
 console.log('ok: two panel lines for one output count as a hand edit')
+
+// The arrangement map: Hyprland's own placement, run on the keywords.
+const at = (name,x,y,w,h,extra={}) => ({name,x,y,width:w,height:h,scale:1,transform:0,disabled:false,saved:null,handEdited:false,availableModes:[`${w}x${h}@60.00Hz`],...extra})
+const savedAt = position => ({mode:'highres@highrr',position,scale:1,transform:0})
+assert.deepEqual(displays.arrange([{name:'a',w:100,h:50,position:'auto'},{name:'b',w:200,h:80,position:'auto-center-left'},{name:'c',w:100,h:20,position:'auto-down'}]),
+    {a:{x:0,y:0,w:100,h:50},b:{x:-200,y:-15,w:200,h:80},c:{x:0,y:65,w:100,h:20}})
+assert.deepEqual(displays.logicalSize(at('a',0,0,3840,2160,{scale:1.5,transform:1})),{w:1440,h:2560})
+assert.deepEqual(displays.logicalSize(at('a',0,0,2560,1440),{mode:'1920x1080@60.00',scale:1}),{w:1920,h:1080})
+console.log('ok: the map places displays the way Hyprland does')
+
+const pair = [at('DP-1',0,0,2560,1440),at('HDMI-A-1',2560,0,1920,1080)]
+let drop = displays.dropTarget(pair,{},'HDMI-A-1',{x:-1900,y:20})
+assert.deepEqual([drop.output,drop.position],['HDMI-A-1','auto-left'])
+assert.deepEqual(displays.withPosition(pair,{},drop.output,drop.position),{'HDMI-A-1':{position:'auto-left'}})
+drop = displays.dropTarget(pair,{},'HDMI-A-1',{x:300,y:1500})
+assert.deepEqual([drop.output,drop.position],['HDMI-A-1','auto-center-down'],'centred under the other one')
+// DP-1 is placed first, so nothing is there to be right of: the other display goes left instead.
+drop = displays.dropTarget(pair,{},'DP-1',{x:4500,y:0})
+assert.deepEqual([drop.output,drop.position],['HDMI-A-1','auto-left'])
+assert.equal(displays.relation(drop.layout['DP-1'],drop.layout['HDMI-A-1']),'right of')
+drop = displays.dropTarget(pair,{},'HDMI-A-1',{x:2700,y:40})
+assert.equal(drop.output,'','dropped back where it was, nothing is staged')
+console.log('ok: a drop snaps to the nearest layout one keyword can make')
+
+// hyprctl listed them the other way round from how Hyprland placed them: where they stand tells.
+const swapped = [at('DP-1',1920,0,2560,1440),at('HDMI-A-1',0,0,1920,1080)]
+drop = displays.dropTarget(swapped,{},'DP-1',{x:-2500,y:0})
+assert.deepEqual([drop.output,drop.position],['DP-1','auto-left'])
+assert.equal(displays.dropTarget(swapped,{},'HDMI-A-1',{x:0,y:0}).output,'')
+const byHand = [at('DP-1',0,0,2560,1440,{handEdited:true}),at('HDMI-A-1',2560,0,1920,1080)]
+assert.equal(displays.dropTarget(byHand,{},'DP-1',{x:4500,y:0}).output,'HDMI-A-1','a display edited by hand is never the one changed')
+assert.equal(displays.dropTarget([pair[0]],{},'DP-1',{x:9,y:9}),null)
+assert.equal(displays.dropTarget([pair[0],at('HDMI-A-1',0,0,1920,1080,{disabled:true})],{},'DP-1',{x:9,y:9}),null)
+console.log('ok: the map follows the real order, and leaves hand-edited and lone displays alone')
+
+const staged = {'DP-1':{scale:1.25,position:'auto-up'},'HDMI-A-1':{position:'auto-left'}}
+assert.deepEqual(displays.withPosition(pair,staged,'HDMI-A-1','auto-down'),{'DP-1':{scale:1.25},'HDMI-A-1':{position:'auto-down'}},'one staged place at a time; other edits stay')
+assert.deepEqual(displays.withPosition(pair,staged,'',''),{'DP-1':{scale:1.25}})
+assert.deepEqual(displays.withPosition([at('DP-1',0,0,1,1,{saved:savedAt('auto-left')})],{},'DP-1','auto-left'),{},'the saved place is no edit')
+assert.deepEqual(displays.applyRequest(pair[1],{position:'auto-left'}),{op:'displayApply',output:'HDMI-A-1',mode:'highres@highrr',position:'auto-left',scale:1,transform:0})
+assert.deepEqual(displays.applyRequest(pair[1],{disabled:true}),{op:'displayApply',output:'HDMI-A-1',disabled:true})
+assert.deepEqual(displays.layoutOf(pair,{'DP-1':{scale:2}})['HDMI-A-1'],{x:1280,y:0,w:1920,h:1080},'a staged scale moves its neighbour')
+assert.deepEqual(displays.layoutOf(pair,{'HDMI-A-1':{disabled:true}}),{'DP-1':{x:0,y:0,w:2560,h:1440}})
+for (const {value} of displays.positions) assert.ok(displays.monitorLine('DP-1',savedAt(value)),value)
+console.log('ok: a drop stages one place and is applied as one request')

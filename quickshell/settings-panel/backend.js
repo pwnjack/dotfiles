@@ -221,16 +221,54 @@ const mimeDefault = async mime => (await execAsync(["xdg-mime", "query", "defaul
 // Each enumerator returns what the system has now, so validation and the
 // dropdown can never disagree. GTK's built-ins have no theme directories:
 // they are libgtk-3 resources (`gresource list libgtk-3.so.0`, minus win32).
+// Programs that only start another one: the whole command line is the app.
+const launchers = new Set(["env", "flatpak", "snap", "sh", "bash", "gtk-launch", "distrobox"])
+// The command an option file would hold for an installed app: its program's name when that
+// is on the PATH. An app that lives outside it (/opt) is matched by its own name instead
+// ("Zen Browser" is zen-browser).
+function appCommand(app) {
+    const line = (app.get_commandline() || "").replace(/@@\w?/g, "").replace(/%[a-zA-Z]/g, "").replace(/\s+/g, " ").trim()
+    const program = line.split(" ")[0].replace(/^"(.*)"$/, "$1")
+    const name = program.split("/").pop()
+    if (!name || /["'\\$`]/.test(line)) return ""
+    if (!GLib.find_program_in_path(program)) return ""
+    if (launchers.has(name)) return line
+    if (GLib.find_program_in_path(name)) return name
+    const own = app.get_name().toLowerCase().trim().replace(/\s+/g, "-")
+    return /^[\w.+-]+$/.test(own) && GLib.find_program_in_path(own) ? own : program
+}
+const appIcon = app => app.get_icon()?.to_string() ?? ""
 const enumerators = {
     "gtk-themes": () => themeNames(themeDirs("themes"), dir => exists(`${dir}/gtk-3.0/gtk.css`), ["Adwaita", "HighContrast", "HighContrastInverse"]),
     "icon-themes": () => themeNames(themeDirs("icons"), hasIcons),
     "cursor-themes": () => themeNames(themeDirs("icons"), dir => exists(`${dir}/cursors`)),
     "kvantum-themes": () => themeNames(kvantumDirs, dir => exists(`${dir}/${dir.split("/").pop()}.kvconfig`)),
+    // Family names only: fontconfig also lists each weight as its own family after a comma.
+    fonts: async (row, knownCurrent, once) => {
+        const names = await once("fonts", async () => (await execAsync(["fc-list", ":", "family"])).split("\n").map(line => line.split(",")[0].trim()).filter(Boolean))
+        const current = knownCurrent === undefined ? (exists(optionPath(row.key)) ? readOption(row.key) : "") : knownCurrent
+        return [...new Set(current ? names.concat(current) : names)].sort((a, b) => a.localeCompare(b)).map(name => ({ label: name, value: name }))
+    },
     applications: async (row, knownCurrent) => {
-        const apps = Gio.AppInfo.get_all_for_type(row.mimes[0]).map(app => ({ label: app.get_name(), value: app.get_id() }))
+        const apps = Gio.AppInfo.get_all_for_type(row.mimes[0]).map(app => ({ label: app.get_name(), value: app.get_id(), icon: appIcon(app) }))
         const current = knownCurrent === undefined ? await mimeDefault(row.mimes[0]) : knownCurrent
         if (current && !apps.some(app => app.value === current)) apps.push({ label: current.replace(/\.desktop$/, ""), value: current })
         return apps
+    },
+    // Installed apps of the row's kind, by the command that starts them. They are suggestions:
+    // the row is text, so any other command can be typed.
+    commands: async (row, _current, once) => {
+        const apps = await once("commands", () => Gio.AppInfo.get_all().filter(app => app.should_show()))
+        const choices = new Map()
+        for (const app of apps) {
+            const kinds = (app.get_string("Categories") || "").split(";")
+            if (!row.apps.categories.some(kind => kinds.includes(kind))) continue
+            if (row.apps.terminal !== undefined && row.apps.terminal !== (app.get_string("Terminal") === "true")) continue
+            const value = appCommand(app)
+            // Several entries may start one program ("Firefox", "Firefox Private Window"): the plainest name stands.
+            if (value && !(choices.get(value)?.label.length <= app.get_name().length)) choices.set(value, { label: app.get_name(), value, icon: appIcon(app) })
+        }
+        return [...choices.values()].sort((a, b) => a.label.localeCompare(b.label))
     },
     monitors: async (row, knownCurrent, once) => {
         const outputs = await once("bar-monitors", async () => JSON.parse(await execAsync(["hyprctl", "monitors", "-j"])))
@@ -710,10 +748,6 @@ const checks = {
         const known = await xkbList("list-x11-keymap-options")
         for (const option of value.split(",")) if (!known.includes(option)) throw new Error(`Unknown keyboard option ${option}`)
     },
-    font: async value => {
-        const families = (await execAsync(["fc-list", ":", "family"])).split("\n").flatMap(line => line.split(",")).map(name => name.trim())
-        if (!families.includes(value)) throw new Error(`No installed font is named ${value}`)
-    },
     command: value => {
         const program = value.split(/\s+/)[0]
         if (!GLib.find_program_in_path(program)) throw new Error(`${program} is not installed`)
@@ -723,7 +757,7 @@ async function validate(row, value, once = onceCache()) {
     if (row.kind === "toggle" && typeof value !== "boolean") throw new Error("Expected an on/off value")
     if (row.kind === "slider" && (typeof value !== "number" || !Number.isFinite(value) || value < row.min || value > row.max)) throw new Error("Value is outside this setting's range")
     if (row.kind === "slider" && row.step >= 1 && !Number.isInteger(value)) throw new Error("Expected a whole number")
-    if (row.kind === "select" && !(await choicesFor(row, undefined, once)).some(item => item.value === value)) throw new Error("Unknown choice")
+    if (row.kind === "select" && !(await choicesFor(row, undefined, once)).some(item => item.value === value)) throw new Error(row.choices === "fonts" ? `No installed font is named ${value}` : "Unknown choice")
     if (row.kind === "text") {
         if (typeof value !== "string" || /[\n\r\0]/.test(value) || value.length > 512) throw new Error("Enter a single-line value")
         if (!value.trim() && !row.optional) throw new Error("Enter a nonempty single-line value")
@@ -865,7 +899,7 @@ async function displaysSnapshot() {
         ...monitor,
         saved: state.outputs[monitor.name] ?? null,
         handEdited: state.handEdited.has(monitor.name) || state.handEdited.has("*"),
-        choices: { modes: displays.modeChoices(monitor), positions: displays.positions, transforms: displays.transforms },
+        choices: { modes: displays.modeChoices(monitor), transforms: displays.transforms },
     }))
 }
 function displayConfig(request, monitors) {
@@ -984,6 +1018,13 @@ export async function dispatch(request) {
         try { await execAsync(["bash", configDir + "/scripts/desktop-clock/desktop-clock.sh", "apply"]) } catch (_) { /* Takes effect at the next login. */ }
         return {}
     }
+    if (request.op === "wallpaper") {
+        if (typeof request.path !== "string" || !request.path.startsWith("/") || /[\r\n\0]/.test(request.path)) throw new Error("Invalid wallpaper")
+        // The carousel's own path: it verifies the change, then runs the palette pipeline once.
+        try { await execAsync(["bash", configDir + "/scripts/hyprland/carousel-apply.sh", request.path]) }
+        catch (error) { throw new Error((error.stderr || error.message).trim().split(/\r?\n/).pop() || "Could not set the wallpaper") }
+        return {}
+    }
     if (request.op === "displayApply") return displayApply(request)
     if (request.op === "displayKeep") return displayKeep()
     if (request.op === "displayRevert") return displayRevert()
@@ -1021,6 +1062,7 @@ export async function dispatch(request) {
             detached([...(readOption("terminal") || "ghostty").split(/\s+/), "-e", ...(readOption("editor") || "nvim").split(/\s+/), displayStatePath])
             return {}
         }
+        if (request.id === "wallpapers") { detached(["bash", configDir + "/scripts/hyprland/wallpaper-carousel.sh"]); return {} }
         if (request.id === "protonApp") { detached(["protonvpn-app"]); return {} }
         if (request.id === "networkEditor") { detached(["nm-connection-editor"]); return {} }
         const scripts = { waybar: "/scripts/waybar/waybar.sh", update: "/scripts/settings/update.sh" }

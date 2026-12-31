@@ -7,18 +7,23 @@ import QtQuick.Controls
 Switch {
     id: toggle
     required property var theme
+    // Drawn faded. A control that is only waiting for a save sets this false, so a page
+    // does not blink on every change.
+    property bool dimmed: !enabled
     implicitHeight: 28
     implicitWidth: text ? leftPadding + contentItem.implicitWidth + rightPadding : 38
     leftPadding: 0
     rightPadding: 0
     spacing: 8
-    opacity: enabled ? 1 : 0.42
+    hoverEnabled: true
+    opacity: dimmed ? 0.42 : 1
     indicator: Rectangle {
         x: toggle.leftPadding; y: (toggle.height - height) / 2
         width: 38; height: 22; radius: 11
+        scale: toggle.down ? 0.96 : 1
         color: toggle.checked ? toggle.theme.accent
-            : Qt.rgba(toggle.theme.foreground.r, toggle.theme.foreground.g, toggle.theme.foreground.b, 0.18)
-        border.width: toggle.activeFocus ? 2 : 0
+            : Qt.rgba(toggle.theme.foreground.r, toggle.theme.foreground.g, toggle.theme.foreground.b, toggle.hovered ? 0.26 : 0.18)
+        border.width: toggle.visualFocus ? 2 : 0
         border.color: toggle.theme.foreground
         Behavior on color { ColorAnimation { duration: 120 } }
         Rectangle {

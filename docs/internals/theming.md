@@ -23,6 +23,9 @@ To generate from an image manually, then update the components:
 ~/.config/scripts/theming/apply-wal.sh
 ```
 
+`--previews <image>` publishes nothing and prints every scheme's four main colours as JSON,
+for the settings panel's palette tiles.
+
 The generator accepts an optional output directory after the image. It runs
 matugen from a scratch directory with `--dry-run --json hex -q`, using
 `matugen/config.toml`, dark mode, the chosen options and the fallback seed
@@ -199,6 +202,8 @@ symlinked import against its own working directory and silently watches
 nothing. Shared GTK definitions expose semantic surfaces, selection pairs
 and errors for SwayNC. SwayNC restyles with `swaync-client -rs`;
 Rofi's `colors-rofi.rasi` is read on every launch, so it needs no reload.
+`quickshell/apply_wal_colors.sh` renders `search.json`, which the resident search
+bar watches; the cards read the palette when they start.
 
 Four components are templated: **cava**, **Starship**, **Vesktop** and **Zen**.
 Edit their `<name>.in` files, never the rendered copy or its symlink. cava and

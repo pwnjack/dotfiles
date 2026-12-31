@@ -7,38 +7,28 @@
       "title": "Appearance",
       "sections": [
         {
-          "id": "style",
-          "title": "Style"
+          "id": "palette",
+          "title": "Palette",
+          "footer": "Drawn from the wallpaper, and applied to the whole desktop."
         },
         {
           "id": "themes",
           "title": "Themes"
         },
         {
-          "id": "palette",
-          "title": "Palette"
-        },
-        {
           "id": "fonts",
           "title": "Fonts"
-        },
-        {
-          "id": "desktop-clock",
-          "title": "Desktop clock"
         },
         {
           "id": "cursor",
           "title": "Cursor"
         },
         {
-          "id": "windows",
-          "title": "Window style"
-        },
-        {
-          "id": "effects",
-          "title": "Transparency & effects"
+          "id": "desktop-clock",
+          "title": "Desktop clock"
         }
-      ]
+      ],
+      "keywords": ["wallpaper", "background", "picture"]
     },
     {
       "id": "bar",
@@ -51,8 +41,10 @@
           "title": "Layout",
           "actions": [
             {
-              "label": "Restart bar",
-              "action": "waybar"
+              "label": "Restart",
+              "action": "waybar",
+              "title": "Restart bar",
+              "description": "If something on it looks stuck"
             }
           ]
         },
@@ -72,6 +64,14 @@
       "icon": "f0a1d",
       "title": "Windows",
       "sections": [
+        {
+          "id": "windows",
+          "title": "Window style"
+        },
+        {
+          "id": "effects",
+          "title": "Transparency & effects"
+        },
         {
           "id": "tiling",
           "title": "Tiling"
@@ -94,7 +94,7 @@
       "sections": [
         {
           "id": "general",
-          "title": "General"
+          "title": "Animations"
         },
         {
           "id": "speed",
@@ -127,14 +127,16 @@
       "group": "connectivity",
       "icon": "f05a9",
       "title": "Network",
-      "sections": []
+      "sections": [],
+      "keywords": ["wifi", "wi-fi", "wired", "ethernet", "vpn", "proton", "internet", "password"]
     },
     {
       "id": "devices",
       "group": "connectivity",
       "icon": "f0fb0",
       "title": "Devices",
-      "sections": []
+      "sections": [],
+      "keywords": ["battery", "bluetooth", "mouse", "keyboard", "headset", "controller", "gamepad", "wireless"]
     },
     {
       "id": "monitors",
@@ -144,9 +146,15 @@
       "sections": [
         {
           "id": "options",
-          "title": "Options"
+          "title": "Gaming & video"
+        },
+        {
+          "id": "nightlight",
+          "title": "Night light",
+          "footer": "Super+Shift+D turns it on or off at any time."
         }
-      ]
+      ],
+      "keywords": ["monitor", "screen", "resolution", "refresh rate", "scale", "rotation", "main display", "position", "arrange"]
     },
     {
       "id": "sound",
@@ -158,14 +166,15 @@
           "id": "output",
           "title": "Output",
           "titleFrom": "sound-output",
-          "footer": "Devices, volumes and per-app levels live in the sound popover on the bar."
+          "footer": "To switch device or change the volume, use the volume icon on the bar."
         },
         {
           "id": "input",
           "title": "Input",
           "titleFrom": "sound-input"
         }
-      ]
+      ],
+      "keywords": ["audio", "speakers", "microphone", "device name", "rename"]
     },
     {
       "id": "power",
@@ -183,11 +192,7 @@
         },
         {
           "id": "wake",
-          "title": "Wake screen"
-        },
-        {
-          "id": "nightlight",
-          "title": "Night Light"
+          "title": "Wake the screen"
         }
       ]
     },
@@ -260,7 +265,8 @@
           "title": "New events",
           "footer": "Used by the calendar card's new-event sheet."
         }
-      ]
+      ],
+      "keywords": ["icloud", "apple", "account", "sync", "sign in", "sign out"]
     },
     {
       "id": "startup",
@@ -272,7 +278,8 @@
           "id": "login",
           "title": "At login"
         }
-      ]
+      ],
+      "keywords": ["autostart", "login", "apps"]
     },
     {
       "id": "apps",
@@ -293,8 +300,10 @@
           "title": "Launcher & updates",
           "actions": [
             {
-              "label": "Update now",
-              "action": "update"
+              "label": "Update…",
+              "action": "update",
+              "title": "Update system",
+              "description": "Runs the command above in a terminal"
             }
           ]
         }
@@ -306,219 +315,17 @@
       "placement": "footer",
       "icon": "f02fd",
       "title": "About this machine",
-      "sections": []
+      "sections": [],
+      "keywords": ["system", "kernel", "version", "processor", "cpu", "graphics", "gpu", "memory", "ram", "storage", "disk", "uptime", "hostname"]
     }
   ],
   "rows": [
     {
-      "category": "network",
-      "id": "network.wifi",
-      "title": "Wi-Fi",
-      "description": "Turn the Wi-Fi radio on or off",
-      "source": "network",
-      "key": "wifi",
-      "kind": "toggle",
-      "live": "network",
-      "inView": true,
-      "keywords": ["wireless", "wlan", "radio"]
-    },
-    {
-      "category": "monitors",
-      "section": "options",
-      "id": "monitors.vrr",
-      "title": "Adaptive sync",
-      "description": "Variable refresh rate, for smoother games and video",
-      "source": "keyword",
-      "key": "misc:vrr",
-      "kind": "select",
-      "items": [
-        {
-          "label": "Off",
-          "value": "0"
-        },
-        {
-          "label": "On",
-          "value": "1"
-        },
-        {
-          "label": "Fullscreen only",
-          "value": "2"
-        }
-      ],
-      "keywords": ["vrr", "freesync", "g-sync"]
-    },
-    {
-      "category": "sound",
-      "section": "output",
-      "id": "sound.output-port",
-      "title": "Port",
-      "description": "Connector on the device, e.g. headphones or line out",
-      "source": "pulse",
-      "key": "output-port",
-      "kind": "select",
-      "choices": "output-ports",
-      "live": "audio",
-      "keywords": ["jack", "headphones", "speakers", "audio", "volume", "output device"]
-    },
-    {
-      "category": "sound",
-      "section": "output",
-      "id": "sound.output-profile",
-      "title": "Profile",
-      "description": "Channel layout of the device's card",
-      "source": "pulse",
-      "key": "output-profile",
-      "kind": "select",
-      "choices": "output-profiles",
-      "live": "audio",
-      "keywords": ["surround", "stereo", "hdmi"]
-    },
-    {
-      "category": "sound",
-      "section": "input",
-      "id": "sound.input-port",
-      "title": "Port",
-      "description": "Connector on the device",
-      "source": "pulse",
-      "key": "input-port",
-      "kind": "select",
-      "choices": "input-ports",
-      "live": "audio",
-      "keywords": ["microphone", "mic", "jack", "recording", "microphone level", "gain", "volume", "input device"]
-    },
-    {
-      "category": "power",
-      "section": "mode",
-      "id": "power.profile",
-      "title": "Power profile",
-      "description": "Performance, balanced or power saving",
-      "source": "powerprofile",
-      "kind": "select",
-      "choices": "power-profiles",
-      "keywords": ["battery", "cpu"]
-    },
-    {
-      "category": "power",
-      "section": "sleep",
-      "id": "power.lock",
-      "title": "Lock after",
-      "description": "Idle time before the lock screen",
-      "source": "idle",
-      "key": "lock",
-      "kind": "slider",
-      "min": 60,
-      "max": 1800,
-      "step": 30,
-      "default": 180,
-      "format": "duration",
-      "keywords": ["timeout", "idle", "hyprlock"]
-    },
-    {
-      "category": "power",
-      "section": "sleep",
-      "id": "power.dpms",
-      "title": "Turn screen off after",
-      "description": "Idle time before displays power down",
-      "source": "idle",
-      "key": "dpms",
-      "kind": "slider",
-      "min": 120,
-      "max": 3600,
-      "step": 60,
-      "default": 600,
-      "format": "duration",
-      "keywords": ["timeout", "idle", "dpms"]
-    },
-    {
-      "category": "power",
-      "section": "sleep",
-      "id": "power.suspend",
-      "title": "Suspend after",
-      "description": "The lock screen engages first",
-      "source": "idle",
-      "key": "suspend",
-      "kind": "slider",
-      "min": 0,
-      "max": 7200,
-      "step": 60,
-      "format": "duration",
-      "zeroLabel": "Never",
-      "keywords": ["sleep", "idle"]
-    },
-    {
-      "category": "power",
-      "section": "wake",
-      "id": "power.dpms-key",
-      "title": "On key press",
-      "source": "keyword",
-      "key": "misc:key_press_enables_dpms",
-      "kind": "toggle",
-      "keywords": ["dpms"]
-    },
-    {
-      "category": "power",
-      "section": "wake",
-      "id": "power.dpms-mouse",
-      "title": "On mouse move",
-      "source": "keyword",
-      "key": "misc:mouse_move_enables_dpms",
-      "kind": "toggle",
-      "keywords": ["dpms"]
-    },
-    {
-      "category": "power",
-      "section": "nightlight",
-      "id": "power.nightlight-temp",
-      "title": "Warmth",
-      "description": "Colour temperature on the evening schedule",
-      "source": "sunset",
-      "key": "nightTemp",
-      "kind": "slider",
-      "min": 2000,
-      "max": 6000,
-      "step": 100,
-      "default": 4000,
-      "format": "temperature",
-      "keywords": ["hyprsunset", "blue light", "schedule", "nightlight"]
-    },
-    {
-      "category": "power",
-      "section": "nightlight",
-      "id": "power.nightlight-start",
-      "title": "Starts at",
-      "description": "When the warm profile takes over",
-      "source": "sunset",
-      "key": "nightMinutes",
-      "kind": "slider",
-      "min": 0,
-      "max": 1410,
-      "step": 30,
-      "default": 1200,
-      "format": "clock",
-      "keywords": ["hyprsunset", "blue light", "schedule", "nightlight"]
-    },
-    {
-      "category": "power",
-      "section": "nightlight",
-      "id": "power.nightlight-end",
-      "title": "Ends at",
-      "description": "When the neutral profile takes over",
-      "source": "sunset",
-      "key": "dayMinutes",
-      "kind": "slider",
-      "min": 0,
-      "max": 1410,
-      "step": 30,
-      "default": 420,
-      "format": "clock",
-      "keywords": ["hyprsunset", "blue light", "schedule", "nightlight"]
-    },
-    {
       "category": "appearance",
-      "section": "style",
+      "section": "themes",
       "id": "appearance.color-scheme",
-      "title": "Colour scheme",
-      "description": "Light or dark preference for GTK and portal apps",
+      "title": "Light or dark",
+      "description": "For GTK apps and websites",
       "source": "gtk",
       "key": "color-scheme",
       "kind": "select",
@@ -544,14 +351,15 @@
           "default": "false"
         }
       },
-      "keywords": ["dark mode", "light mode"]
+      "keywords": ["dark mode", "light mode", "colour scheme", "color scheme", "style"],
+      "control": "segments"
     },
     {
       "category": "appearance",
       "section": "themes",
       "id": "appearance.gtk-theme",
       "title": "GTK theme",
-      "description": "Widget theme for GTK apps",
+      "description": "Buttons, menus and windows of GTK apps",
       "source": "gtk",
       "key": "gtk-theme",
       "kind": "select",
@@ -565,7 +373,7 @@
       "section": "themes",
       "id": "appearance.icon-theme",
       "title": "Icon theme",
-      "description": "Application and file icons",
+      "description": "Apps, folders and files",
       "source": "gtk",
       "key": "icon-theme",
       "kind": "select",
@@ -579,7 +387,7 @@
       "section": "themes",
       "id": "appearance.kvantum",
       "title": "Qt theme",
-      "description": "Kvantum; Qt apps pick it up when they restart",
+      "description": "Qt apps follow after a restart",
       "source": "kvantum",
       "kind": "select",
       "choices": "kvantum-themes",
@@ -589,8 +397,8 @@
       "category": "appearance",
       "section": "palette",
       "id": "appearance.theme-scheme",
-      "title": "Scheme",
-      "description": "How the palette is drawn from the wallpaper",
+      "title": "Palette style",
+      "description": "How strongly the wallpaper colours come through",
       "source": "option",
       "key": "theme-scheme",
       "kind": "select",
@@ -633,14 +441,15 @@
         }
       ],
       "default": "scheme-tonal-spot",
-      "keywords": ["colour", "colors", "matugen", "wallpaper", "theme", "palette"]
+      "keywords": ["colour", "colors", "matugen", "wallpaper", "theme", "palette", "scheme"],
+      "control": "palette"
     },
     {
       "category": "appearance",
       "section": "palette",
       "id": "appearance.theme-contrast",
       "title": "Contrast",
-      "description": "Text and accent contrast against the background",
+      "description": "Between text, accents and background",
       "source": "option",
       "key": "theme-contrast",
       "kind": "select",
@@ -670,7 +479,7 @@
       "section": "palette",
       "id": "appearance.theme-prefer",
       "title": "Source colour",
-      "description": "Which wallpaper colour seeds the palette",
+      "description": "The wallpaper colour to start from",
       "source": "option",
       "key": "theme-prefer",
       "kind": "select",
@@ -704,12 +513,12 @@
       "section": "fonts",
       "id": "appearance.font",
       "title": "Desktop font",
-      "description": "Rofi, Waybar and terminals",
+      "description": "Bar, launcher and terminals",
       "source": "option",
       "key": "font",
-      "kind": "text",
-      "check": "font",
-      "keywords": ["main"]
+      "kind": "select",
+      "keywords": ["main"],
+      "choices": "fonts"
     },
     {
       "category": "appearance",
@@ -719,41 +528,16 @@
       "description": "GTK apps, browsers and Electron apps",
       "source": "option",
       "key": "font-gtk",
-      "kind": "text",
-      "check": "font",
-      "keywords": ["gtk", "system"]
-    },
-    {
-      "category": "appearance",
-      "section": "desktop-clock",
-      "id": "appearance.desktop-clock",
-      "title": "Show desktop clock",
-      "description": "Large time and date on the wallpaper, bottom right",
-      "source": "option",
-      "key": "desktop-clock",
-      "kind": "toggle",
-      "default": true,
-      "keywords": ["clock", "time", "widget", "eww", "date"]
-    },
-    {
-      "category": "appearance",
-      "section": "desktop-clock",
-      "id": "appearance.desktop-clock-font",
-      "title": "Clock font",
-      "description": "Font of the desktop clock",
-      "source": "option",
-      "key": "desktop-clock-font",
-      "kind": "text",
-      "check": "font",
-      "default": "Adwaita Sans",
-      "keywords": ["clock", "time", "widget", "eww"]
+      "kind": "select",
+      "keywords": ["gtk", "system"],
+      "choices": "fonts"
     },
     {
       "category": "appearance",
       "section": "cursor",
       "id": "appearance.cursor-theme",
       "title": "Theme",
-      "description": "Fully applies after apps restart",
+      "description": "Some apps follow after a restart",
       "source": "option",
       "key": "cursortheme",
       "kind": "select",
@@ -764,139 +548,39 @@
       "section": "cursor",
       "id": "appearance.cursor-size",
       "title": "Size",
-      "description": "In pixels",
       "source": "cursor",
       "key": "size",
       "kind": "slider",
       "min": 16,
       "max": 48,
       "step": 2,
-      "keywords": ["pointer"]
+      "keywords": ["pointer"],
+      "format": "pixels"
     },
     {
       "category": "appearance",
-      "section": "windows",
-      "id": "appearance.rounding",
-      "title": "Corner rounding",
-      "description": "Radius in pixels",
-      "source": "keyword",
-      "key": "decoration:rounding",
-      "kind": "slider",
-      "min": 0,
-      "max": 30,
-      "step": 1,
-      "keywords": ["radius"]
+      "section": "desktop-clock",
+      "id": "appearance.desktop-clock",
+      "title": "Show desktop clock",
+      "description": "Time and date on the wallpaper, bottom right",
+      "source": "option",
+      "key": "desktop-clock",
+      "kind": "toggle",
+      "default": true,
+      "keywords": ["clock", "time", "widget", "eww", "date"]
     },
     {
       "category": "appearance",
-      "section": "windows",
-      "id": "appearance.border",
-      "title": "Border width",
-      "description": "In pixels",
-      "source": "keyword",
-      "key": "general:border_size",
-      "kind": "slider",
-      "min": 0,
-      "max": 5,
-      "step": 1
-    },
-    {
-      "category": "appearance",
-      "section": "windows",
-      "id": "appearance.gaps-in",
-      "title": "Gaps between windows",
-      "source": "keyword",
-      "key": "general:gaps_in",
-      "kind": "slider",
-      "min": 0,
-      "max": 20,
-      "step": 1,
-      "keywords": ["inner"]
-    },
-    {
-      "category": "appearance",
-      "section": "windows",
-      "id": "appearance.gaps-out",
-      "title": "Gaps at screen edges",
-      "source": "keyword",
-      "key": "general:gaps_out",
-      "kind": "slider",
-      "min": 0,
-      "max": 30,
-      "step": 1,
-      "keywords": ["outer"]
-    },
-    {
-      "category": "appearance",
-      "section": "effects",
-      "id": "appearance.opacity-active",
-      "title": "Active window opacity",
-      "source": "keyword",
-      "key": "decoration:active_opacity",
-      "kind": "slider",
-      "min": 0.1,
-      "max": 1,
-      "step": 0.05
-    },
-    {
-      "category": "appearance",
-      "section": "effects",
-      "id": "appearance.opacity-inactive",
-      "title": "Inactive window opacity",
-      "source": "keyword",
-      "key": "decoration:inactive_opacity",
-      "kind": "slider",
-      "min": 0.1,
-      "max": 1,
-      "step": 0.05
-    },
-    {
-      "category": "appearance",
-      "section": "effects",
-      "id": "appearance.blur",
-      "title": "Blur",
-      "description": "Frosted glass behind windows",
-      "source": "keyword",
-      "key": "decoration:blur:enabled",
-      "kind": "toggle"
-    },
-    {
-      "category": "appearance",
-      "section": "effects",
-      "id": "appearance.blur-size",
-      "title": "Blur size",
-      "description": "Kernel radius",
-      "source": "keyword",
-      "key": "decoration:blur:size",
-      "kind": "slider",
-      "min": 1,
-      "max": 20,
-      "step": 1,
-      "dependsOn": "appearance.blur"
-    },
-    {
-      "category": "appearance",
-      "section": "effects",
-      "id": "appearance.blur-passes",
-      "title": "Blur passes",
-      "description": "More passes are smoother and cost more",
-      "source": "keyword",
-      "key": "decoration:blur:passes",
-      "kind": "slider",
-      "min": 1,
-      "max": 6,
-      "step": 1,
-      "dependsOn": "appearance.blur"
-    },
-    {
-      "category": "appearance",
-      "section": "effects",
-      "id": "appearance.shadows",
-      "title": "Shadows",
-      "description": "Drop shadow under windows",
-      "source": "keyword",
-      "key": "decoration:shadow:enabled",
-      "kind": "toggle"
+      "section": "desktop-clock",
+      "id": "appearance.desktop-clock-font",
+      "title": "Font",
+      "source": "option",
+      "key": "desktop-clock-font",
+      "kind": "select",
+      "default": "Adwaita Sans",
+      "keywords": ["clock", "time", "widget", "eww", "clock font"],
+      "choices": "fonts",
+      "dependsOn": "appearance.desktop-clock"
     },
     {
       "category": "bar",
@@ -916,14 +600,15 @@
           "value": "bottom"
         }
       ],
-      "reload": true
+      "reload": true,
+      "control": "segments"
     },
     {
       "category": "bar",
       "section": "layout",
       "id": "bar.style",
       "title": "Style",
-      "description": "Floating, or docked to the screen edge",
+      "description": "Floating, or attached to the screen edge",
       "source": "option",
       "key": "bar-style",
       "kind": "select",
@@ -937,14 +622,14 @@
           "value": "docked"
         }
       ],
-      "reload": true
+      "reload": true,
+      "control": "segments"
     },
     {
       "category": "bar",
       "section": "layout",
       "id": "bar.output",
       "title": "Show on",
-      "description": "Every monitor, or just one",
       "source": "option",
       "key": "bar-output",
       "kind": "select",
@@ -962,7 +647,8 @@
       "min": 0,
       "max": 100,
       "step": 5,
-      "default": 80
+      "default": 80,
+      "format": "percent"
     },
     {
       "category": "bar",
@@ -987,7 +673,6 @@
       "section": "clock",
       "id": "bar.workspaces",
       "title": "Workspace indicator",
-      "description": "Dots, or the workspace number",
       "source": "option",
       "key": "bar-workspaces",
       "kind": "select",
@@ -1001,14 +686,14 @@
           "value": "numbers"
         }
       ],
-      "keywords": ["waybar", "circles", "dots", "numbers"]
+      "keywords": ["waybar", "circles", "dots", "numbers"],
+      "control": "segments"
     },
     {
       "category": "bar",
       "section": "modules",
       "id": "bar.cpu",
       "title": "CPU",
-      "description": "Usage on the bar",
       "source": "option",
       "key": "bar-cpu",
       "kind": "select",
@@ -1033,7 +718,6 @@
       "section": "modules",
       "id": "bar.memory",
       "title": "Memory",
-      "description": "Usage on the bar",
       "source": "option",
       "key": "bar-memory",
       "kind": "select",
@@ -1058,7 +742,7 @@
       "section": "modules",
       "id": "bar.gpu",
       "title": "GPU",
-      "description": "Usage on the bar; hidden skips the driver probe",
+      "description": "Hidden also stops asking the driver",
       "source": "option",
       "key": "bar-gpu",
       "kind": "select",
@@ -1083,7 +767,7 @@
       "section": "modules",
       "id": "bar.disk",
       "title": "Disk",
-      "description": "Root filesystem usage on the bar",
+      "description": "The system drive",
       "source": "option",
       "key": "bar-disk",
       "kind": "select",
@@ -1108,7 +792,7 @@
       "section": "modules",
       "id": "bar.network",
       "title": "Network",
-      "description": "Combined network speed; Offline always shows",
+      "description": "Combined speed; being offline always shows",
       "source": "option",
       "key": "bar-network",
       "kind": "select",
@@ -1133,7 +817,7 @@
       "section": "modules",
       "id": "bar.updates",
       "title": "Updates",
-      "description": "Pending package count; hidden skips the check",
+      "description": "Hidden also stops checking for them",
       "source": "option",
       "key": "bar-updates",
       "kind": "select",
@@ -1153,8 +837,8 @@
       "category": "bar",
       "section": "modules",
       "id": "bar.agenda",
-      "title": "Calendar",
-      "description": "Next event beside the clock",
+      "title": "Next event",
+      "description": "Beside the clock",
       "source": "option",
       "key": "bar-agenda",
       "kind": "select",
@@ -1169,7 +853,7 @@
           "value": "today"
         },
         {
-          "label": "Next event",
+          "label": "Always",
           "value": "next"
         },
         {
@@ -1177,14 +861,170 @@
           "value": "hidden"
         }
       ],
-      "keywords": ["waybar", "events", "agenda", "icloud", "hide", "show"]
+      "keywords": ["waybar", "events", "agenda", "icloud", "hide", "show", "calendar"]
+    },
+    {
+      "category": "windows",
+      "section": "windows",
+      "id": "appearance.rounding",
+      "title": "Corner rounding",
+      "source": "keyword",
+      "key": "decoration:rounding",
+      "kind": "slider",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "keywords": ["radius"],
+      "format": "pixels"
+    },
+    {
+      "category": "windows",
+      "section": "windows",
+      "id": "appearance.border",
+      "title": "Border width",
+      "source": "keyword",
+      "key": "general:border_size",
+      "kind": "slider",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "format": "pixels"
+    },
+    {
+      "category": "windows",
+      "section": "windows",
+      "id": "appearance.gaps-in",
+      "title": "Gaps between windows",
+      "source": "keyword",
+      "key": "general:gaps_in",
+      "kind": "slider",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "keywords": ["inner"],
+      "format": "pixels"
+    },
+    {
+      "category": "windows",
+      "section": "windows",
+      "id": "appearance.gaps-out",
+      "title": "Gaps at screen edges",
+      "source": "keyword",
+      "key": "general:gaps_out",
+      "kind": "slider",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "keywords": ["outer"],
+      "format": "pixels"
+    },
+    {
+      "category": "windows",
+      "section": "effects",
+      "id": "appearance.opacity-active",
+      "title": "Focused window opacity",
+      "source": "keyword",
+      "key": "decoration:active_opacity",
+      "kind": "slider",
+      "min": 0.1,
+      "max": 1,
+      "step": 0.05,
+      "format": "ratio",
+      "keywords": ["active"]
+    },
+    {
+      "category": "windows",
+      "section": "effects",
+      "id": "appearance.opacity-inactive",
+      "title": "Other windows opacity",
+      "source": "keyword",
+      "key": "decoration:inactive_opacity",
+      "kind": "slider",
+      "min": 0.1,
+      "max": 1,
+      "step": 0.05,
+      "format": "ratio",
+      "keywords": ["inactive", "window"]
+    },
+    {
+      "category": "windows",
+      "section": "effects",
+      "id": "appearance.blur",
+      "title": "Blur",
+      "description": "Frosted glass behind see-through windows",
+      "source": "keyword",
+      "key": "decoration:blur:enabled",
+      "kind": "toggle"
+    },
+    {
+      "category": "windows",
+      "section": "effects",
+      "id": "appearance.blur-size",
+      "title": "Blur size",
+      "description": "How far the blur spreads",
+      "source": "keyword",
+      "key": "decoration:blur:size",
+      "kind": "slider",
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "dependsOn": "appearance.blur"
+    },
+    {
+      "category": "windows",
+      "section": "effects",
+      "id": "appearance.blur-passes",
+      "title": "Blur quality",
+      "description": "Higher is smoother, and more work for the graphics card",
+      "source": "keyword",
+      "key": "decoration:blur:passes",
+      "kind": "slider",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "dependsOn": "appearance.blur",
+      "keywords": ["passes"]
+    },
+    {
+      "category": "windows",
+      "section": "effects",
+      "id": "appearance.shadows",
+      "title": "Shadows",
+      "source": "keyword",
+      "key": "decoration:shadow:enabled",
+      "kind": "toggle"
+    },
+    {
+      "category": "windows",
+      "section": "effects",
+      "id": "win.dim-inactive",
+      "title": "Dim other windows",
+      "description": "Darkens every window except the focused one",
+      "source": "keyword",
+      "key": "decoration:dim_inactive",
+      "kind": "toggle",
+      "keywords": ["inactive"]
+    },
+    {
+      "category": "windows",
+      "section": "effects",
+      "id": "win.dim-strength",
+      "title": "Dim strength",
+      "source": "keyword",
+      "key": "decoration:dim_strength",
+      "kind": "slider",
+      "min": 0.05,
+      "max": 0.8,
+      "step": 0.05,
+      "dependsOn": "win.dim-inactive",
+      "format": "ratio"
     },
     {
       "category": "windows",
       "section": "tiling",
       "id": "win.layout",
       "title": "Layout",
-      "description": "Dwindle splits like a binary tree; master keeps one main window",
+      "description": "Dwindle halves the space for each new window; Master keeps one large",
       "source": "keyword",
       "key": "general:layout",
       "kind": "select",
@@ -1198,14 +1038,15 @@
           "value": "master"
         }
       ],
-      "keywords": ["dwindle", "master", "mode"]
+      "keywords": ["dwindle", "master", "mode"],
+      "control": "segments"
     },
     {
       "category": "windows",
       "section": "tiling",
       "id": "win.preserve-split",
       "title": "Preserve split",
-      "description": "Keep split direction when windows close",
+      "description": "Keeps the split direction when a window closes",
       "source": "keyword",
       "key": "dwindle:preserve_split",
       "kind": "toggle"
@@ -1215,7 +1056,7 @@
       "section": "tiling",
       "id": "win.smart-split",
       "title": "Smart split",
-      "description": "Split direction follows cursor position",
+      "description": "Splits towards the side the pointer is on",
       "source": "keyword",
       "key": "dwindle:smart_split",
       "kind": "toggle"
@@ -1225,79 +1066,58 @@
       "section": "focus",
       "id": "input.follow-mouse",
       "title": "Focus follows mouse",
-      "description": "How window focus follows the pointer",
+      "description": "Which window gets the keyboard as the pointer moves",
       "source": "keyword",
       "key": "input:follow_mouse",
       "kind": "select",
       "items": [
         {
-          "label": "Disabled",
+          "label": "Off",
           "value": "0"
         },
         {
-          "label": "Full",
+          "label": "Always",
           "value": "1"
         },
         {
-          "label": "Loose",
+          "label": "On click",
           "value": "2"
         },
         {
-          "label": "Detached",
+          "label": "Keyboard only",
           "value": "3"
         }
-      ]
+      ],
+      "keywords": ["pointer", "disabled", "full", "loose", "detached"]
     },
     {
       "category": "windows",
       "section": "focus",
       "id": "win.focus-on-activate",
-      "title": "Focus on activation",
-      "description": "Switch to windows that ask for attention",
+      "title": "Focus windows that ask",
+      "description": "Jumps to a window that wants attention",
       "source": "keyword",
       "key": "misc:focus_on_activate",
-      "kind": "toggle"
-    },
-    {
-      "category": "windows",
-      "section": "focus",
-      "id": "win.dim-inactive",
-      "title": "Dim inactive windows",
-      "description": "Darken every window except the focused one",
-      "source": "keyword",
-      "key": "decoration:dim_inactive",
-      "kind": "toggle"
-    },
-    {
-      "category": "windows",
-      "section": "focus",
-      "id": "win.dim-strength",
-      "title": "Dim strength",
-      "description": "How dark inactive windows become",
-      "source": "keyword",
-      "key": "decoration:dim_strength",
-      "kind": "slider",
-      "min": 0.05,
-      "max": 0.8,
-      "step": 0.05,
-      "dependsOn": "win.dim-inactive"
+      "kind": "toggle",
+      "keywords": ["focus on activation", "activate"]
     },
     {
       "category": "windows",
       "section": "advanced",
       "id": "win.resize-border",
-      "title": "Resize on border",
-      "description": "Drag window edges to resize",
+      "title": "Resize from the border",
+      "description": "Drag a window edge to resize it",
       "source": "keyword",
       "key": "general:resize_on_border",
-      "kind": "toggle"
+      "kind": "toggle",
+      "keywords": ["resize on border"]
     },
     {
       "category": "windows",
       "section": "advanced",
       "id": "win.tearing",
       "title": "Allow tearing",
-      "description": "Reduces latency in games; may cause glitches",
+      "description": "Less delay in games, with possible visual glitches",
       "source": "keyword",
       "key": "general:allow_tearing",
       "kind": "toggle"
@@ -1306,28 +1126,30 @@
       "category": "windows",
       "section": "advanced",
       "id": "win.xwayland",
-      "title": "XWayland",
-      "description": "Support for X11-only applications",
+      "title": "X11 apps",
+      "description": "Runs older apps through XWayland",
       "source": "keyword",
       "key": "xwayland:enabled",
-      "kind": "toggle"
+      "kind": "toggle",
+      "keywords": ["xwayland"]
     },
     {
       "category": "animations",
       "section": "general",
       "id": "anim.master",
-      "title": "Animations",
-      "description": "Turn every animation on or off",
+      "title": "Animate the desktop",
+      "description": "Windows, workspaces and fades",
       "source": "keyword",
       "key": "animations:enabled",
-      "kind": "toggle"
+      "kind": "toggle",
+      "keywords": ["animations"]
     },
     {
       "category": "animations",
       "section": "speed",
       "id": "anim.windows",
       "title": "Windows",
-      "description": "Open and close",
+      "description": "Opening and closing, unless set below",
       "source": "animation",
       "key": "windows",
       "kind": "slider",
@@ -1392,8 +1214,8 @@
       "category": "animations",
       "section": "speed",
       "id": "anim.fade",
-      "title": "Fade",
-      "description": "Opacity transitions",
+      "title": "Fades",
+      "description": "Windows appearing and disappearing",
       "source": "animation",
       "key": "fade",
       "kind": "slider",
@@ -1402,14 +1224,14 @@
       "step": 1,
       "ends": ["Slow", "Fast"],
       "invert": true,
-      "dependsOn": "anim.master"
+      "dependsOn": "anim.master",
+      "keywords": ["fade"]
     },
     {
       "category": "animations",
       "section": "speed",
       "id": "anim.workspaces",
-      "title": "Workspaces",
-      "description": "Switching slide",
+      "title": "Switching workspaces",
       "source": "animation",
       "key": "workspaces",
       "kind": "slider",
@@ -1418,14 +1240,14 @@
       "step": 1,
       "ends": ["Slow", "Fast"],
       "invert": true,
-      "dependsOn": "anim.master"
+      "dependsOn": "anim.master",
+      "keywords": ["workspaces"]
     },
     {
       "category": "animations",
       "section": "speed",
       "id": "anim.border",
-      "title": "Border",
-      "description": "Colour transitions",
+      "title": "Border colour",
       "source": "animation",
       "key": "border",
       "kind": "slider",
@@ -1434,14 +1256,14 @@
       "step": 1,
       "ends": ["Slow", "Fast"],
       "invert": true,
-      "dependsOn": "anim.master"
+      "dependsOn": "anim.master",
+      "keywords": ["border"]
     },
     {
       "category": "notifications",
       "section": "position",
       "id": "notif.pos-x",
       "title": "Horizontal",
-      "description": "Screen edge for toasts",
       "source": "swaync",
       "key": "positionX",
       "kind": "select",
@@ -1452,7 +1274,7 @@
           "value": "left"
         },
         {
-          "label": "Center",
+          "label": "Centre",
           "value": "center"
         },
         {
@@ -1460,14 +1282,14 @@
           "value": "right"
         }
       ],
-      "keywords": ["position x"]
+      "keywords": ["position x", "center", "toast"],
+      "control": "segments"
     },
     {
       "category": "notifications",
       "section": "position",
       "id": "notif.pos-y",
       "title": "Vertical",
-      "description": "Screen edge for toasts",
       "source": "swaync",
       "key": "positionY",
       "kind": "select",
@@ -1482,14 +1304,15 @@
           "value": "bottom"
         }
       ],
-      "keywords": ["position y"]
+      "keywords": ["position y", "toast"],
+      "control": "segments"
     },
     {
       "category": "notifications",
       "section": "timing",
       "id": "notif.timeout",
       "title": "Show for",
-      "description": "How long a toast stays on screen",
+      "description": "How long a notification stays on screen",
       "source": "swaync",
       "key": "timeout",
       "kind": "slider",
@@ -1497,14 +1320,14 @@
       "max": 15,
       "step": 1,
       "default": 5,
-      "keywords": ["timeout", "default"],
+      "keywords": ["timeout", "default", "toast"],
       "format": "seconds"
     },
     {
       "category": "notifications",
       "section": "timing",
       "id": "notif.timeout-low",
-      "title": "Low priority shown for",
+      "title": "Show low priority for",
       "source": "swaync",
       "key": "timeout-low",
       "kind": "slider",
@@ -1512,15 +1335,14 @@
       "max": 10,
       "step": 1,
       "default": 3,
-      "keywords": ["timeout"],
+      "keywords": ["timeout", "low priority shown for"],
       "format": "seconds"
     },
     {
       "category": "notifications",
       "section": "timing",
       "id": "notif.transition",
-      "title": "Transition",
-      "description": "Animation in milliseconds",
+      "title": "Fade time",
       "source": "swaync",
       "key": "transition-time",
       "kind": "slider",
@@ -1528,28 +1350,29 @@
       "max": 500,
       "step": 25,
       "default": 100,
-      "keywords": ["time"]
+      "keywords": ["time", "transition", "animation"],
+      "format": "milliseconds"
     },
     {
       "category": "notifications",
       "section": "size",
       "id": "notif.width",
-      "title": "Toast width",
-      "description": "In pixels",
+      "title": "Notification width",
       "source": "swaync",
       "key": "notification-window-width",
       "kind": "slider",
       "min": 200,
       "max": 600,
       "step": 10,
-      "default": 400
+      "default": 400,
+      "format": "pixels",
+      "keywords": ["toast"]
     },
     {
       "category": "notifications",
       "section": "size",
       "id": "notif.cc-width",
       "title": "Sidebar width",
-      "description": "In pixels",
       "source": "swaync",
       "key": "control-center-width",
       "kind": "slider",
@@ -1557,73 +1380,282 @@
       "max": 600,
       "step": 10,
       "default": 358,
-      "keywords": ["control center"]
+      "keywords": ["control center"],
+      "format": "pixels"
+    },
+    {
+      "category": "network",
+      "id": "network.wifi",
+      "title": "Wi-Fi",
+      "description": "Turn the Wi-Fi radio on or off",
+      "source": "network",
+      "key": "wifi",
+      "kind": "toggle",
+      "live": "network",
+      "inView": true,
+      "keywords": ["wireless", "wlan", "radio"]
+    },
+    {
+      "category": "monitors",
+      "section": "options",
+      "id": "monitors.vrr",
+      "title": "Adaptive sync",
+      "description": "The screen follows the frame rate, for smoother games and video",
+      "source": "keyword",
+      "key": "misc:vrr",
+      "kind": "select",
+      "items": [
+        {
+          "label": "Off",
+          "value": "0"
+        },
+        {
+          "label": "On",
+          "value": "1"
+        },
+        {
+          "label": "Fullscreen",
+          "value": "2"
+        }
+      ],
+      "keywords": ["vrr", "freesync", "g-sync"],
+      "control": "segments"
+    },
+    {
+      "category": "monitors",
+      "section": "nightlight",
+      "id": "power.nightlight-temp",
+      "title": "Warmth",
+      "description": "Lower is warmer",
+      "source": "sunset",
+      "key": "nightTemp",
+      "kind": "slider",
+      "min": 2000,
+      "max": 6000,
+      "step": 100,
+      "default": 4000,
+      "format": "temperature",
+      "keywords": ["hyprsunset", "blue light", "schedule", "nightlight"]
+    },
+    {
+      "category": "monitors",
+      "section": "nightlight",
+      "id": "power.nightlight-start",
+      "title": "Starts at",
+      "source": "sunset",
+      "key": "nightMinutes",
+      "kind": "slider",
+      "min": 0,
+      "max": 1410,
+      "step": 30,
+      "default": 1200,
+      "format": "clock",
+      "keywords": ["hyprsunset", "blue light", "schedule", "nightlight"]
+    },
+    {
+      "category": "monitors",
+      "section": "nightlight",
+      "id": "power.nightlight-end",
+      "title": "Ends at",
+      "source": "sunset",
+      "key": "dayMinutes",
+      "kind": "slider",
+      "min": 0,
+      "max": 1410,
+      "step": 30,
+      "default": 420,
+      "format": "clock",
+      "keywords": ["hyprsunset", "blue light", "schedule", "nightlight"]
+    },
+    {
+      "category": "sound",
+      "section": "output",
+      "id": "sound.output-port",
+      "title": "Connector",
+      "description": "Where the sound leaves the device",
+      "source": "pulse",
+      "key": "output-port",
+      "kind": "select",
+      "choices": "output-ports",
+      "live": "audio",
+      "keywords": ["jack", "headphones", "speakers", "audio", "volume", "output device", "port"]
+    },
+    {
+      "category": "sound",
+      "section": "output",
+      "id": "sound.output-profile",
+      "title": "Channels",
+      "description": "Stereo, surround or digital",
+      "source": "pulse",
+      "key": "output-profile",
+      "kind": "select",
+      "choices": "output-profiles",
+      "live": "audio",
+      "keywords": ["surround", "stereo", "hdmi", "profile"]
+    },
+    {
+      "category": "sound",
+      "section": "input",
+      "id": "sound.input-port",
+      "title": "Connector",
+      "description": "Where the sound enters the device",
+      "source": "pulse",
+      "key": "input-port",
+      "kind": "select",
+      "choices": "input-ports",
+      "live": "audio",
+      "keywords": ["microphone", "mic", "jack", "recording", "microphone level", "gain", "volume", "input device", "port"]
+    },
+    {
+      "category": "power",
+      "section": "mode",
+      "id": "power.profile",
+      "title": "Power profile",
+      "source": "powerprofile",
+      "kind": "select",
+      "choices": "power-profiles",
+      "keywords": ["battery", "cpu"]
+    },
+    {
+      "category": "power",
+      "section": "sleep",
+      "id": "power.lock",
+      "title": "Lock after",
+      "description": "Without keyboard or mouse input",
+      "source": "idle",
+      "key": "lock",
+      "kind": "slider",
+      "min": 60,
+      "max": 1800,
+      "step": 30,
+      "default": 180,
+      "format": "duration",
+      "keywords": ["timeout", "idle", "hyprlock"],
+      "stops": [60, 120, 180, 300, 600, 900, 1200, 1800]
+    },
+    {
+      "category": "power",
+      "section": "sleep",
+      "id": "power.dpms",
+      "title": "Turn screen off after",
+      "source": "idle",
+      "key": "dpms",
+      "kind": "slider",
+      "min": 120,
+      "max": 3600,
+      "step": 60,
+      "default": 600,
+      "format": "duration",
+      "keywords": ["timeout", "idle", "dpms"],
+      "stops": [120, 300, 600, 900, 1200, 1800, 2700, 3600]
+    },
+    {
+      "category": "power",
+      "section": "sleep",
+      "id": "power.suspend",
+      "title": "Suspend after",
+      "description": "The screen locks first",
+      "source": "idle",
+      "key": "suspend",
+      "kind": "slider",
+      "min": 0,
+      "max": 7200,
+      "step": 60,
+      "format": "duration",
+      "zeroLabel": "Never",
+      "keywords": ["sleep", "idle"],
+      "stops": [300, 600, 900, 1200, 1800, 2700, 3600, 5400, 7200, 0]
+    },
+    {
+      "category": "power",
+      "section": "wake",
+      "id": "power.dpms-key",
+      "title": "On key press",
+      "source": "keyword",
+      "key": "misc:key_press_enables_dpms",
+      "kind": "toggle",
+      "keywords": ["dpms", "wake screen"]
+    },
+    {
+      "category": "power",
+      "section": "wake",
+      "id": "power.dpms-mouse",
+      "title": "On mouse movement",
+      "source": "keyword",
+      "key": "misc:mouse_move_enables_dpms",
+      "kind": "toggle",
+      "keywords": ["dpms", "wake screen", "move"]
     },
     {
       "category": "input",
       "section": "keyboard",
       "id": "input.kb-layout",
       "title": "Layout",
-      "description": "XKB layout, e.g. us or us,it for two",
+      "description": "Layout code; separate several with commas",
       "source": "keyword",
       "key": "input:kb_layout",
       "kind": "text",
       "check": "xkb-layout",
-      "keywords": ["keymap", "language"]
+      "keywords": ["keymap", "language"],
+      "placeholder": "us,it"
     },
     {
       "category": "input",
       "section": "keyboard",
       "id": "input.kb-variant",
       "title": "Variant",
-      "description": "Optional, one per layout, e.g. intl",
+      "description": "One per layout",
       "source": "keyword",
       "key": "input:kb_variant",
       "kind": "text",
       "optional": true,
       "check": "xkb-variant",
-      "keywords": ["keymap"]
+      "keywords": ["keymap", "intl"],
+      "placeholder": "None"
     },
     {
       "category": "input",
       "section": "keyboard",
       "id": "input.kb-options",
       "title": "Options",
-      "description": "Optional XKB options, e.g. caps:escape",
+      "description": "Remapped keys, such as caps:escape",
       "source": "keyword",
       "key": "input:kb_options",
       "kind": "text",
       "optional": true,
       "check": "xkb-options",
-      "keywords": ["caps", "compose", "keymap"]
+      "keywords": ["caps", "compose", "keymap"],
+      "placeholder": "None"
     },
     {
       "category": "input",
       "section": "keyboard",
       "id": "input.repeat-rate",
       "title": "Repeat rate",
-      "description": "Repeats per second while a key is held",
+      "description": "While a key is held",
       "source": "keyword",
       "key": "input:repeat_rate",
       "kind": "slider",
       "min": 10,
       "max": 100,
       "step": 1,
-      "keywords": ["keyboard", "key"]
+      "keywords": ["keyboard", "key"],
+      "format": "rate"
     },
     {
       "category": "input",
       "section": "keyboard",
       "id": "input.repeat-delay",
       "title": "Repeat delay",
-      "description": "Milliseconds before a held key repeats",
+      "description": "Before a held key starts repeating",
       "source": "keyword",
       "key": "input:repeat_delay",
       "kind": "slider",
       "min": 150,
       "max": 1000,
       "step": 25,
-      "keywords": ["keyboard", "key"]
+      "keywords": ["keyboard", "key"],
+      "format": "milliseconds"
     },
     {
       "category": "input",
@@ -1640,14 +1672,13 @@
       "section": "mouse",
       "id": "input.sensitivity",
       "title": "Pointer speed",
-      "description": "libinput acceleration",
       "source": "keyword",
       "key": "input:sensitivity",
       "kind": "slider",
       "min": -1,
       "max": 1,
       "step": 0.1,
-      "keywords": ["sensitivity", "mouse"],
+      "keywords": ["sensitivity", "mouse", "libinput"],
       "ends": ["Slow", "Fast"]
     },
     {
@@ -1655,7 +1686,7 @@
       "section": "mouse",
       "id": "input.accel-profile",
       "title": "Acceleration",
-      "description": "Flat keeps pointer speed constant",
+      "description": "Flat moves the same distance at any speed",
       "source": "keyword",
       "key": "input:accel_profile",
       "kind": "select",
@@ -1673,14 +1704,15 @@
           "value": "adaptive"
         }
       ],
-      "keywords": ["mouse"]
+      "keywords": ["mouse", "pointer"],
+      "control": "segments"
     },
     {
       "category": "input",
       "section": "mouse",
       "id": "input.left-handed",
       "title": "Left-handed",
-      "description": "Swap the primary and secondary buttons",
+      "description": "Swaps the left and right buttons",
       "source": "keyword",
       "key": "input:left_handed",
       "kind": "toggle"
@@ -1690,7 +1722,6 @@
       "section": "touchpad",
       "id": "input.tap-to-click",
       "title": "Tap to click",
-      "description": "A tap counts as a click",
       "source": "keyword",
       "key": "input:touchpad:tap_to_click",
       "kind": "toggle"
@@ -1700,7 +1731,7 @@
       "section": "touchpad",
       "id": "input.natural-scroll",
       "title": "Natural scrolling",
-      "description": "Content follows finger direction",
+      "description": "The page follows your fingers",
       "source": "keyword",
       "key": "input:touchpad:natural_scroll",
       "kind": "toggle"
@@ -1710,31 +1741,30 @@
       "section": "touchpad",
       "id": "input.scroll-factor",
       "title": "Scroll speed",
-      "description": "Multiplier",
       "source": "keyword",
       "key": "input:touchpad:scroll_factor",
       "kind": "slider",
       "min": 0.1,
       "max": 2,
       "step": 0.1,
-      "keywords": ["factor", "touchpad"]
+      "keywords": ["factor", "touchpad"],
+      "format": "times"
     },
     {
       "category": "input",
       "section": "touchpad",
       "id": "input.dwt",
-      "title": "Disable while typing",
+      "title": "Ignore while typing",
       "source": "keyword",
       "key": "input:touchpad:disable_while_typing",
       "kind": "toggle",
-      "keywords": ["dwt"]
+      "keywords": ["dwt", "disable while typing"]
     },
     {
       "category": "input",
       "section": "pointer",
       "id": "input.hide-cursor",
       "title": "Hide when idle",
-      "description": "Seconds without movement",
       "source": "keyword",
       "key": "cursor:inactive_timeout",
       "kind": "slider",
@@ -1749,47 +1779,48 @@
       "category": "input",
       "section": "pointer",
       "id": "input.no-warps",
-      "title": "Keep cursor in place",
-      "description": "Keyboard focus changes do not move the cursor",
+      "title": "Keep pointer in place",
+      "description": "Changing focus from the keyboard leaves the pointer alone",
       "source": "keyword",
       "key": "cursor:no_warps",
       "kind": "toggle",
-      "keywords": ["warp", "mouse"]
+      "keywords": ["warp", "mouse", "cursor"]
     },
     {
       "category": "accessibility",
       "section": "vision",
       "id": "a11y.zoom",
       "title": "Screen zoom",
-      "description": "Magnify around the cursor",
+      "description": "Magnifies around the pointer",
       "source": "keyword",
       "key": "cursor:zoom_factor",
       "kind": "slider",
       "min": 1,
       "max": 4,
       "step": 0.1,
-      "keywords": ["magnifier"]
+      "keywords": ["magnifier"],
+      "format": "times"
     },
     {
       "category": "accessibility",
       "section": "vision",
       "id": "a11y.text-scale",
       "title": "Text size",
-      "description": "Scale text in GTK apps",
+      "description": "In GTK apps",
       "source": "gtk",
       "key": "text-scaling-factor",
       "kind": "slider",
       "min": 0.75,
       "max": 2,
       "step": 0.05,
-      "keywords": ["font", "larger"]
+      "keywords": ["font", "larger"],
+      "format": "ratio"
     },
     {
       "category": "region",
       "section": "datetime",
       "id": "region.timezone",
       "title": "Time zone",
-      "description": "Used by the clock, calendars and logs",
       "source": "region",
       "key": "timezone",
       "kind": "select",
@@ -1814,271 +1845,54 @@
       "section": "datetime",
       "id": "region.clock",
       "title": "Clock format",
-      "description": "Bar, calendar and lock screen",
+      "description": "Bar, calendar, desktop clock and lock screen",
       "source": "option",
       "key": "clock",
       "kind": "select",
       "items": [
         {
-          "label": "24-hour (20:30)",
+          "label": "24-hour",
           "value": "24h"
         },
         {
-          "label": "12-hour (08:30 PM)",
+          "label": "12-hour",
           "value": "12h"
         }
       ],
-      "keywords": ["12", "24", "hour", "am", "pm", "time"]
+      "keywords": ["12", "24", "hour", "am", "pm", "time"],
+      "control": "segments"
     },
     {
       "category": "region",
       "section": "language",
       "id": "region.language",
       "title": "Language",
-      "description": "System language (LANG)",
+      "description": "Menus and messages",
       "source": "region",
       "key": "language",
       "kind": "select",
       "choices": "locales",
       "auth": true,
-      "keywords": ["locale", "lang"]
+      "keywords": ["locale", "lang", "system"]
     },
     {
       "category": "region",
       "section": "language",
       "id": "region.formats",
       "title": "Formats",
-      "description": "Dates, numbers, currency, paper and units",
+      "description": "Dates, numbers, currency and units",
       "source": "region",
       "key": "formats",
       "kind": "select",
       "choices": "locales",
       "auth": true,
-      "keywords": ["locale", "date", "number", "currency", "units", "metric"]
-    },
-    {
-      "category": "startup",
-      "section": "login",
-      "id": "startup.autologin",
-      "title": "Lock on autologin",
-      "description": "Run hyprlock at startup when logged in automatically",
-      "source": "option",
-      "key": "autologin",
-      "kind": "toggle"
-    },
-    {
-      "category": "startup",
-      "section": "login",
-      "id": "startup.randomwallpaper",
-      "title": "Random wallpaper",
-      "description": "Pick a random wallpaper and palette on each login",
-      "source": "option",
-      "key": "randomwallpaper",
-      "kind": "toggle"
-    },
-    {
-      "category": "startup",
-      "section": "login",
-      "id": "startup.protonvpn",
-      "title": "Proton VPN",
-      "description": "Start minimized and use its Auto-connect setting",
-      "source": "option",
-      "key": "protonvpn",
-      "kind": "toggle",
-      "keywords": ["auto-connect", "autoconnect"]
-    },
-    {
-      "category": "apps",
-      "section": "applications",
-      "id": "apps.browser",
-      "title": "Browser",
-      "description": "Launched with Super+B",
-      "source": "option",
-      "key": "browser",
-      "kind": "text",
-      "check": "command",
-      "reload": true
-    },
-    {
-      "category": "apps",
-      "section": "applications",
-      "id": "apps.terminal",
-      "title": "Terminal",
-      "description": "Launched with Super+Return",
-      "source": "option",
-      "key": "terminal",
-      "kind": "text",
-      "check": "command",
-      "reload": true
-    },
-    {
-      "category": "apps",
-      "section": "applications",
-      "id": "apps.editor",
-      "title": "Terminal editor",
-      "description": "Used by Super+N and the monitor setup tool",
-      "source": "option",
-      "key": "editor",
-      "kind": "text",
-      "check": "command",
-      "reload": true,
-      "keywords": ["tui"]
-    },
-    {
-      "category": "apps",
-      "section": "applications",
-      "id": "apps.codeeditor",
-      "title": "Code editor",
-      "description": "GUI editor launched with Super+G",
-      "source": "option",
-      "key": "codeeditor",
-      "kind": "text",
-      "check": "command",
-      "reload": true
-    },
-    {
-      "category": "apps",
-      "section": "applications",
-      "id": "apps.filemanager",
-      "title": "File manager",
-      "description": "Launched with Super+E",
-      "source": "option",
-      "key": "filemanager",
-      "kind": "text",
-      "check": "command",
-      "reload": true
-    },
-    {
-      "category": "apps",
-      "section": "filetypes",
-      "id": "mime.folders",
-      "title": "Folders",
-      "description": "Opened from other apps and the desktop",
-      "source": "mime",
-      "kind": "select",
-      "choices": "applications",
-      "mimes": ["inode/directory"]
-    },
-    {
-      "category": "apps",
-      "section": "filetypes",
-      "id": "mime.web",
-      "title": "Web links",
-      "description": "Super+B always uses Browser",
-      "source": "mime",
-      "kind": "select",
-      "choices": "applications",
-      "mimes": ["x-scheme-handler/http", "x-scheme-handler/https", "text/html", "application/xhtml+xml"]
-    },
-    {
-      "category": "apps",
-      "section": "filetypes",
-      "id": "mime.email",
-      "title": "Email links",
-      "source": "mime",
-      "kind": "select",
-      "choices": "applications",
-      "mimes": ["x-scheme-handler/mailto"],
-      "keywords": ["mailto"]
-    },
-    {
-      "category": "apps",
-      "section": "filetypes",
-      "id": "mime.pdf",
-      "title": "PDF documents",
-      "source": "mime",
-      "kind": "select",
-      "choices": "applications",
-      "mimes": ["application/pdf"]
-    },
-    {
-      "category": "apps",
-      "section": "filetypes",
-      "id": "mime.images",
-      "title": "Images",
-      "source": "mime",
-      "kind": "select",
-      "choices": "applications",
-      "mimes": ["image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp", "image/tiff", "image/svg+xml"]
-    },
-    {
-      "category": "apps",
-      "section": "filetypes",
-      "id": "mime.video",
-      "title": "Video",
-      "source": "mime",
-      "kind": "select",
-      "choices": "applications",
-      "mimes": ["video/mp4", "video/x-matroska", "video/webm", "video/quicktime", "video/x-msvideo"]
-    },
-    {
-      "category": "apps",
-      "section": "filetypes",
-      "id": "mime.audio",
-      "title": "Audio",
-      "source": "mime",
-      "kind": "select",
-      "choices": "applications",
-      "mimes": ["audio/mpeg", "audio/flac", "audio/ogg", "audio/x-wav", "audio/aac", "audio/mp4", "audio/x-opus+ogg"]
-    },
-    {
-      "category": "apps",
-      "section": "filetypes",
-      "id": "mime.text",
-      "title": "Text files",
-      "source": "mime",
-      "kind": "select",
-      "choices": "applications",
-      "mimes": ["text/plain", "text/markdown"]
-    },
-    {
-      "category": "apps",
-      "section": "filetypes",
-      "id": "mime.archives",
-      "title": "Archives",
-      "source": "mime",
-      "kind": "select",
-      "choices": "applications",
-      "mimes": ["application/zip", "application/x-tar", "application/x-7z-compressed", "application/gzip", "application/vnd.rar"]
-    },
-    {
-      "category": "apps",
-      "section": "launcher",
-      "id": "apps.launcher",
-      "title": "Launcher style",
-      "description": "Rofi layout used by Super+Space",
-      "source": "option",
-      "key": "launchertype",
-      "kind": "select",
-      "items": [
-        {
-          "label": "Vertical",
-          "value": "vertical"
-        },
-        {
-          "label": "Horizontal",
-          "value": "horizontal"
-        }
-      ]
-    },
-    {
-      "category": "apps",
-      "section": "launcher",
-      "id": "apps.aurhelper",
-      "title": "Update command",
-      "description": "e.g. paru -Syu",
-      "source": "option",
-      "key": "aurhelper",
-      "kind": "text",
-      "check": "command",
-      "keywords": ["paru", "yay", "pacman", "update"]
+      "keywords": ["locale", "date", "number", "currency", "units", "metric", "paper"]
     },
     {
       "category": "calendar",
       "section": "events",
       "id": "calendar.declined",
       "title": "Show declined invitations",
-      "description": "Invitations you declined stay hidden unless this is on",
       "source": "option",
       "key": "calendar-declined",
       "kind": "toggle",
@@ -2181,6 +1995,240 @@
         }
       ],
       "keywords": ["length", "event"]
+    },
+    {
+      "category": "startup",
+      "section": "login",
+      "id": "startup.autologin",
+      "title": "Lock after automatic login",
+      "description": "Asks for your password before showing the desktop",
+      "source": "option",
+      "key": "autologin",
+      "kind": "toggle",
+      "keywords": ["lock on autologin", "hyprlock"]
+    },
+    {
+      "category": "startup",
+      "section": "login",
+      "id": "startup.randomwallpaper",
+      "title": "Random wallpaper",
+      "description": "A new wallpaper and palette at each login",
+      "source": "option",
+      "key": "randomwallpaper",
+      "kind": "toggle"
+    },
+    {
+      "category": "startup",
+      "section": "login",
+      "id": "startup.protonvpn",
+      "title": "Proton VPN",
+      "description": "Starts minimised and follows its own auto-connect setting",
+      "source": "option",
+      "key": "protonvpn",
+      "kind": "toggle",
+      "keywords": ["auto-connect", "autoconnect"]
+    },
+    {
+      "category": "apps",
+      "section": "applications",
+      "id": "apps.browser",
+      "title": "Browser",
+      "description": "Opens with Super+B",
+      "source": "option",
+      "key": "browser",
+      "kind": "text",
+      "check": "command",
+      "reload": true,
+      "control": "app",
+      "choices": "commands",
+      "apps": { "categories": ["WebBrowser"] }
+    },
+    {
+      "category": "apps",
+      "section": "applications",
+      "id": "apps.terminal",
+      "title": "Terminal",
+      "description": "Opens with Super+Return",
+      "source": "option",
+      "key": "terminal",
+      "kind": "text",
+      "check": "command",
+      "reload": true,
+      "control": "app",
+      "choices": "commands",
+      "apps": { "categories": ["TerminalEmulator"] }
+    },
+    {
+      "category": "apps",
+      "section": "applications",
+      "id": "apps.editor",
+      "title": "Terminal editor",
+      "description": "Opens with Super+N",
+      "source": "option",
+      "key": "editor",
+      "kind": "text",
+      "check": "command",
+      "reload": true,
+      "keywords": ["tui"],
+      "control": "app",
+      "choices": "commands",
+      "apps": { "categories": ["TextEditor"], "terminal": true }
+    },
+    {
+      "category": "apps",
+      "section": "applications",
+      "id": "apps.codeeditor",
+      "title": "Code editor",
+      "description": "Opens with Super+G",
+      "source": "option",
+      "key": "codeeditor",
+      "kind": "text",
+      "check": "command",
+      "reload": true,
+      "control": "app",
+      "choices": "commands",
+      "apps": { "categories": ["TextEditor", "IDE"], "terminal": false }
+    },
+    {
+      "category": "apps",
+      "section": "applications",
+      "id": "apps.filemanager",
+      "title": "File manager",
+      "description": "Opens with Super+E",
+      "source": "option",
+      "key": "filemanager",
+      "kind": "text",
+      "check": "command",
+      "reload": true,
+      "control": "app",
+      "choices": "commands",
+      "apps": { "categories": ["FileManager"], "terminal": false }
+    },
+    {
+      "category": "apps",
+      "section": "filetypes",
+      "id": "mime.folders",
+      "title": "Folders",
+      "description": "When another app opens a folder",
+      "source": "mime",
+      "kind": "select",
+      "choices": "applications",
+      "mimes": ["inode/directory"]
+    },
+    {
+      "category": "apps",
+      "section": "filetypes",
+      "id": "mime.web",
+      "title": "Web links",
+      "description": "Super+B always opens Browser above",
+      "source": "mime",
+      "kind": "select",
+      "choices": "applications",
+      "mimes": ["x-scheme-handler/http", "x-scheme-handler/https", "text/html", "application/xhtml+xml"]
+    },
+    {
+      "category": "apps",
+      "section": "filetypes",
+      "id": "mime.email",
+      "title": "Email links",
+      "source": "mime",
+      "kind": "select",
+      "choices": "applications",
+      "mimes": ["x-scheme-handler/mailto"],
+      "keywords": ["mailto"]
+    },
+    {
+      "category": "apps",
+      "section": "filetypes",
+      "id": "mime.pdf",
+      "title": "PDF documents",
+      "source": "mime",
+      "kind": "select",
+      "choices": "applications",
+      "mimes": ["application/pdf"]
+    },
+    {
+      "category": "apps",
+      "section": "filetypes",
+      "id": "mime.images",
+      "title": "Images",
+      "source": "mime",
+      "kind": "select",
+      "choices": "applications",
+      "mimes": ["image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp", "image/tiff", "image/svg+xml"]
+    },
+    {
+      "category": "apps",
+      "section": "filetypes",
+      "id": "mime.video",
+      "title": "Video",
+      "source": "mime",
+      "kind": "select",
+      "choices": "applications",
+      "mimes": ["video/mp4", "video/x-matroska", "video/webm", "video/quicktime", "video/x-msvideo"]
+    },
+    {
+      "category": "apps",
+      "section": "filetypes",
+      "id": "mime.audio",
+      "title": "Audio",
+      "source": "mime",
+      "kind": "select",
+      "choices": "applications",
+      "mimes": ["audio/mpeg", "audio/flac", "audio/ogg", "audio/x-wav", "audio/aac", "audio/mp4", "audio/x-opus+ogg"]
+    },
+    {
+      "category": "apps",
+      "section": "filetypes",
+      "id": "mime.text",
+      "title": "Text files",
+      "source": "mime",
+      "kind": "select",
+      "choices": "applications",
+      "mimes": ["text/plain", "text/markdown"]
+    },
+    {
+      "category": "apps",
+      "section": "filetypes",
+      "id": "mime.archives",
+      "title": "Archives",
+      "source": "mime",
+      "kind": "select",
+      "choices": "applications",
+      "mimes": ["application/zip", "application/x-tar", "application/x-7z-compressed", "application/gzip", "application/vnd.rar"]
+    },
+    {
+      "category": "apps",
+      "section": "launcher",
+      "id": "apps.launcher",
+      "title": "Fallback launcher style",
+      "description": "Rofi layout, used only when the search bar cannot start",
+      "source": "option",
+      "key": "launchertype",
+      "kind": "select",
+      "items": [
+        {
+          "label": "Vertical",
+          "value": "vertical"
+        },
+        {
+          "label": "Horizontal",
+          "value": "horizontal"
+        }
+      ]
+    },
+    {
+      "category": "apps",
+      "section": "launcher",
+      "id": "apps.aurhelper",
+      "title": "Update command",
+      "description": "Runs when you update the system",
+      "source": "option",
+      "key": "aurhelper",
+      "kind": "text",
+      "check": "command",
+      "keywords": ["paru", "yay", "pacman", "update"],
+      "placeholder": "paru -Syu"
     }
   ]
 }

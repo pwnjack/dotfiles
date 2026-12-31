@@ -2,10 +2,9 @@
 #
 # Render the matugen palette as a ghostty color include.
 #
-# ghostty/config pulls it in with `config-file = ?colors` (the AI sidebar
-# inherits it, since ghostty loads that file first), and ghostty/colors is a
-# tracked symlink to the file written here. Rendering from the shared loader keeps it complete on a fresh
-# checkout, before matugen has ever run.
+# ghostty/config pulls it in with `config-file = ?colors`, and ghostty/colors is a
+# tracked symlink to the file written here. Rendering from the shared loader
+# keeps it complete on a fresh checkout, before matugen has ever run.
 #
 
 set -uo pipefail
