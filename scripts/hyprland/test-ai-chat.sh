@@ -24,7 +24,7 @@ export LOG="$TMP/log"
 cat > "$TMP/bin/qs" <<'EOF'
 #!/bin/bash
 printf 'qs %s bg=%s accent=%s green=%s font=%s\n' "$*" "${AI_CHAT_BACKGROUND-}" "${AI_CHAT_ACCENT-}" "${AI_CHAT_GREEN-}" "${AI_CHAT_TEXT_FONT-}" >> "$LOG"
-case "$*" in *"ipc call ai-chat toggle"*) [ -e "$LOG.running" ]; exit ;; esac
+case "$*" in *"ipc call ai-chat toggle"*) [ -e "$LOG.running" ]; exit ;; *ping) grep -q -- --no-duplicate "$LOG"; exit ;; esac
 exit 0
 EOF
 printf '#!/bin/bash\nexit 0\n' | tee "$TMP/bin/notify-send" > "$TMP/bin/node"
@@ -38,11 +38,11 @@ launch() {
 touch "$LOG.running"
 launch
 assert_contains "$(cat "$LOG")" "ipc call ai-chat toggle" "a running sidebar is toggled"
-case "$(cat "$LOG")" in *--daemonize*) fail "and not started again" ;; *) pass "and not started again" ;; esac
+case "$(cat "$LOG")" in *--no-duplicate*) fail "and not started again" ;; *) pass "and not started again" ;; esac
 
 rm "$LOG.running"
 launch
-started=$(grep -- '--daemonize' "$LOG")
+started=$(grep -- '--no-duplicate' "$LOG")
 assert_contains "$started" "bg=#" "the palette reaches the sidebar"
 assert_contains "$started" "accent=#" "the accent reaches the sidebar"
 assert_contains "$started" "font=Example Sans" "prose uses the interface font"

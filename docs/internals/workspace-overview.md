@@ -1,8 +1,9 @@
 # Workspace overview
 
-`quickshell/overview/`, started hidden at login by
-`scripts/hyprland/overview.sh --warm` and kept running in its own process, so a
-fault in it takes nothing else down. What it does for the user is in
+`quickshell/overview/`, hidden from login on in the process it shares with the
+search bar, which `scripts/hyprland/resident.sh` starts and renews
+([why](search-bar.md#it-stays-running)). A fault in one takes the other down
+until the next press starts both again. What it does for the user is in
 [its feature page](../features/overview.md).
 
 | File | Role |
@@ -11,7 +12,7 @@ fault in it takes nothing else down. What it does for the user is in
 | `Overview.qml` | Draws it and moves it. One clock for everything on screen |
 | `Mover.qml` | Something with a place: drawn between where it was and where it goes |
 | `WindowCard.qml`, `SmallDesktop.qml`, `Key.qml` | A window, a workspace of the row, a key hint |
-| `shell.qml` | The controller: reads Hyprland, takes the pictures, dispatches |
+| `OverviewRoot.qml` | The controller: reads Hyprland, takes the pictures, dispatches |
 
 ## It starts as the desktop
 
@@ -40,11 +41,11 @@ size is taken again. The small desktops copy the large pictures.
 
 With `options/overview-live` the workspace in the middle is live while nothing
 moves. `tooSlow()` judges 40 frames at a time: past one and a half refreshes on
-average, `previewsStopped` keeps the stills until the process restarts or the
-switch is set again.
+average, `previewsStopped` keeps the stills until the next login or until the
+switch is set again: `resident.sh renew` hands it on.
 
 The wallpaper stays decoded between openings (the `Instantiator` in
-`shell.qml`). Qt shares a decoded picture only between images that agree on
+`OverviewRoot.qml`). Qt shares a decoded picture only between images that agree on
 source, `sourceSize` **and** `fillMode`: when one differs, each opening decodes
 the full picture again.
 
@@ -65,8 +66,9 @@ back that way. While one is dragged, updates wait.
 
 `scripts/hyprland/overview.sh status` says how the last opening went, without
 window titles: `readyMs` until it began to move, `slowestMs` for the slowest
-frame of `frames`, and whether live previews were stopped.
+frame of `frames`, and whether live previews were stopped. Ask within 20 s of
+closing it: a renewed process starts from nothing.
 
 `test/tst_Overview.qml` runs the real view with a stand-in controller;
-`hypr/test/test-overview-tab.sh` the key; `scripts/hyprland/test-overview.sh`
+`hypr/test/test-overview-tab.sh` the key; `scripts/hyprland/test-resident.sh`
 the launcher.

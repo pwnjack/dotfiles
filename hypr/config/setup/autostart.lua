@@ -19,10 +19,9 @@ return function()
         hl.exec_cmd("wl-paste --type text --watch cliphist store")
         hl.exec_cmd("wl-paste --type image --watch cliphist store")
 
-        -- The search bar waits hidden, so Super+Space opens it at once
-        hl.exec_cmd("$HOME/.config/scripts/hyprland/search-bar.sh --warm")
-        -- So does the workspace overview, for a held Super+Tab
-        hl.exec_cmd("$HOME/.config/scripts/hyprland/overview.sh --warm")
+        -- The search bar and the workspace overview wait hidden, so Super+Space
+        -- and a held Super+Tab open at once
+        hl.exec_cmd("$HOME/.config/scripts/hyprland/resident.sh")
 
         -- User startup script
         hl.exec_cmd("$HOME/.config/scripts/hyprland/startup.sh")

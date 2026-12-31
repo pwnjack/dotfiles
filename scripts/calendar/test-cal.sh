@@ -154,16 +154,25 @@ assert_eq "$code" 1 "no khal: exit 1"
 assert_json_field "$out" '.error' "khal is not installed" "no khal: says so"
 
 # Scale: 30,000 events over 600 UIDs, 300 of them declined as a whole. Filtering
-# is one indexed pass, so this stays well under 3 s; a rule scan per event would not.
+# is one indexed pass, so the rules add little to the time the same events take
+# without them; a rule scan per event would multiply it. Compared with itself,
+# in processor time: a fixed limit in seconds measured how busy the machine was.
 big="$TMP/khal-large.json"
 jq -nc 'range(30000) | [{uid: "syn-\(. % 600)", title: "E\(.)", location: "", calendar: "Work",
     "calendar-color": "#30B0C7FF", start: "2026-10-05 09:00", end: "2026-10-05 09:30", "repeat-pattern": ""}]' > "$big"
+# large -> its output in $TMP/large.json, its processor time in ms in $spent
+large() {
+    local TIMEFORMAT='%U %S' user system
+    { time FAKE_KHAL_LIST="$big" run_cal range 2026-10-05 1 > "$TMP/large.json" 2>/dev/null; code=$?; } 2> "$TMP/large.time"
+    read -r user system < "$TMP/large.time"
+    spent=$(( 10#${user/./} + 10#${system/./} ))
+}
+large; plain=$spent
+assert_json_field "$(<"$TMP/large.json")" 'length' 30000 "large: 30,000 events without a rule"
 for ((n = 0; n < 300; n++)); do printf 'Work\tsyn-%d\t*\n' "$n"; done > "$CALENDAR_STATE_DIR/declined"
-t0=$(date +%s%N)
-out=$(FAKE_KHAL_LIST="$big" run_cal range 2026-10-05 1); code=$?
-t1=$(date +%s%N)
+large
 rm -f "$CALENDAR_STATE_DIR/declined"
 assert_eq "$code" 0 "large: range exits 0"
-assert_json_field "$out" 'length' 15000 "large: 30,000 events, 300 declined series: 15,000 remain"
-assert_eq "$(( (t1 - t0) < 3000000000 ? 1 : 0 ))" 1 "large: 30,000 events and 300 rules finish in under 3 s"
+assert_json_field "$(<"$TMP/large.json")" 'length' 15000 "large: 30,000 events, 300 declined series: 15,000 remain"
+assert_eq "$(( spent < plain * 2 ? 1 : 0 ))" 1 "large: 300 rules cost less than the events themselves (${plain} ms, ${spent} ms with them)"
 test_summary cal

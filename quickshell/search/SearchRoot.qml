@@ -6,12 +6,12 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import "model.mjs" as Model
 
-// The search bar (Super+Space). Started hidden at login by
-// scripts/hyprland/search-bar.sh and kept running: the window exists only
+// The search bar (Super+Space). Part of quickshell/resident, which
+// scripts/hyprland/resident.sh keeps running: the window exists only
 // while it is open, and closing drops the query, the results and the
 // clipboard text. It is the controller of SearchView.qml: this file asks the
 // sources and runs the chosen row, model.mjs decides what is shown.
-ShellRoot {
+Scope {
     id: root
     readonly property string home: Quickshell.env("HOME")
     readonly property string configDir: Quickshell.env("XDG_CONFIG_HOME") || home + "/.config"
@@ -385,8 +385,6 @@ ShellRoot {
     }
 
     function iconSource(name) { return name ? Quickshell.iconPath(name, true) || Quickshell.iconPath(DesktopEntries.heuristicLookup(name)?.icon || "", true) : ""; }
-
-    Component.onCompleted: { const id = Quickshell.env("SEARCH_SECTION"); if (id) open(id); }
 
     IpcHandler {
         target: "search"
