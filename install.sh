@@ -374,6 +374,10 @@ run_script "Could not render the Waybar clock format" "$CONFIG_DIR/scripts/wayba
 run_script "Could not render the Waybar module modes" "$CONFIG_DIR/scripts/waybar/bar-modes.sh" --no-reload
 run_script "The Waybar workspace module did not build" "$CONFIG_DIR/scripts/waybar/build-workspaces.sh"
 
+# The login screen (SDDM only). It is tested first and SDDM keeps the old one
+# when it does not load; removing it later is remembered.
+run_script "The login screen was not installed, the one you had stays" "$CONFIG_DIR/sddm/setup-theme.sh" auto
+
 # Seed waypaper config
 if [ ! -f "$HOME/.cache/waypaper-config.ini" ]; then
     execute cp "$CONFIG_DIR/waypaper/config.ini.template" "$HOME/.cache/waypaper-config.ini"

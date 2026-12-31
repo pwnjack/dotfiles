@@ -22,10 +22,10 @@ printf '#!/bin/bash\nexit 1\n' > "$tmp/bin/hyprctl"
 chmod +x "$tmp/bin/"*
 
 setup() {
-    HOME="$tmp/home" XDG_CACHE_HOME="$tmp/home/.cache" PATH="$tmp/bin:$PATH" SUDO='' SDDM_NO_SYNC=1 \
+    HOME="$tmp/home" XDG_CACHE_HOME="$tmp/home/.cache" XDG_STATE_HOME="$tmp/state" PATH="$tmp/bin:$PATH" SUDO='' SDDM_NO_SYNC=1 \
         SDDM_THEMES="$tmp/themes" SDDM_CONF="$tmp/sddm.conf" bash "$ROOT/sddm/setup-theme.sh" "$@" 2>&1
 }
-fresh() { rm -rf "$tmp/themes" "$tmp"/sddm.conf*; mkdir -p "$tmp/themes/old"; [ "$1" = none ] || printf '%s\n' "$1" > "$tmp/sddm.conf"; }
+fresh() { rm -rf "$tmp/themes" "$tmp/state" "$tmp"/sddm.conf*; mkdir -p "$tmp/themes/old"; [ "$1" = none ] || printf '%s\n' "$1" > "$tmp/sddm.conf"; }
 theme="$tmp/themes/dotfiles-login"
 
 # Whatever the settings file looks like, the theme is chosen once, everything
@@ -62,6 +62,27 @@ Main.qml:3: TypeError: x"; do
     assert_eq "$(cat "$tmp/sddm.conf")" "$own" "...and sddm.conf is untouched"
     assert_absent "$theme" "...and nothing is installed"
 done
+# What install.sh runs: installs once, renews an outdated copy, and leaves a
+# login screen alone that was removed or replaced since.
+export SDDM_ACTIVE=/usr/lib/systemd/system/sddm.service
+fresh "$own"; SDDM_ACTIVE=/x/gdm.service setup auto >/dev/null
+assert_absent "$theme" "auto: nothing without SDDM"
+STUB_SAYS="Fallback to embedded theme" setup auto >/dev/null; assert_eq "$?" 1 "auto: a theme that does not load is a failure"
+assert_eq "$(cat "$tmp/sddm.conf")" "$own" "...and the login screen stays"
+setup auto >/dev/null
+assert_contains "$(cat "$tmp/sddm.conf")" "Current=dotfiles-login" "auto: switches to it"
+echo 'colours' > "$theme/theme.conf.user"
+assert_contains "$(setup auto)" "already current" "auto: a second run has nothing to do"
+echo old > "$theme/Main.qml"; setup auto >/dev/null
+assert_not_contains "$(cat "$theme/Main.qml")" "old" "auto: renews an outdated copy"
+sed -i 's/^Current=.*/Current=old/' "$tmp/sddm.conf"; setup auto >/dev/null
+assert_contains "$(cat "$tmp/sddm.conf")" "Current=old" "auto: another theme picked since stays"
+setup install >/dev/null; setup remove --for-now >/dev/null
+assert_contains "$(cat "$tmp/sddm.conf")" "Current=old" "remove --for-now brings the old theme back"
+setup auto >/dev/null; assert_exists "$theme/Main.qml" "...until the next auto"
+setup remove >/dev/null; setup auto >/dev/null; assert_absent "$theme" "removed for good stays removed"
+setup install >/dev/null; setup auto >/dev/null; assert_exists "$theme/Main.qml" "...until it is installed again"
+
 setup bogus >/dev/null; assert_eq "$?" 2 "an unknown word prints usage"
 
 # --- the colours -------------------------------------------------------------
