@@ -12,8 +12,9 @@ How to use it: [search.md](../features/search.md).
 
 ## It stays running
 
-Every other Quickshell surface here starts on demand and exits on close. This
-one does not, because people type straight after the shortcut. A cold start
+Every other Quickshell surface here starts on demand and exits on close, except
+the [workspace overview](workspace-overview.md). This one does not, because
+people type straight after the shortcut. A cold start
 took about 220 ms before the bar could take a key (measured with software
 rendering), and until then letters and `Enter` go to the window underneath,
 which may be a terminal. Rofi opens fast enough, but it cannot show results from

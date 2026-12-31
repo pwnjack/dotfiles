@@ -13,7 +13,7 @@
 
 ## Colours
 
-Theme colours come from the shared palette loader at launch, including `SETTINGS_ERROR` from `wal_role error` for alerts. The QML fallbacks match the loader's matugen surfaces, text, accent pair and error.
+Theme colours come from the shared palette loader at launch (`look.sh` replaces them while the panel is open, see [Desktop preview](#desktop-preview)), including `SETTINGS_ERROR` from `wal_role error` for alerts. The QML fallbacks match the loader's matugen surfaces, text, accent pair and error.
 
 A `theme-scheme`, `theme-contrast` or `theme-prefer` save or reset resolves `${XDG_CACHE_HOME:-~/.cache}/current_wallpaper` first, then runs `scripts/theming/generate-palette.sh <image>` with its default output directory and `scripts/theming/apply-wal.sh`. Only generation failure rolls the option back and regenerates the previous choice. Applying components is best effort: its failure keeps the new option and palette and the save succeeds, and the panel has no way to show a non-fatal message, so it swallows that. This bypasses `wall.sh` on purpose: its transition delay, unbounded lock wait and failure toast belong to wallpaper changes. The generator has its own bounded publication lock and a timeout for each matugen pass.
 

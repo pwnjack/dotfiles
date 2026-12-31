@@ -6,7 +6,7 @@ as before. The repo tracks symlinks to generated files, so a wallpaper change
 never dirties git. Existing theme names, CSS variables such as `--pywal-*`,
 and the Neovim plugin name are retained for compatibility.
 
-`~/.cache/wal/` contains `colors`, `roles`, `next/` (staging), `generation.log`, `wallpaper.lock`, `rofi-wallpaper.rasi`, `colors-hyprland.{conf,lua}`, `colors-rofi.rasi`, `colors-waybar.css`, `ghostty-colors`, `strata-theme.toml`, `cava-config`, `btop.theme`, `starship.toml`, `vesktop.theme.css`, `zen-userChrome.css`, `spicetify-color.ini`, `eww-colors.scss`, `colors-wal.vim` and `.eww-reload-failed`.
+`~/.cache/wal/` contains `colors`, `roles`, `next/` (staging), `generation.log`, `wallpaper.lock`, `rofi-wallpaper.rasi`, `colors-hyprland.{conf,lua}`, `colors-rofi.rasi`, `colors-waybar.css`, `ghostty-colors`, `strata-theme.toml`, `cava-config`, `btop.theme`, `starship.toml`, `vesktop.theme.css`, `zen-userChrome.css`, `spicetify-color.ini`, `eww-colors.scss`, `search.json`, `colors-wal.vim` and `.eww-reload-failed`.
 
 ## Generation and publication
 
@@ -203,7 +203,7 @@ nothing. Shared GTK definitions expose semantic surfaces, selection pairs
 and errors for SwayNC. SwayNC restyles with `swaync-client -rs`;
 Rofi's `colors-rofi.rasi` is read on every launch, so it needs no reload.
 `quickshell/apply_wal_colors.sh` renders `search.json`, which the resident search
-bar watches; the cards read the palette when they start.
+bar and workspace overview watch; the cards read the palette when they start.
 
 Four components are templated: **cava**, **Starship**, **Vesktop** and **Zen**.
 Edit their `<name>.in` files, never the rendered copy or its symlink. cava and

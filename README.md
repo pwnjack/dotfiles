@@ -13,6 +13,10 @@ notifications, terminal, lock screen and apps all re-theme themselves.
 - **[Automatic theming](docs/features/theming.md).** One palette, drawn from
   the wallpaper, colours the whole desktop, down to Neovim, Discord, Spotify
   and the browser.
+- **[One search bar](docs/features/search.md).** Apps, open windows, files, the
+  clipboard, emoji, sums and every shortcut, from `Super + Space`.
+- **[Workspace overview](docs/features/overview.md).** Hold `Super + Tab` to see every
+  window, find one by typing, and drag it to another workspace.
 - **A bar that opens up.** Click it for the
   [calendar](docs/features/calendar.md), [weather](docs/features/weather.md),
   [media](docs/features/media.md), [sound](docs/features/sound.md)
@@ -23,6 +27,8 @@ notifications, terminal, lock screen and apps all re-theme themselves.
   screen; type to filter.
 - **[Wallpaper carousel](docs/features/wallpaper-carousel.md).** Browse full-screen,
   press Enter, and the colours follow.
+- **[AI sidebar](docs/features/ai-sidebar.md).** Chat with the model you choose,
+  from a provider you have a key for or on your own computer.
 - **[Capture bar](docs/features/capture.md).** Screenshots, screen recording, and copying
   text or QR codes straight off the screen.
 - **[Checks itself](docs/maintenance.md).** `./doctor.sh` finds what is

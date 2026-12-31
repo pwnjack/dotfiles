@@ -24,7 +24,7 @@ back, close Battle.net and swap the two directory names again.
 ## Current cursor trial (2026-10-22)
 
 Battle.net currently runs from the same Lutris entry with
-`system.gamescope: false`. The launch chain is Rofi -> Lutris -> UMU/Proton ->
+`system.gamescope: false`. The launch chain is the search bar -> Lutris -> UMU/Proton ->
 Battle.net -> WoW. Only that toggle was changed; the prefix, runner,
 environment, and stored Gamescope flags and resolutions were retained.
 An exact machine-local copy of the Lutris YAML was saved before the trial;
@@ -47,7 +47,7 @@ describe the Gamescope-free path as fully verified for gameplay yet.
 
 ## Previous Gamescope baseline (2026-09-12)
 
-Launch **Battle.net from Rofi**: the entry is Lutris's own desktop file
+Launch **Battle.net from the search bar** (Rofi at the time): the entry is Lutris's own desktop file
 (`~/.local/share/applications/net.lutris.battlenet-3.desktop`, machine-local),
 which runs `env LUTRIS_SKIP_INIT=1 lutris lutris:rungameid/3`. Lutris stays the
 primary launcher because its cursor behaviour is better than Faugus's here; a
