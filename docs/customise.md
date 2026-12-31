@@ -136,16 +136,23 @@ nano ~/.config/.env    # fill in your keys
 
 ### Supported keys
 
-- `GEMINI_API_KEY` - Google Gemini (aichat's default model)
+- `GEMINI_API_KEY` - Google Gemini (the AI sidebar's and aichat's default)
 - `OPENAI_API_KEY` - OpenAI/ChatGPT (optional)
 - `ANTHROPIC_API_KEY` - Claude (optional)
 - `GROQ_API_KEY` - Groq (optional)
 - `MISTRAL_API_KEY` - Mistral (optional)
+- `XAI_API_KEY` - xAI (optional)
+- `DEEPSEEK_API_KEY` - DeepSeek (optional)
+- `OPENROUTER_API_KEY` - OpenRouter (optional)
+
+`LOCAL_BASE_URL` is the address of an AI server of your own, and
+`OLLAMA_BASE_URL` replaces Ollama's if it is not on this computer (see
+[AI sidebar](features/ai-sidebar.md#models)).
 
 The `.env` file is loaded by:
 
 - Fish, on startup
-- the AI sidebar launcher (`scripts/hyprland/launch-chatbox.sh`, `Super + A`)
+- the [AI sidebar](features/ai-sidebar.md) (`Super + A`), each time it asks
 
 ### Security
 

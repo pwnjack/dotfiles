@@ -35,12 +35,6 @@ off after an hour (the Power page changes both). For five seconds after an idle
 lock, a key press or a mouse move dismisses it without a password; `Super + L`,
 the power menu and suspend ask at once.
 
-## AI sidebar
-
-The **AI sidebar** (`Super + A`) opens aichat in a narrow Ghostty window on its
-own special workspace; its API key comes from `~/.config/.env` (see
-[API keys](../customise.md#api-keys-and-environment-variables)).
-
 ## The bar
 
 `Super + Shift + B` reloads Waybar (and starts it if it is not running);

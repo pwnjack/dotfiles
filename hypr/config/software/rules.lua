@@ -54,22 +54,6 @@ hl.window_rule({
 hl.window_rule({ name = "float-portal-picker", match = { class = "^(xdg-desktop-portal-gtk)$" }, float = true })
 hl.window_rule({ name = "float-strata-picker", match = { class = "^(io\\.github\\.lgse\\.Strata\\.FileChooser)$" }, float = true })
 
--- AI sidebar (Super+A). scripts/hyprland/launch-chatbox.sh starts it with this
--- class; matching the class rather than the title is what lets size and move
--- apply, because the window opens titled "Ghostty" and only later becomes
--- "aichat".
-hl.window_rule({
-    name = "ai-sidebar",
-    match = { class = "^(aichat[.]sidebar)$" },
-    float = true,
-    workspace = "special:aichat",
-    -- Expressions, not percentages: with size "800 95%" and move "100%-810 2.5%"
-    -- the window opened at the default size, centred, with no config error.
-    size = "800 monitor_h-20",
-    move = "monitor_w-810 10",
-    dim_around = true,
-})
-
 -- Browser picture-in-picture
 hl.window_rule({
     name = "picture-in-picture",
@@ -134,8 +118,11 @@ layer("blur-settings-panel", "^(settings-panel)$", { blur = true, ignore_alpha =
 for _, name in ipairs({
     "wallpaper-carousel", "keybinds-overlay", "updates-popover", "capture-bar",
     "calendar-card", "media-popover", "sound-popover", "weather-popover",
+    "ai-chat",
 }) do
     layer("blur-" .. name, "^(" .. name .. ")$", { blur = true, ignore_alpha = 0.1, xray = false })
 end
 -- No close animation: the strip must be gone from the screen before its capture starts.
 layer("noanim-capture-bar", "^(capture-bar)$", { no_anim = true })
+-- The same for the AI sidebar's "Ask about part of the screen"; it slides by itself.
+layer("noanim-ai-chat", "^(ai-chat)$", { no_anim = true })

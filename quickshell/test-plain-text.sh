@@ -14,7 +14,7 @@ here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 . "$here/../scripts/lib/assert.sh"
 
 fields='modelData\.(title|location|ssid|name)|e(vent)?\.title|(app|device|calendar)\.(name|label|title)|route\.label'
-fields+='|info\.(title|artist|album|place)|displayText|addError|soundError|controller\.(problem|status)|\.reason|model\.(error|account)'
+fields+='|entry\.(name|text)|controller\.(failure|hint|title)|hoveredLink|row\.modelData|info\.(title|artist|album|place)|displayText|addError|soundError|controller\.(problem|status)|\.reason|model\.(error|account)'
 # unmarked <file> -- the lines of <file> that draw an outside field with no
 # textFormat in the same element.
 unmarked() {
@@ -40,7 +40,7 @@ for file in "$here"/*/*.qml; do
     [ -L "$file" ] && continue
     assert_eq "$(unmarked "$file")" "" "${file#"$here"/}: outside text is plain"
 done
-styled=$(grep -l 'Text\.\(StyledText\|RichText\|MarkdownText\)' "$here"/*/*.qml | sed "s|^$here/||" | sort | tr '\n' ' ')
-assert_eq "$styled" "keybinds-overlay/SectionBlock.qml updates/SummaryView.qml " "only the two known elements draw markup"
+styled=$(grep -l '\(Text\|TextEdit\)\.\(StyledText\|RichText\|MarkdownText\)' "$here"/*/*.qml | sed "s|^$here/||" | sort | tr '\n' ' ')
+assert_eq "$styled" "ai-chat/Prose.qml keybinds-overlay/SectionBlock.qml updates/SummaryView.qml " "only the three known elements draw markup"
 
 test_summary plain-text

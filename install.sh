@@ -164,13 +164,15 @@ PACKAGES=(
     # Script dependencies. base brings neither diffutils (cmp) nor less,
     # the pager of git, delta and bat
     "diffutils" "less" "jq" "ffmpeg" "inotify-tools" "zoxide" "git-delta" "aichat" "shellcheck"
-    # Palette tests render a real image (scripts/theming/test)
+    # Palette tests render a real image (scripts/theming/test); the AI sidebar
+    # shrinks the pictures you attach
     "imagemagick"
     # SpotX repacks Spotify's xpui.spa (scripts/spotify/launch.sh)
     "zip" "unzip"
     # Native Waybar workspace module (scripts/waybar/build-workspaces.sh)
     "gcc" "make" "pkgconf" "gtk3" "json-glib"
-    # Isolated deployment/hook fixtures, panel persistence tests and the settings overlay (scripts/state)
+    # Isolated deployment/hook fixtures, panel persistence tests, the settings overlay
+    # (scripts/state) and the AI sidebar (scripts/ai-chat)
     "python" "nodejs" "gjs"
     # Fonts (configs default to FiraCode Nerd Font)
     "ttf-firacode-nerd" "ttf-cascadia-mono-nerd" "ttf-nerd-fonts-symbols"

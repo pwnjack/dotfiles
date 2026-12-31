@@ -54,6 +54,7 @@ Doc named per item is in `docs/internals/`.
 - **Sound popover** (Waybar's volume icon): `quickshell/sound/`, started by `scripts/hyprland/sound-popover.sh`. `model.mjs` decides everything and the QML only draws it; `scripts/sound/sound.sh` is the only thing that moves a stream (`pactl move-sink-input`) or reads pins (`pw-metadata`). Streams are addressed by `object.serial`, never by the reused object id. Device names and hidden devices are the panel's untracked `options/sound-*`. SwayNC has no volume widget. `sound-popover.md`.
 - **Calendar** (Super+Shift+E): `scripts/calendar/sync.sh` is the normal path to iCloud (`setup.sh --sign-in` and `writable.sh` are the exceptions) and `cal.sh` the only khal reader and writer (edits via `ics-edit.py`, adds via `khal import`, never `khal new`). Passwords live only in the keyring and reach tools on stdin, never argv. `options/calendar-*` is untracked. `calendar.md`.
 - **Capture bar** (Super+Shift+S / Super+Shift+R): `quickshell/capture/`. `scripts/capture/record.sh` is the only driver of gpu-screen-recorder, `scripts/hyprland/screenshot.sh` the only screenshot command, `scripts/hyprland/lock.sh` the only lock path (locks first, then stops any recording). `capture-bar.md`.
+- **AI sidebar** (Super+A): `quickshell/ai-chat/`, started by `scripts/hyprland/ai-chat.sh`. `scripts/ai-chat/chat.mjs` is the only thing that reaches an AI service, reads a key or touches a saved chat; it takes JSON on stdin, never argv. A provider is one row in `providers.mjs`. `Prose.qml` is the only element that draws markup, and only what `markdown.mjs` and `highlight.mjs` escaped; a picture in a reply is a link. `ai-chat.md`.
 - **Desktop clock**: `eww/` (tracked yuck and scss) plus `scripts/desktop-clock/desktop-clock.sh`, the **only** thing that runs `eww open/close/reload`; options `desktop-clock` and `desktop-clock-font`, Appearance page. Its palette partial comes from `eww/apply_wal_colors.sh`. `desktop-clock.md`.
 - **Machine state**: settings a machine changes are not tracked. `defaults/` holds the tracked default; the live file (`options/*`, GTK and Qt settings, `mimeapps.list`, `swaync/config.json`, `hypr/hyprsunset.conf`, `btop/btop.conf`) is rendered and git-ignored; this machine's differences live in `~/.local/state/dotfiles/overrides`. `scripts/state/overlay.sh sync` harvests live edits and re-renders. To change a repo default, edit `defaults/` and commit; never track a live file. Never run the overlay scripts against the real `HOME` from a test or a worktree. `state.md`.
 - **Settings panel** (Super+I): `quickshell/settings-panel/`. `catalog.json` is the only list of settings; panel changes land in untracked state, never the repo. Panel writes reach `panel-request.sh -` on stdin, never argv. `settings-panel.md`.
@@ -76,7 +77,7 @@ Bash; check for command existence before running; read preferences from `options
 
 ### API keys
 
-`~/.config/.env` (git-ignored; template `.env.example`), loaded by Fish and `scripts/hyprland/launch-chatbox.sh`. Keys: `GEMINI_`, `OPENAI_`, `ANTHROPIC_`, `GROQ_`, `MISTRAL_API_KEY`.
+`~/.config/.env` (git-ignored; template `.env.example`), loaded by Fish and `scripts/ai-chat/chat.mjs`. Keys: `GEMINI_`, `OPENAI_`, `ANTHROPIC_`, `GROQ_`, `MISTRAL_`, `XAI_`, `DEEPSEEK_`, `OPENROUTER_API_KEY`; `<ID>_BASE_URL` replaces a provider's address.
 
 ## Core stack
 
