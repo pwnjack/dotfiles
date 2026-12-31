@@ -40,7 +40,7 @@ Item {
         property bool keepPendingOnRevert: false
         function keepDisplay() { calls = calls.concat([{op:"displayKeep"}]); }
         function revertDisplay() { if (!keepPendingOnRevert) pendingDisplay = null; calls = calls.concat([{op:"displayRevert"}]); }
-        property var catalog: ({categories: [{id:"appearance",title:"Appearance",description:"Look and feel"}, {id:"input",title:"Input",description:"Mouse and keyboard"}, {id:"monitors",title:"Displays",description:"Screens"}, {id:"network",title:"Network",description:"Connections"}, {id:"startup",title:"Startup",description:"Login"}, {id:"devices",title:"Devices",description:"Wireless peripherals"}, {id:"calendar",title:"Calendar",description:"iCloud calendars"}, {id:"sound",title:"Sound",description:"Ports and profiles",sections:[{id:"output",title:"Output",titleFrom:"sound-output"},{id:"input",title:"Input",titleFrom:"sound-input"}]}, {id:"about",title:"About this machine",placement:"footer"}], rows: [
+        property var catalog: ({categories: [{id:"appearance",title:"Appearance",description:"Look and feel"}, {id:"input",title:"Input",description:"Mouse and keyboard",icon:"f030c",keywords:["trackpad"]}, {id:"monitors",title:"Displays",description:"Screens"}, {id:"network",title:"Network",description:"Connections"}, {id:"startup",title:"Startup",description:"Login"}, {id:"devices",title:"Devices",description:"Wireless peripherals"}, {id:"calendar",title:"Calendar",description:"iCloud calendars"}, {id:"sound",title:"Sound",description:"Ports and profiles",sections:[{id:"output",title:"Output",titleFrom:"sound-output"},{id:"input",title:"Input",titleFrom:"sound-input"}]}, {id:"about",title:"About this machine",placement:"footer"}], rows: [
             {id:"blur",category:"appearance",title:"Blur",description:"Frosted glass",kind:"toggle"},
             {id:"size",category:"appearance",title:"Size",description:"Radius",kind:"slider",min:1,max:20,step:1},
             {id:"font",category:"appearance",title:"Font",description:"Main font",kind:"text"},
@@ -52,12 +52,14 @@ Item {
             {id:"idle",category:"input",title:"Idle",description:"Hide",kind:"slider",min:0,max:30,step:1,format:"seconds",zeroLabel:"Never"},
             {id:"mic",category:"input",title:"Mic",description:"Level",kind:"slider",min:0,max:100,step:1,format:"percent"},
             {id:"speed",category:"input",title:"Speed",description:"Animation speed",kind:"slider",min:1,max:10,step:1,ends:["Slow","Fast"],invert:true,dependsOn:"ntp"},
+            {id:"side",category:"input",title:"Side",description:"",kind:"select",control:"segments",items:[{label:"Left",value:"left"},{label:"Right",value:"right"}]},
+            {id:"lock",category:"input",title:"Lock after",description:"",kind:"slider",min:0,max:7200,step:60,format:"duration",stops:[0,300,600],zeroLabel:"Never"},
             {id:"network.wifi",category:"network",title:"Wi-Fi",description:"Radio",kind:"toggle",inView:true},
             {id:"opt-lock",category:"startup",title:"Lock",description:"Lock on autologin",kind:"toggle"},
             {id:"sound.output-port",category:"sound",section:"output",title:"Port",description:"Connector",kind:"toggle"},
             {id:"sound.input-port",category:"sound",section:"input",title:"Port",description:"Connector",kind:"toggle"}
         ]})
-        property var values: ({blur:{value:true,reset:true},size:{value:4},font:{value:"Sans"},nickname:{value:"Bob"},theme:{value:"B",choices:[{label:"A",value:"A"},{label:"B",value:"B"}]},focus:{value:"1"},zone:{value:"Europe/Rome",choices:Array.from({length:30},(_,i)=>i===7?{label:"Europe / Rome",value:"Europe/Rome"}:i===8?{label:"New York",value:"America/New_York"}:{label:"Zone "+i,value:"Z"+i})},ntp:{value:true,note:"Synchronized with a time server"},idle:{value:0},mic:{value:62},speed:{value:3},"network.wifi":{value:true},"opt-lock":{value:false}})
+        property var values: ({blur:{value:true,reset:true},size:{value:4},font:{value:"Sans"},nickname:{value:"Bob"},theme:{value:"B",choices:[{label:"A",value:"A"},{label:"B",value:"B"}]},focus:{value:"1"},zone:{value:"Europe/Rome",choices:Array.from({length:30},(_,i)=>i===7?{label:"Europe / Rome",value:"Europe/Rome"}:i===8?{label:"New York",value:"America/New_York"}:{label:"Zone "+i,value:"Z"+i})},ntp:{value:true,note:"Synchronized with a time server"},idle:{value:0},mic:{value:62},speed:{value:3},"network.wifi":{value:true},"opt-lock":{value:false},side:{value:"left"},lock:{value:420}})
         readonly property var visibleRows: catalog.rows.filter(row => query ? row.title.toLowerCase().includes(query.toLowerCase()) : row.category === category && !row.inView)
         function close() { closed = true; }
         function select(id) { query = ""; category = id; }
@@ -93,7 +95,8 @@ Item {
                 {id:"1-8",name:"CX 2.4G Wireless Receiver",kind:"keyboard",percent:null,level:null,charging:false,state:"receiver",alert:"none"}];
             controller.select("devices"); wait(20);
             compare(findChild(view,"device-gip0.0-value").text,"Critical");
-            compare(findChild(view,"device-hidpp_battery_0-state").text,"Asleep · last 36%");
+            compare(findChild(view,"device-hidpp_battery_0-state").text,"Asleep · last reading");
+            compare(findChild(view,"device-hidpp_battery_0-value").text,"36 %");
             compare(findChild(view,"device-1-8-value").text,"No battery info");
             compare(findChild(view,"device-1-8-state").text,"Connected");
             compare(findChild(view,"device-gip0.0-icon").text.codePointAt(0),0xf0297);
@@ -287,9 +290,11 @@ Item {
             controller.select("sound"); wait(20);
             verify(findChild(view,"soundView").visible);
             compare(findChild(view,"soundTag-alsa_output.hdmi").text, "Speaker");
-            compare(findChild(view,"soundTag-virtual_surround").text, "Virtual");
-            compare(findChild(view,"soundTag-alsa_input.usb").text, "Mic");
-            compare(findChild(view,"soundName-alsa_output.hdmi").placeholderText, "HDMI");
+            compare(findChild(view,"soundTag-virtual_surround").text, "Virtual · In use, so always shown");
+            compare(findChild(view,"soundTag-alsa_input.usb").text, "Mic · In use, so always shown");
+            compare(findChild(view,"soundLabel-alsa_output.hdmi").text, "HDMI");
+            compare(findChild(view,"soundLabel-alsa_input.usb").text, "Headset mic");
+            compare(findChild(view,"soundName-alsa_output.hdmi").text, "");
             compare(findChild(view,"soundName-alsa_input.usb").text, "Headset mic");
             verify(findChild(view,"show-alsa_output.hdmi").enabled);
             verify(!findChild(view,"show-virtual_surround").enabled, "the default output stays shown");
@@ -385,7 +390,7 @@ Item {
             controller.loaded = true; controller.loading = false;
             controller.pendingDisplay = null; controller.monitors = []; controller.stagedDisplays = ({}); controller.keepPendingOnRevert = false;
             controller.network = null; controller.startup = null; controller.devices = null; controller.about = null; controller.calendar = null; controller.sound = null; controller.soundError = "";
-            controller.values = ({blur:{value:true,reset:true},size:{value:4},font:{value:"Sans"},nickname:{value:"Bob"},theme:{value:"B",choices:[{label:"A",value:"A"},{label:"B",value:"B"}]},focus:{value:"1"},zone:{value:"Europe/Rome",choices:Array.from({length:30},(_,i)=>i===7?{label:"Europe / Rome",value:"Europe/Rome"}:i===8?{label:"New York",value:"America/New_York"}:{label:"Zone "+i,value:"Z"+i})},ntp:{value:true,note:"Synchronized with a time server"},idle:{value:0},mic:{value:62},speed:{value:3},"network.wifi":{value:true},"opt-lock":{value:false}});
+            controller.values = ({blur:{value:true,reset:true},size:{value:4},font:{value:"Sans"},nickname:{value:"Bob"},theme:{value:"B",choices:[{label:"A",value:"A"},{label:"B",value:"B"}]},focus:{value:"1"},zone:{value:"Europe/Rome",choices:Array.from({length:30},(_,i)=>i===7?{label:"Europe / Rome",value:"Europe/Rome"}:i===8?{label:"New York",value:"America/New_York"}:{label:"Zone "+i,value:"Z"+i})},ntp:{value:true,note:"Synchronized with a time server"},idle:{value:0},mic:{value:62},speed:{value:3},"network.wifi":{value:true},"opt-lock":{value:false},side:{value:"left"},lock:{value:420}});
             view.forceActiveFocus();
             findChild(view,"settingsScroll").contentItem.contentY = 0;
             renderFrame(view);
@@ -487,7 +492,61 @@ Item {
         }
         function test_escape_from_search() {
             findChild(view,"settingsSearch").forceActiveFocus();
+            controller.query = "blur"; wait(20);
+            keyClick(Qt.Key_Escape);
+            compare(controller.query,""); compare(controller.closed,false,"Escape leaves the search first");
             keyClick(Qt.Key_Escape); compare(controller.closed,true);
+        }
+        function test_search_clear_button() {
+            const clear = findChild(view,"clearSearch");
+            verify(!clear.visible);
+            controller.query = "blur"; renderFrame(view);
+            verify(clear.visible);
+            mouseClick(clear);
+            compare(controller.query,"");
+            verify(findChild(view,"settingsSearch").activeFocus);
+        }
+        function test_search_finds_pages() {
+            controller.query = "trackpad"; wait(20);
+            verify(findChild(view,"foundPages").visible);
+            verify(!findChild(view,"noSettingsMatch").visible, "a page is a result too");
+            mouseClick(findChild(view,"page-input"));
+            compare(controller.category,"input"); compare(controller.query,"");
+            controller.select("appearance"); controller.query = "trackpad"; wait(20);
+            findChild(view,"settingsSearch").forceActiveFocus();
+            keyClick(Qt.Key_Return);
+            compare(controller.category,"input", "Return opens the first page found");
+        }
+        function test_problem_can_be_dismissed() {
+            controller.problem = "It broke"; renderFrame(view);
+            mouseClick(findChild(view,"dismissProblem"));
+            compare(controller.problem,"");
+        }
+        function test_segments_pick_once() {
+            controller.select("input"); wait(20);
+            const left = findChild(view,"segment-side-left"), right = findChild(view,"segment-side-right");
+            left.clicked(); compare(controller.calls.length,0,"the current choice writes nothing");
+            right.clicked();
+            compare(controller.calls,[{id:"side",value:"right"}]);
+            verify(right.current, "drawn as picked while the save runs");
+            // A failed save re-reads the old value: the segments must go back to it.
+            controller.values = Object.assign({}, controller.values, {side:{value:"left"}}); wait(20);
+            verify(findChild(view,"segment-side-left").current);
+        }
+        function test_stops_list_times_in_words() {
+            controller.select("input"); wait(20);
+            const combo = findChild(view,"select-lock");
+            compare(combo.displayText,"7 min");
+            compare(combo.choices.map(c => c.label),["5 min","7 min","10 min","Never"]);
+            combo.activated(0);
+            compare(controller.calls,[{id:"lock",value:300}]);
+        }
+        function test_dropdown_ticks_the_current_choice() {
+            const combo = findChild(view,"select-theme");
+            combo.popup.open(); wait(50);
+            verify(findChild(combo.popup.contentItem,"current-theme-B").visible);
+            verify(!findChild(combo.popup.contentItem,"current-theme-A").visible);
+            combo.popup.close();
         }
         function test_outside_closes_inside_does_not() {
             mouseClick(view,640,95); compare(controller.closed,false);
@@ -927,6 +986,13 @@ Item {
             openNetwork();
             verify(findChild(view, "forget-Home"));
             verify(!findChild(view, "forget-Cafe"));
+            const before = controller.calls.length;
+            mouseClick(findChild(view, "forget-Home"));
+            compare(controller.calls.length, before, "the first press only asks");
+            compare(findChild(view, "forget-Home").text, "Confirm");
+            // A live read rebuilds the rows; the question must survive it.
+            controller.network = JSON.parse(JSON.stringify(controller.network)); renderFrame(view);
+            compare(findChild(view, "forget-Home").text, "Confirm");
             mouseClick(findChild(view, "forget-Home"));
             compare(controller.calls[controller.calls.length - 1], {op: "wifiForget", ssid: "Home"});
         }

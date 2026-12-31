@@ -226,6 +226,12 @@ const enumerators = {
     "icon-themes": () => themeNames(themeDirs("icons"), hasIcons),
     "cursor-themes": () => themeNames(themeDirs("icons"), dir => exists(`${dir}/cursors`)),
     "kvantum-themes": () => themeNames(kvantumDirs, dir => exists(`${dir}/${dir.split("/").pop()}.kvconfig`)),
+    // Family names only: fontconfig also lists each weight as its own family after a comma.
+    fonts: async (row, knownCurrent, once) => {
+        const names = await once("fonts", async () => (await execAsync(["fc-list", ":", "family"])).split("\n").map(line => line.split(",")[0].trim()).filter(Boolean))
+        const current = knownCurrent === undefined ? (exists(optionPath(row.key)) ? readOption(row.key) : "") : knownCurrent
+        return [...new Set(current ? names.concat(current) : names)].sort((a, b) => a.localeCompare(b)).map(name => ({ label: name, value: name }))
+    },
     applications: async (row, knownCurrent) => {
         const apps = Gio.AppInfo.get_all_for_type(row.mimes[0]).map(app => ({ label: app.get_name(), value: app.get_id() }))
         const current = knownCurrent === undefined ? await mimeDefault(row.mimes[0]) : knownCurrent
@@ -710,10 +716,6 @@ const checks = {
         const known = await xkbList("list-x11-keymap-options")
         for (const option of value.split(",")) if (!known.includes(option)) throw new Error(`Unknown keyboard option ${option}`)
     },
-    font: async value => {
-        const families = (await execAsync(["fc-list", ":", "family"])).split("\n").flatMap(line => line.split(",")).map(name => name.trim())
-        if (!families.includes(value)) throw new Error(`No installed font is named ${value}`)
-    },
     command: value => {
         const program = value.split(/\s+/)[0]
         if (!GLib.find_program_in_path(program)) throw new Error(`${program} is not installed`)
@@ -723,7 +725,7 @@ async function validate(row, value, once = onceCache()) {
     if (row.kind === "toggle" && typeof value !== "boolean") throw new Error("Expected an on/off value")
     if (row.kind === "slider" && (typeof value !== "number" || !Number.isFinite(value) || value < row.min || value > row.max)) throw new Error("Value is outside this setting's range")
     if (row.kind === "slider" && row.step >= 1 && !Number.isInteger(value)) throw new Error("Expected a whole number")
-    if (row.kind === "select" && !(await choicesFor(row, undefined, once)).some(item => item.value === value)) throw new Error("Unknown choice")
+    if (row.kind === "select" && !(await choicesFor(row, undefined, once)).some(item => item.value === value)) throw new Error(row.choices === "fonts" ? `No installed font is named ${value}` : "Unknown choice")
     if (row.kind === "text") {
         if (typeof value !== "string" || /[\n\r\0]/.test(value) || value.length > 512) throw new Error("Enter a single-line value")
         if (!value.trim() && !row.optional) throw new Error("Enter a nonempty single-line value")

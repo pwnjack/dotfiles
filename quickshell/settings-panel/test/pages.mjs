@@ -80,4 +80,33 @@ const footer = {id:'about',title:'About',group:'system',placement:'footer',secti
 assert.deepEqual(pages.navEntries([categories[0], footer, categories[1], categories[2]]).map(c => [c.id,c.gapBefore]), [['a',false],['b',false],['c',true]])
 assert.deepEqual(pages.validateCatalog({categories:[footer],rows:[]}),[])
 assert.match(pages.validateCatalog({categories:[{...footer,placement:'header'}],rows:[]}).join('\n'),/placement/)
+// Every value carries its unit, and times of day follow the clock option.
+const shown = (row, value, clock) => pages.formatValue(row, value, clock)
+assert.equal(shown({format: 'pixels'}, 10), '10 px')
+assert.equal(shown({format: 'ratio'}, 0.85), '85 %')
+assert.equal(shown({format: 'duration'}, 5400), '1 h 30 min')
+assert.equal(shown({format: 'duration', zeroLabel: 'Never'}, 0), 'Never')
+assert.equal(shown({format: 'clock'}, 1200, '24h'), '20:00')
+assert.equal(shown({format: 'clock'}, 1200, '12h'), '8:00 PM')
+assert.equal(shown({format: 'clock'}, 0, '12h'), '12:00 AM')
+assert.equal(shown({step: 1}, 8), '8')
+
+// Picked rows: a value set by hand joins the list, and Never closes it.
+const stops = {kind: 'slider', min: 0, max: 3600, step: 60, format: 'duration', zeroLabel: 'Never', stops: [0, 300, 600]}
+assert.equal(pages.isPicked(stops), true)
+assert.equal(pages.isPicked({kind: 'slider', format: 'pixels'}), false)
+assert.deepEqual(pages.stopChoices(stops, 420).map(c => c.label), ['5 min', '7 min', '10 min', 'Never'])
+assert.deepEqual(pages.stopChoices({kind: 'slider', min: 0, max: 60, step: 30, format: 'clock'}, 30, '24h').map(c => c.value), [0, 30, 60])
+assert.deepEqual(stops.stops, [0, 300, 600], 'the catalog is not edited')
+
+// Pages are found by name or keyword, every word counting.
+const named = [{id: 'net', title: 'Network', keywords: ['wifi', 'vpn']}, {id: 'snd', title: 'Sound'}]
+assert.deepEqual(pages.matchPages(named, 'WiFi').map(c => c.id), ['net'])
+assert.deepEqual(pages.matchPages(named, 'net vpn').map(c => c.id), ['net'])
+assert.deepEqual(pages.matchPages(named, 'sound vpn'), [])
+assert.deepEqual(pages.matchPages(named, '  '), [])
+
+assert.match(broken(c => { c.rows.find(r => r.id === 'c.1').format = 'furlongs' }), /unknown format/)
+assert.match(broken(c => { c.rows.find(r => r.id === 'c.1').stops = [1, 99] }), /stops/)
+assert.match(broken(c => { c.rows.find(r => r.id === 'a.1').control = 'segments' }), /segments/)
 console.log('ok: pages')

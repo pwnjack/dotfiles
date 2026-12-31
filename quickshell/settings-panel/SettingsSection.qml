@@ -3,9 +3,9 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// One subsection of a page: an uppercase caption over a rounded group of PanelRows,
+// One subsection of a page: a caption over a rounded group of PanelRows,
 // then an optional footnote. Catalog sections may carry buttons (Restart bar, Update
-// now), drawn as a trailing row inside the group.
+// now), each drawn as a last row that says what it does.
 ColumnLayout {
     id: section
     required property var theme
@@ -20,9 +20,9 @@ ColumnLayout {
     Label {
         visible: !!section.title
         textFormat: Text.PlainText
-        text: section.title.toLocaleUpperCase()
+        text: section.title
         color: section.theme.dim
-        font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 0.6
+        font.pixelSize: 12; font.weight: Font.DemiBold
         Layout.leftMargin: 14
         Accessible.role: Accessible.Heading
         Accessible.name: section.title
@@ -38,20 +38,20 @@ ColumnLayout {
             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
             spacing: 0
             ColumnLayout { id: body; Layout.fillWidth: true; spacing: 0 }
-            PanelRow {
-                visible: section.actions.length > 0
-                theme: section.theme
-                divider: body.implicitHeight > 0
-                Item { Layout.fillWidth: true }
-                Repeater {
-                    model: section.actions
-                    delegate: PanelButton {
-                        required property var modelData
-                        objectName: "sectionAction-" + modelData.action
+            Repeater {
+                model: section.actions
+                delegate: PanelRow {
+                    id: actionRow
+                    required property var modelData
+                    theme: section.theme
+                    divider: body.implicitHeight > 0
+                    RowLabel { theme: section.theme; title: actionRow.modelData.title || ""; detail: actionRow.modelData.description || "" }
+                    PanelButton {
+                        objectName: "sectionAction-" + actionRow.modelData.action
                         theme: section.theme
-                        text: modelData.label
+                        text: actionRow.modelData.label
                         enabled: section.actionsEnabled
-                        onClicked: section.triggered(modelData.action)
+                        onClicked: section.triggered(actionRow.modelData.action)
                     }
                 }
             }

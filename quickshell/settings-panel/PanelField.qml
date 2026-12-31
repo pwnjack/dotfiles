@@ -9,6 +9,8 @@ TextField {
     id: field
     required property var theme
     property bool pending: false
+    property bool dimmed: !enabled
+    opacity: dimmed ? 0.42 : 1
     implicitHeight: 28
     leftPadding: 9
     rightPadding: 9
@@ -26,6 +28,6 @@ TextField {
         radius: 7
         border.width: field.activeFocus || field.pending ? 2 : 1
         border.color: field.activeFocus || field.pending ? field.theme.accent
-            : Qt.rgba(field.theme.foreground.r, field.theme.foreground.g, field.theme.foreground.b, 0.16)
+            : Qt.rgba(field.theme.foreground.r, field.theme.foreground.g, field.theme.foreground.b, field.hovered ? 0.28 : 0.16)
     }
 }

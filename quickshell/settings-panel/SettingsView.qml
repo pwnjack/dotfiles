@@ -40,6 +40,7 @@ FocusScope {
     readonly property var page: controller.catalog.categories.find(c => c.id === controller.category)
     // The page drawn by its own view, if any; a search shows rows only.
     readonly property string customPage: !searching && Pages.CUSTOM_PAGES.includes(controller.category) ? controller.category : ""
+    readonly property var foundPages: searching ? Pages.matchPages(controller.catalog.categories, controller.query) : []
     readonly property var sections: Pages.pageSections(controller.catalog.categories, controller.visibleRows, searching)
     // A section whose catalog entry has titleFrom names the current default device: "Output · Speakers".
     // controller.sound is absent until the sound state loads, and the plain title stands in until then.
@@ -82,12 +83,14 @@ FocusScope {
         function onCategoryChanged() { scroll.contentItem.contentY = 0; pageFade.restart(); }
     }
     Timer { id: savedTimer; interval: 1500; onTriggered: view.justSaved = false }
+    // Escape steps back: out of a search first, then out of the panel.
+    function stepBack() { if (controller.query) controller.query = ""; else controller.close(); }
     function run(action) { actionsMenu.close(); controller.action(action); }
     focus: true
-    Keys.onEscapePressed: controller.close()
-    Shortcut { sequence: "Ctrl+F"; onActivated: search.forceActiveFocus() }
+    Keys.onEscapePressed: stepBack()
+    Shortcut { sequence: "Ctrl+F"; onActivated: { search.forceActiveFocus(); search.selectAll(); } }
     // While the ⋯ menu is open, Escape closes the menu (its closePolicy), not the panel.
-    Shortcut { sequence: "Escape"; enabled: !actionsMenu.visible; onActivated: view.controller.close() }
+    Shortcut { sequence: "Escape"; enabled: !actionsMenu.visible; onActivated: view.stepBack() }
     Rectangle { anchors.fill: parent; color: Qt.rgba(view.background.r, view.background.g, view.background.b, 0.24) }
     MouseArea { anchors.fill: parent; onClicked: view.controller.close() } // a11y: not a control
     Rectangle {
@@ -95,7 +98,7 @@ FocusScope {
         objectName: "settingsPanel"
         anchors.centerIn: parent
         width: Math.min(1080, parent.width - 48)
-        height: Math.min(760, parent.height - 48)
+        height: Math.min(800, parent.height - 48)
         radius: 20
         color: view.background
         border.color: view.tone(0.14)
@@ -105,6 +108,7 @@ FocusScope {
             anchors.margins: 1
             spacing: 0
             Rectangle {
+                id: sidebar
                 Layout.preferredWidth: 236
                 Layout.fillHeight: true
                 color: view.sidebar
@@ -122,7 +126,7 @@ FocusScope {
                         Layout.fillWidth: true
                         Layout.leftMargin: 4; Layout.rightMargin: 4
                         implicitHeight: 32
-                        leftPadding: 30; rightPadding: 10; topPadding: 0; bottomPadding: 0
+                        leftPadding: 30; rightPadding: text ? 32 : 10; topPadding: 0; bottomPadding: 0
                         verticalAlignment: TextInput.AlignVCenter
                         font.pixelSize: 13
                         placeholderText: "Search"
@@ -134,6 +138,20 @@ FocusScope {
                         selectedTextColor: view.accentText
                         selectByMouse: true
                         Accessible.name: "Search settings"
+                        // Return opens the first page found, as in a launcher.
+                        onAccepted: if (view.foundPages.length) view.controller.select(view.foundPages[0].id)
+                        IconButton {
+                            objectName: "clearSearch"
+                            visible: !!search.text
+                            anchors.right: parent.right; anchors.rightMargin: 5; anchors.verticalCenter: parent.verticalCenter
+                            theme: view
+                            flat: true
+                            size: 22
+                            // md-close
+                            glyph: view.glyph("f0156")
+                            label: "Clear search"
+                            onClicked: { view.controller.query = ""; search.forceActiveFocus(); }
+                        }
                         background: Rectangle {
                             color: view.raised; radius: 8
                             border.width: search.activeFocus ? 2 : 0
@@ -161,8 +179,14 @@ FocusScope {
                         clip: true
                         spacing: 2
                         boundsBehavior: Flickable.StopAtBounds
-                        // Only an overflowing list shows a bar, so hidden pages stay discoverable.
-                        ScrollBar.vertical: ScrollBar { policy: categoryList.contentHeight > categoryList.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff }
+                        // Only an overflowing list shows a bar, in the sidebar's margin rather than over the entries.
+                        ScrollBar.vertical: PanelScrollBar {
+                            theme: view
+                            parent: sidebar
+                            x: sidebar.width - width - 3
+                            y: 16 + categoryList.y
+                            height: categoryList.height
+                        }
                         model: Pages.navEntries(view.controller.catalog.categories)
                         delegate: Item {
                             id: entry
@@ -206,7 +230,7 @@ FocusScope {
                                 background: Rectangle {
                                     radius: 7
                                     color: nav.selected ? view.accent : nav.hovered ? view.tone(0.06) : "transparent"
-                                    border.width: nav.activeFocus ? 2 : 0
+                                    border.width: nav.visualFocus ? 2 : 0
                                     border.color: nav.selected ? view.accentText : view.accent
                                     Behavior on color { ColorAnimation { duration: 100 } }
                                 }
@@ -351,6 +375,15 @@ FocusScope {
                             spacing: 8
                             Text { text: view.glyph("f002a"); font.family: view.iconFont; font.pixelSize: 15; color: view.warn; Accessible.ignored: true }
                             Label { textFormat: Text.PlainText; text: view.controller.problem; color: view.foreground; wrapMode: Text.Wrap; Layout.fillWidth: true; font.pixelSize: 13; Accessible.role: Accessible.AlertMessage }
+                            IconButton {
+                                objectName: "dismissProblem"
+                                theme: view
+                                flat: true
+                                size: 22
+                                glyph: view.glyph("f0156")
+                                label: "Dismiss"
+                                onClicked: view.controller.problem = ""
+                            }
                         }
                     }
                     Rectangle {
@@ -395,6 +428,13 @@ FocusScope {
                     contentHeight: content.implicitHeight + 40
                     clip: true
                     ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                    ScrollBar.vertical: PanelScrollBar {
+                        theme: view
+                        parent: scroll
+                        x: scroll.width - width - 5
+                        y: 6
+                        height: scroll.height - 12
+                    }
                     ColumnLayout {
                         id: content
                         x: 28; y: 20
@@ -435,11 +475,31 @@ FocusScope {
                             controller: view.controller
                             theme: view
                         }
+                        SettingsSection {
+                            objectName: "foundPages"
+                            visible: view.foundPages.length > 0
+                            theme: view
+                            title: "Pages"
+                            Repeater {
+                                model: view.foundPages
+                                delegate: PageResult {
+                                    required property var modelData
+                                    required property int index
+                                    objectName: "page-" + modelData.id
+                                    theme: view
+                                    divider: index > 0
+                                    text: modelData.title
+                                    glyph: view.glyph(modelData.icon)
+                                    onClicked: view.controller.select(modelData.id)
+                                }
+                            }
+                        }
                         Label {
                             objectName: "noSettingsMatch"
                             // Never under a custom view: its rows are legitimately empty of generic controls.
-                            visible: !view.controller.loading && !view.controller.visibleRows.length && (view.searching || !view.customPage)
-                            text: "No settings match your search."
+                            visible: !view.controller.loading && !view.controller.visibleRows.length && !view.foundPages.length && (view.searching || !view.customPage)
+                            textFormat: Text.PlainText
+                            text: "Nothing matches “" + view.controller.query.trim() + "”"
                             color: view.dim; font.pixelSize: 13
                             Layout.alignment: Qt.AlignHCenter
                             Layout.topMargin: 40
@@ -488,29 +548,56 @@ FocusScope {
                         SettingsSection {
                             visible: view.customPage === "monitors"
                             theme: view
-                            title: "Display rules"
+                            title: "Advanced"
                             PanelRow {
                                 theme: view
-                                ColumnLayout {
-                                    Layout.fillWidth: true; spacing: 2
-                                    Label { text: "monitors.lua"; color: view.foreground; font.pixelSize: 13; font.weight: Font.Medium; Layout.fillWidth: true }
-                                    Label { text: "Per-machine rules written by this page, kept outside the repo"; color: view.dim; font.pixelSize: 12; wrapMode: Text.WordWrap; Layout.fillWidth: true }
-                                }
+                                RowLabel { theme: view; title: "Display file"; detail: "monitors.lua, written by this page and kept on this machine" }
                                 PanelButton { objectName: "editDisplaysFile"; theme: view; text: "Edit file"; enabled: !view.controller.pendingDisplay; onClicked: view.controller.action("displays-file") }
                             }
                             PanelRow {
                                 theme: view
                                 divider: true
-                                ColumnLayout {
-                                    Layout.fillWidth: true; spacing: 2
-                                    Label { text: "Main display"; color: view.foreground; font.pixelSize: 13; font.weight: Font.Medium; Layout.fillWidth: true }
-                                    Label { text: view.controller.mainMonitor ? "Set to " + view.controller.mainMonitor : "Automatic: the first display Hyprland reports"; color: view.dim; font.pixelSize: 12 }
-                                }
+                                RowLabel { theme: view; title: "Main display"; detail: view.controller.mainMonitor ? "Set to " + view.controller.mainMonitor : "Automatic: the first display Hyprland reports" }
                                 PanelButton { objectName: "automaticMainDisplay"; theme: view; text: "Use automatic"; enabled: !!view.controller.mainMonitor && !view.controller.busy && !view.controller.pendingDisplay; onClicked: view.controller.submit({op: "mainMonitor", value: ""}) }
                             }
                         }
                     }
                 }
+            }
+        }
+    }
+    // A page a search found: opens it, like its sidebar entry.
+    component PageResult: Button {
+        id: result
+        required property var theme
+        property bool divider: false
+        property string glyph: ""
+        Layout.fillWidth: true
+        implicitHeight: 46
+        leftPadding: 14; rightPadding: 14
+        hoverEnabled: true
+        Keys.onReturnPressed: clicked()
+        Keys.onEnterPressed: clicked()
+        contentItem: RowLayout {
+            spacing: 12
+            IconTile { theme: result.theme; glyph: result.glyph; size: 26 }
+            RowLabel { theme: result.theme; title: result.text }
+            Text {
+                // md-chevron_right
+                text: result.theme.glyph("f0142")
+                font.family: result.theme.iconFont; font.pixelSize: 16
+                color: result.theme.dim
+                Accessible.ignored: true
+            }
+        }
+        background: Item {
+            Rectangle { visible: result.divider; anchors.left: parent.left; anchors.right: parent.right; anchors.leftMargin: 14; height: 1; color: result.theme.line }
+            Rectangle {
+                anchors.fill: parent; anchors.margins: 3
+                radius: 9
+                color: result.hovered ? result.theme.tone(0.05) : "transparent"
+                border.width: result.visualFocus ? 2 : 0
+                border.color: result.theme.accent
             }
         }
     }

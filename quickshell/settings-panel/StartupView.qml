@@ -33,7 +33,7 @@ ColumnLayout {
         visible: page.ready
         theme: page.theme
         title: "Apps"
-        footer: "Changes take effect at next login."
+        footer: "Changes take effect at the next login."
         Repeater {
             model: page.ready ? page.model.apps : []
             delegate: PanelRow {
@@ -43,24 +43,26 @@ ColumnLayout {
                 objectName: "startup-" + modelData.id
                 theme: page.theme
                 divider: index > 0
-                ColumnLayout {
-                    Layout.fillWidth: true; spacing: 2
-                    Label { textFormat: Text.PlainText; text: app.modelData.name; color: page.theme.foreground; font.pixelSize: 13; font.weight: Font.Medium; elide: Text.ElideRight; Layout.fillWidth: true }
-                    Label {
-                        objectName: "startupStatus-" + app.modelData.id
-                        text: [app.modelData.scope, app.modelData.status.label,
-                            app.modelData.ignoredGnomeFlag ? "X-GNOME-Autostart-enabled has no effect under systemd" : "",
-                            app.modelData.link ? "A link; edit it by hand" : "",
-                            app.modelData.origin === "user" ? "In ~/.config/autostart" : app.modelData.origin === "override" && !app.modelData.staleOverride && app.modelData.enabled ? "Your version in ~/.config/autostart" : ""].filter(Boolean).join(" · ")
-                        color: page.theme.dim; font.pixelSize: 12; elide: Text.ElideRight; Layout.fillWidth: true
-                    }
+                RowLabel {
+                    theme: page.theme
+                    title: app.modelData.name
+                    detail: [app.modelData.scope, app.modelData.status.label,
+                        app.modelData.ignoredGnomeFlag ? "X-GNOME-Autostart-enabled has no effect under systemd" : "",
+                        app.modelData.link ? "A link; edit it by hand" : "",
+                        app.modelData.origin === "user" ? "In ~/.config/autostart" : app.modelData.origin === "override" && !app.modelData.staleOverride && app.modelData.enabled ? "Your version in ~/.config/autostart" : ""].filter(Boolean).join(" · ")
+                    detailName: "startupStatus-" + app.modelData.id
+                    clipped: true
                 }
                 Loader {
                     active: !!app.modelData.removable && !app.modelData.link
+                    visible: active
                     sourceComponent: PanelButton {
                         objectName: "startupRemove-" + app.modelData.id
                         theme: page.theme
                         text: page.confirming === app.modelData.id ? (app.modelData.origin === "override" ? "Confirm: starts again at login" : "Confirm remove") : "Remove"
+                        danger: true
+                        primary: page.confirming === app.modelData.id
+                        dimmed: false
                         enabled: !page.controller.busy
                         onClicked: {
                             if (page.confirming !== app.modelData.id) { page.confirming = app.modelData.id; confirmTimer.restart(); return }
@@ -73,10 +75,12 @@ ColumnLayout {
                 // and a link is never written through.
                 Loader {
                     active: !app.modelData.scope && !app.modelData.link
+                    visible: active
                     sourceComponent: PanelSwitch {
                         theme: page.theme
                         objectName: "startupSwitch-" + app.modelData.id
                         checked: app.modelData.enabled
+                        dimmed: false
                         enabled: !page.controller.busy
                         Accessible.name: app.modelData.name
                         onToggled: { page.confirming = ""; page.controller.submit({op: "autostart", action: checked ? "enable" : "disable", id: app.modelData.id}) }
@@ -88,7 +92,7 @@ ColumnLayout {
             visible: page.ready && page.model.available.length > 0
             theme: page.theme
             divider: page.ready && page.model.apps.length > 0
-            Label { text: "Start another app at login"; color: page.theme.foreground; font.pixelSize: 13; Layout.fillWidth: true }
+            RowLabel { theme: page.theme; title: "Start another app at login" }
             PanelCombo {
                 theme: page.theme
                 key: "startupAdd"
@@ -105,7 +109,7 @@ ColumnLayout {
         visible: page.ready
         theme: page.theme
         title: "Started by Hyprland"
-        footer: "Read from autostart.lua."
+        footer: "Part of the desktop itself, listed from autostart.lua."
         Repeater {
             model: page.ready ? page.model.session : []
             delegate: PanelRow {
@@ -113,6 +117,7 @@ ColumnLayout {
                 required property var modelData
                 required property int index
                 theme: page.theme
+                compact: true
                 divider: index > 0
                 Label {
                     objectName: "session-" + command.index
@@ -126,7 +131,7 @@ ColumnLayout {
         PanelRow {
             theme: page.theme
             divider: true
-            Item { Layout.fillWidth: true }
+            RowLabel { theme: page.theme; title: "Startup file"; detail: "Opens autostart.lua in your terminal editor" }
             PanelButton { objectName: "editAutostartLua"; theme: page.theme; text: "Edit file"; onClicked: page.controller.action("autostart-file") }
         }
     }

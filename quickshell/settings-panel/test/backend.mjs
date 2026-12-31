@@ -877,7 +877,10 @@ console.log('ok: Kvantum theme is chosen from installed themes')
 events=[]
 await assert.rejects(dispatch({op:'set',id:'appearance.font',value:'No Such Font'}),/No installed font/)
 assert.equal(events.some(e=>e[0]==='bash'),false)
-await dispatch({op:'set',id:'appearance.font',value:'FiraCode Nerd Font Med'})
+await dispatch({op:'set',id:'appearance.font',value:'Adwaita Sans'})
+assert.equal(files.get(base+'/options/font'),'Adwaita Sans\n')
+const fontRow=(await dispatch({op:'read',ids:['appearance.font']})).values?.['appearance.font']
+if (fontRow) assert.deepEqual(fontRow.choices.map(c=>c.value),['Adwaita Sans','FiraCode Nerd Font'],'one entry a family, by its first name')
 await dispatch({op:'set',id:'appearance.cursor-theme',value:'Bibata-Modern-Classic'})
 assert.match(files.get(base+'/gtk-3.0/settings.ini'),/^gtk-cursor-theme-name=Bibata-Modern-Classic$/m)
 assert.match(files.get(base+'/gtk-4.0/settings.ini'),/^gtk-cursor-theme-size=24$/m)

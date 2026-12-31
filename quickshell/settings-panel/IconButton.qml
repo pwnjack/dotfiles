@@ -11,11 +11,12 @@ Button {
     property string tip: label
     property bool active: false
     property int size: 28
+    property bool dimmed: !enabled
     implicitWidth: size
     implicitHeight: size
     padding: 0
     hoverEnabled: true
-    opacity: enabled ? 1 : 0.42
+    opacity: dimmed ? 0.42 : 1
     Accessible.name: label
     // Space activates a Button natively; Return should too.
     Keys.onReturnPressed: clicked()
@@ -32,7 +33,7 @@ Button {
         radius: width / 2
         color: button.active ? button.theme.accent : button.down ? button.theme.pressed : button.hovered ? button.theme.hover
             : button.flat ? "transparent" : button.theme.raised
-        border.width: button.activeFocus ? 2 : 0
+        border.width: button.visualFocus ? 2 : 0
         border.color: button.theme.accent
         Behavior on color { ColorAnimation { duration: 100 } }
     }

@@ -21,8 +21,8 @@ Button {
     background: Rectangle {
         radius: 10
         color: card.selected ? card.theme.accent : card.down ? card.theme.pressed : card.hovered ? card.theme.hover : card.theme.plate
-        border.width: card.activeFocus ? 2 : 1
-        border.color: card.activeFocus ? (card.selected ? card.theme.accentText : card.theme.accent) : card.theme.line
+        border.width: card.visualFocus ? 2 : 1
+        border.color: card.visualFocus ? (card.selected ? card.theme.accentText : card.theme.accent) : card.theme.line
         Behavior on color { ColorAnimation { duration: 100 } }
     }
     contentItem: RowLayout {

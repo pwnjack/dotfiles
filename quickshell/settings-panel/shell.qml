@@ -234,7 +234,7 @@ ShellRoot {
                 if (root.catalog.categories.some(c => c.id === root.initialPage)) root.category = root.initialPage;
                 root.refresh();
             }
-            catch (error) { root.problem = "Could not load settings: " + error; root.loading = false; }
+            catch (error) { root.problem = "Could not load settings: " + error.message; root.loading = false; }
         }
         onLoadFailed: { root.problem = "Could not read the settings catalog."; root.loading = false; }
     }
@@ -371,7 +371,7 @@ ShellRoot {
                 if (result.about) root.about = root.readerAboutFull ? result.about : Object.assign({}, root.about || {}, result.about);
                 root.readyMs = Date.now() - root.startedAt;
                 console.info("Settings ready in " + root.readyMs + " ms");
-            } catch (error) { root.problem = root.readError.trim() || "Could not read settings: " + error; }
+            } catch (error) { root.problem = root.readError.trim() || "Could not read settings: " + error.message; }
             root.loading = false;
             root.loaded = true;
             if (root.queue.length || root.closing) root.drain();
@@ -398,7 +398,7 @@ ShellRoot {
                 // yet, and submit() ignores requests once closing, so queue it directly.
                 if (root.closing && result.pending) { root.pendingDisplay = null; root.queue = root.queue.concat([{request: {op: "displayRevert"}, auth: false}]); }
             } catch (error) {
-                root.problem = String(error);
+                root.problem = error.message || String(error);
                 if (!root.writeReply.trim()) root.problem = root.writeError.trim() || "The settings helper stopped before confirming the change.";
                 // The polkit dialog outlives a timed-out call: stay out of its way (hidden,
                 // no keyboard grab) until the user opens the panel again.

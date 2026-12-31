@@ -28,16 +28,16 @@ Super+I and Waybar's settings button open `quickshell/settings-panel/shell.qml`.
 The panel starts a fresh process, renders its frame, then reads all settings
 asynchronously into a small session snapshot. Tab switches and search use those
 values immediately, without starting another helper. Edits refresh the snapshot;
-closing discards it, so reopening always reads current values. Escape, Close,
-clicking outside, or Super+I closes it.
+closing discards it, so reopening always reads current values. Close,
+clicking outside, or Super+I closes it; so does Escape, after it has cleared a search.
 Once pending saves finish, the process exits. Failed saves keep the error visible
 by reopening the panel. Text fields apply with Return or their Apply button, which appears while the text differs from the saved value; sliders save on release.
 
 `catalog.json` is the only list of settings, with search, editable display
 cards and per-row resets. Pages sit in five sidebar groups, and rows sit in titled sections inside each
 page, one line each: label on the left, control on the right. Reload Hyprland,
-Restart bar and Update system… live in the title bar's ⋯ menu; Restart bar also
-appears as a button in the Bar page's Layout section, and Update now in Default
+Restart bar and Update system… live in the title bar's ⋯ menu; Restart bar is
+also a row in the Bar page's Layout section, and Update system one in Default
 Apps' Launcher & updates section.
 
 ## Implementation
@@ -46,18 +46,26 @@ Apps' Launcher & updates section.
   `hardware`, `input` or `system`, in that sidebar order; the categories array
   is the sidebar order, a gap opens where the group changes, and the panel
   opens on Appearance, the top entry) and ordered `sections`
-  (`{id, title, footer?, actions?}`, where each action is `{label, action}` and
-  the action is `reload`, `waybar` or `update`). Each row names its `section`.
+  (`{id, title, footer?, actions?}`, where each action is a row,
+  `{label, action, title, description?}`, and the action is `reload`, `waybar` or `update`). Each row names its `section`.
   A slider may add `ends` (two end labels shown instead of the value) and
   `invert` (drawn mirrored, so right means faster for Hyprland's animation
   durations; stored values are unchanged). Any row may add `dependsOn`, the id
   of a toggle on the same page; the row is dimmed and disabled while that
-  toggle is off. `pages.mjs` turns the catalogue into sidebar entries and drawn
+  toggle is off. `format` names a slider's unit, and `formatValue` is the one
+  place that writes a value with it. `stops` lists a slider's useful values and
+  turns it into a dropdown (Lock after), as `"format": "clock"` does with every
+  step (Night light): dragging cannot land on ten minutes across two hours. It
+  stays a slider to the backend, so any value in range is legal and one set by
+  hand joins the list. `"control": "segments"` draws a select with two or three
+  fixed `items` side by side. `placeholder` is a text row's empty hint.
+  `pages.mjs` turns the catalogue into sidebar entries and drawn
   sections, and its `validateCatalog` enforces every rule above.
   `test/catalog.mjs` runs that check on the real file and freezes the set of
   row ids, because ids are API; `test/search.mjs` evaluates the real
   `visibleRows` binding, which the QML tests stub. Search matches section
-  titles too, and a title made plainer keeps its old wording in `keywords`.
+  titles too, and lists pages by title or category `keywords` first
+  (`matchPages`), because a page with its own view has no rows to find, and a title made plainer keeps its old wording in `keywords`.
   `backend.js` ignores all of these keys.
 - A category with `"placement": "footer"` (only `about`) has no sidebar entry;
   the account card pinned under the list opens it. The card shows the avatar
@@ -82,6 +90,13 @@ Apps' Launcher & updates section.
   rows. Reads and writes never run synchronously on the QML thread. The first
   rows appear with their real values; loading never inserts/removes a layout row.
   Dropdown popups, option rows and selection highlights use the panel palette.
+- Every page is built from the same parts: `PanelRow` (46 px, `compact` for lists
+  only read), `RowLabel` (title and quiet line), `IconTile`, and the `Panel*`
+  controls. Fields and dropdowns share a 200 px width so their edges line up.
+  A control waiting for a save is disabled but not faded (`dimmed`), so a page
+  does not blink on every change; focus rings follow `visualFocus`, so a mouse
+  click leaves none. `ConfirmButton` asks before removing; in a list that live
+  reads rebuild, the question lives on the page instead (`NetworkView.forgetting`).
 - `request.js` runs the GTK-free GJS backend for one JSON request and exits.
   `panel-request.sh` holds a lock across the complete request. Arguments stay
   argument arrays, including text containing quotes or shell metacharacters.
@@ -98,14 +113,14 @@ Apps' Launcher & updates section.
   file (see `docs/internals/state.md`).
 - Rows may declare `choices` instead of fixed `items`. An enumerator in
   `backend.js` lists what is installed now (GTK, icon, cursor and Kvantum
-  themes, power profiles, apps per MIME type); every read returns the list with
+  themes, font families from `fc-list`, power profiles, apps per MIME type); every read returns the list with
   the value and every write is validated against the same enumerator, so the
   dropdown and validation cannot disagree and no list of names is tracked.
   GTK's built-in themes (Adwaita, HighContrast, HighContrastInverse) are
   libgtk resources with no directory and are added explicitly.
 - Text rows may declare `check`: `xkb-layout`/`xkb-variant`/`xkb-options`
   (checked against `localectl list-x11-keymap-*`, because a rejected keymap
-  leaves Hyprland on the old one with only a log line), `font` (`fc-list`) and
+  leaves Hyprland on the old one with only a log line) and
   `command` (on `PATH`). `optional` rows accept an empty value; app rows with
   `reload` reload Hyprland, which reads `options/` at parse time (and exports
   `BROWSER`, `TERMINAL`, `EDITOR` and `VISUAL` from them). The File manager row
@@ -251,7 +266,7 @@ Traps:
 
 ## Startup
 
-Three sections, in this order: the catalogue's **At login** switches (Lock on autologin,
+Three sections, in this order: the catalogue's **At login** switches (Lock after automatic login,
 Random wallpaper, Proton VPN), the XDG autostart **Apps**, and **Started by Hyprland**,
 which lists what `autostart.lua` starts (parsed, read-only, with **Edit file**). The apps
 follow uwsm's generator rules (`autostart.mjs` is pure): later `Show-In` lists win, condition keys parse strictly, and `TryExec` is verbatim.
@@ -291,12 +306,12 @@ battery row), and a headset switched off behind its dongle shows "Asleep".
 ## Sound
 
 The catalogue holds three rows, all for the current default device: the output's
-Port and Profile, and the input's Port. Their section headings follow the
+Connector and Channels (port and profile in PipeWire's words), and the input's Connector. Their section headings follow the
 default (`titleFrom`: "Output · Speakers"). Choosing the device, its
 volume and mute, and per-app volume and routing belong to the sound popover on
 the bar's volume icon, which the Output section's footer says.
 
-Below those rows a Devices list names every output and input: a text field for
+Below those rows a Names & visibility list shows every output and input: a text field for
 a custom name and a switch for whether the popover shows it. Names save to
 `options/sound-names` (one `node.name`, a tab, the label per line) and hidden
 devices to `options/sound-hidden` (one `node.name` per line); both are
@@ -329,8 +344,8 @@ the option back. The calendar itself is `docs/internals/calendar.md`.
 
 One select row per Waybar module that can come and go: CPU, Memory, GPU and Disk
 (Always · Only when high · Hidden), Network (During traffic · Always · Offline only) and
-Updates (When pending · Hidden). Calendar (`bar-agenda`: Within 12 hours · Today only ·
-Next event · Hidden, default Within 12 hours) sets how far ahead the next-event pill beside
+Updates (When pending · Hidden). Next event (`bar-agenda`: Within 12 hours · Today only ·
+Always · Hidden, default Within 12 hours) sets how far ahead the next-event pill beside
 the clock looks (`scripts/waybar/agenda-bar.sh`). Each is a plain `options/bar-*` file; a
 missing or unknown value means the first choice, which is also the default, so the bar looks the same
 until something is changed. "High" is the amber threshold: 70%, disk 80%.
@@ -338,7 +353,7 @@ until something is changed. "High" is the amber threshold: 70%, disk 80%.
 
 Above them sit the Layout and Clock & workspaces sections: Position (Top · Bottom), Style
 (Floating: the inset, rounded, fully bordered bar · Docked: edge to edge, square, one border
-line facing the windows), Show on (All, or one connected output — an empty
+line facing the windows), Show on (All monitors, or one connected output — an empty
 `options/bar-output` means all, so the tracked default names no connector), Background
 opacity (0–100 %), Border, Show seconds (bar only; the lock screen keeps its hour/minute
 layout) and Workspace indicator (Dots · Numbers). Their files are `bar-position`,
@@ -391,7 +406,7 @@ Traps:
 - **Unknown values read as the default; a missing file does not.** The backend shows an
   unrecognised `bar-*` value as the row's first choice, matching the renderers. A deleted
   option file disables its row, as it does for every slider and for select and toggle rows
-  without a catalogue default (the Calendar row has one, so it reads its default), while the
+  without a catalogue default (the Next event row has one, so it reads its default), while the
   bar itself falls back to the default; the next overlay sync restores the default from
   `defaults/options/`.
 - **Blur follows the opacity.** Hyprland's `blur-waybar` rule ignores pixels at 50 % alpha

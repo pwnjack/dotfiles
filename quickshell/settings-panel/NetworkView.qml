@@ -18,6 +18,22 @@ ColumnLayout {
     // whatever the user had half-typed into the password field.
     property string pskText: ""
     property bool pskFocused: false
+    // The network whose Forget was pressed once. Kept here for the same reason.
+    property string forgetting: ""
+    Timer { interval: 5000; running: !!page.forgetting; onTriggered: page.forgetting = "" }
+    readonly property string radioLine: {
+        if (page.radio.error) return page.radio.error;
+        const wifi = page.model?.wifi;
+        if (!wifi || !wifi.available) return "No Wi-Fi adapter found";
+        if (!wifi.enabled) return "Off";
+        const current = wifi.networks.find(n => n.active) || wifi.networks.find(n => n.activating);
+        return !current ? "Not connected" : (current.active ? "Connected to " : "Connecting to ") + current.ssid;
+    }
+    function wiredLine(d) {
+        if (!d.carrier) return d.iface + " · Cable unplugged";
+        const speed = !d.speed ? "" : d.speed >= 1000 ? d.speed / 1000 + " Gb/s" : d.speed + " Mb/s";
+        return [d.iface, speed, d.ip4 || "No address"].filter(Boolean).join(" · ");
+    }
     spacing: 22
     // Nerd Font glyphs by code point: pasted private-use characters vanish. Index = bars (1-4).
     readonly property var bars: ["", String.fromCodePoint(0xF091F), String.fromCodePoint(0xF0922), String.fromCodePoint(0xF0925), String.fromCodePoint(0xF0928)]
@@ -41,13 +57,7 @@ ColumnLayout {
         title: "Wi-Fi"
         PanelRow {
             theme: page.theme
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-                Label { text: "Wi-Fi"; color: page.theme.foreground; font.pixelSize: 13; font.weight: Font.Medium; Layout.fillWidth: true }
-                Label { visible: !!page.radio.error; textFormat: Text.PlainText; text: page.radio.error || ""; color: page.theme.dim; font.pixelSize: 12; wrapMode: Text.WordWrap; Layout.fillWidth: true }
-                Label { visible: !!page.model?.running && !page.model.wifi.enabled; text: "Wi-Fi is off"; color: page.theme.dim; font.pixelSize: 12 }
-            }
+            RowLabel { theme: page.theme; title: "Wi-Fi"; detail: page.radioLine; detailName: "wifiState"; warn: !!page.radio.error }
             PanelButton { objectName: "networkEditor"; theme: page.theme; text: "Advanced…"; onClicked: page.controller.action("networkEditor") }
             PanelSwitch {
                 id: radioSwitch
@@ -56,6 +66,7 @@ ColumnLayout {
                 visible: page.radio.value !== undefined && !!page.model?.wifi?.available
                 checked: page.radio.value === true
                 enabled: !page.controller.busy
+                dimmed: false
                 Accessible.name: "Wi-Fi"
                 onToggled: page.controller.change("network.wifi", checked)
             }
@@ -67,7 +78,7 @@ ColumnLayout {
                 required property var modelData
                 readonly property bool secured: modelData.security === "psk" || modelData.security === "sae"
                 readonly property bool askPassword: page.expanded === modelData.ssid
-                readonly property string statusText: modelData.active ? "Connected" : modelData.activating ? "Connecting" : modelData.known ? "Saved" : ""
+                readonly property string statusText: modelData.active ? "Connected" : modelData.activating ? "Connecting…" : modelData.known ? "Saved" : ""
                 readonly property string accessibleName: [modelData.ssid, modelData.bars + " of 4 bars",
                     (modelData.security === "open" || modelData.security === "owe") ? "open" : "secured"].concat(statusText ? [statusText] : []).join(", ")
                 function activate() {
@@ -107,29 +118,46 @@ ColumnLayout {
                 }
                 ColumnLayout {
                     id: entryColumn
-                    anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
-                    anchors.leftMargin: 14; anchors.rightMargin: 14; anchors.topMargin: 9
+                    anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                    anchors.leftMargin: 14; anchors.rightMargin: 14
                     spacing: 8
                     RowLayout {
                         spacing: 10
-                        Label { text: page.bars[entry.modelData.bars]; color: entry.modelData.active ? page.theme.accent : page.theme.foreground; font.pixelSize: 16 }
-                        Label { text: entry.modelData.ssid; textFormat: Text.PlainText; color: page.theme.foreground; font.pixelSize: 13; font.weight: entry.modelData.active ? Font.DemiBold : Font.Normal; elide: Text.ElideRight; Layout.fillWidth: true }
-                        Label { visible: entry.modelData.security !== "open" && entry.modelData.security !== "owe"; text: page.lock; color: page.theme.dim }
-                        Label { text: entry.statusText; color: page.theme.dim; font.pixelSize: 12 }
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 28
+                        Label { text: page.bars[entry.modelData.bars]; font.family: page.theme.iconFont; color: entry.modelData.active ? page.theme.accent : page.theme.foreground; font.pixelSize: 16; Layout.preferredWidth: 20; horizontalAlignment: Text.AlignHCenter }
+                        Label { text: entry.modelData.ssid; textFormat: Text.PlainText; color: page.theme.foreground; font.pixelSize: 13; font.weight: entry.modelData.active ? Font.DemiBold : Font.Medium; elide: Text.ElideRight; Layout.fillWidth: true; Layout.maximumWidth: implicitWidth + 1 }
+                        Label { visible: entry.modelData.security !== "open" && entry.modelData.security !== "owe"; text: page.lock; font.family: page.theme.iconFont; font.pixelSize: 12; color: page.theme.dim }
+                        Item { Layout.fillWidth: true }
+                        // What a click does, shown while the pointer is on a network that takes one.
+                        Label { visible: !entry.statusText && rowArea.containsMouse && rowArea.enabled && !entry.askPassword; text: "Connect"; color: page.theme.accent; font.pixelSize: 12 }
+                        Label { visible: !!entry.statusText; text: entry.statusText; color: page.theme.dim; font.pixelSize: 12 }
                         Loader {
                             active: entry.modelData.known
+                            visible: active
                             sourceComponent: PanelButton {
                                 objectName: "forget-" + entry.modelData.ssid
-                                theme: page.theme; text: "Forget"
-                                Accessible.name: "Forget " + entry.modelData.ssid
+                                readonly property bool asked: page.forgetting === entry.modelData.ssid
+                                theme: page.theme
+                                text: asked ? "Confirm" : "Forget"
+                                danger: asked
+                                primary: asked
+                                dimmed: false
+                                Accessible.name: (asked ? "Confirm forgetting " : "Forget ") + entry.modelData.ssid
                                 enabled: !page.controller.busy
-                                onClicked: page.controller.submit({op: "wifiForget", ssid: entry.modelData.ssid})
+                                onClicked: {
+                                    // The password goes with it, so the first press only asks.
+                                    if (!asked) { page.forgetting = entry.modelData.ssid; return; }
+                                    page.forgetting = "";
+                                    page.controller.submit({op: "wifiForget", ssid: entry.modelData.ssid});
+                                }
                             }
                         }
                         Loader {
                             // A known enterprise/WEP profile activates like any saved network;
                             // Advanced… is only for one we cannot offer to connect at all.
                             active: entry.modelData.security === "unsupported" && !entry.modelData.known
+                            visible: active
                             sourceComponent: PanelButton {
                                 objectName: "advanced-" + entry.modelData.ssid
                                 theme: page.theme; text: "Advanced…"
@@ -141,7 +169,7 @@ ColumnLayout {
                     Item {
                         visible: entry.askPassword
                         Layout.fillWidth: true
-                        Layout.bottomMargin: 9
+                        Layout.bottomMargin: 5
                         implicitWidth: pskRow.implicitWidth
                         implicitHeight: pskRow.implicitHeight
                         // Swallows clicks inside the password row (including a disabled Connect
@@ -197,16 +225,7 @@ ColumnLayout {
                 required property int index
                 theme: page.theme
                 divider: index > 0
-                ColumnLayout {
-                    Layout.fillWidth: true; spacing: 2
-                    Label { text: wired.modelData.iface; color: page.theme.foreground; font.pixelSize: 13; font.weight: Font.Medium; Layout.fillWidth: true }
-                    Label {
-                        text: wired.modelData.carrier
-                            ? wired.modelData.speed + " Mb/s · " + (wired.modelData.ip4 || "no address") + (wired.modelData.gateway ? " via " + wired.modelData.gateway : "")
-                            : "Cable unplugged"
-                        color: page.theme.dim; font.pixelSize: 12; elide: Text.ElideRight; Layout.fillWidth: true
-                    }
-                }
+                RowLabel { theme: page.theme; title: "Ethernet"; detail: page.wiredLine(wired.modelData); detailName: "wired-" + wired.modelData.iface; clipped: true }
                 Label { visible: !!wired.modelData.carrier; text: "Connected"; color: page.theme.dim; font.pixelSize: 12 }
             }
         }
@@ -219,11 +238,7 @@ ColumnLayout {
         PanelRow {
             visible: !!page.model?.proton
             theme: page.theme
-            ColumnLayout {
-                Layout.fillWidth: true; spacing: 2
-                Label { text: "Proton VPN"; color: page.theme.foreground; font.pixelSize: 13; font.weight: Font.Medium; Layout.fillWidth: true }
-                Label { text: page.model?.proton?.active ? "Connected · managed in its own app" : "Managed in its own app"; color: page.theme.dim; font.pixelSize: 12; Layout.fillWidth: true }
-            }
+            RowLabel { theme: page.theme; title: "Proton VPN"; detail: page.model?.proton?.active ? "Connected, managed in its own app" : "Managed in its own app" }
             PanelButton { objectName: "protonApp"; theme: page.theme; text: "Open Proton VPN"; onClicked: page.controller.action("protonApp") }
         }
         Repeater {
@@ -234,22 +249,22 @@ ColumnLayout {
                 required property int index
                 theme: page.theme
                 divider: index > 0 || !!page.model?.proton
-                ColumnLayout {
-                    Layout.fillWidth: true; spacing: 2
-                    Label { text: vpnRow.modelData.name; textFormat: Text.PlainText; color: page.theme.foreground; font.pixelSize: 13; font.weight: Font.Medium; elide: Text.ElideRight; Layout.fillWidth: true }
-                    Label {
-                        text: vpnRow.modelData.state === "activated" ? "Connected" + (vpnRow.modelData.iface ? " on " + vpnRow.modelData.iface : "")
-                            : vpnRow.modelData.state === "activating" ? "Connecting…" : "Off"
-                        color: page.theme.dim; font.pixelSize: 12
-                    }
+                RowLabel {
+                    theme: page.theme
+                    title: vpnRow.modelData.name
+                    detail: vpnRow.modelData.state === "activated" ? "Connected" + (vpnRow.modelData.iface ? " on " + vpnRow.modelData.iface : "")
+                        : vpnRow.modelData.state === "activating" ? "Connecting…" : "Off"
+                    clipped: true
                 }
                 Loader {
                     active: vpnRow.modelData.control === "switch"
+                    visible: active
                     sourceComponent: PanelSwitch {
                         theme: page.theme
                         objectName: "vpn-" + vpnRow.modelData.uuid
                         checked: vpnRow.modelData.state !== "off"
                         enabled: !page.controller.busy
+                        dimmed: false
                         Accessible.name: vpnRow.modelData.name
                         onToggled: page.controller.submit({op: "vpn", uuid: vpnRow.modelData.uuid, active: checked})
                     }
