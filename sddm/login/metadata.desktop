@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Dotfiles login
+Description=The login screen of the Hyprland dotfiles, one with their lock screen
+Author=pwnjack
+License=MIT
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=dotfiles-login
+Theme-API=2.0
+QtVersion=6

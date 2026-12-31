@@ -13,3 +13,4 @@ decode-as-user, temporary-file and atomic-rename flow is in
 - The resolved theme and `Backgrounds` directories must be root-owned and not writable by group or others, so an unprivileged user cannot substitute either side of the rename.
 - The doctor's `check_sddm` mirrors the helper's rules (the `[Theme]` `Current` grammar and this ownership and mode test), using the effective `sudo -l` grant; a change to one lands in the other and in `scripts/doctor/test/test-sddm.sh` (the doctor) and `sddm/test-sddm.sh` (the scripts), or the doctor reports healthy while every sync fails.
 - The helper's wallpaper discovery runs as the user and duplicates `scripts/lib/wallpaper.sh` on purpose, since root must not source a user-writable file; `sddm/test-sddm-discovery.sh` pins it.
+- For the dotfiles' own login screen the helper also copies colours, fonts and clock settings from the user's cache; how, and what it lets through, is in [lock-login.md](lock-login.md#the-login-theme).

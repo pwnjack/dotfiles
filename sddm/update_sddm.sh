@@ -33,6 +33,9 @@ if [[ -L "$installed_helper" || ! -f "$installed_helper" || ! -x "$installed_hel
     exit 1
 fi
 
+# The colours of the dotfiles' own login theme go along with the wallpaper.
+bash "$script_dir/apply_wal_colors.sh" || echo "Error: could not render the login screen's colours" >&2
+
 # Passwordless sudo (configured by setup-sudo.sh)
 if sudo -n "$installed_helper" "$USER" 2>/dev/null; then
     if [[ -t 0 ]]; then

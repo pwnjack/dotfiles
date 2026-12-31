@@ -315,6 +315,24 @@ assert_eq "$CHECK_OUT" "$sddm_expected" \
 assert_eq "$DOCTOR_ERRORS" "0" "clean host records no errors"
 assert_eq "$DOCTOR_WARNINGS" "0" "clean host records no warnings"
 
+# --- the installed login theme against the repo's, link and leftovers aside --
+mkdir -p "$sddm_clean/quickshell/greet/test" "$sddm_clean/sddm/login"
+printf 'view\n' > "$sddm_clean/quickshell/greet/View.qml"
+printf 'theme\n' > "$sddm_clean/sddm/login/Main.qml"
+ln -s ../../quickshell/greet "$sddm_clean/sddm/login/greet"
+sddm_login="$sddm_clean/host/themes/dotfiles-login"
+cp -RL "$sddm_clean/sddm/login" "$sddm_login"
+rm -r "$sddm_login/greet/test"
+mkdir "$sddm_login/Backgrounds"
+printf 'colours\n' > "$sddm_login/theme.conf.user"
+run_check check_sddm
+assert_eq "$DOCTOR_WARNINGS" "0" "an installed login theme that matches the repository is healthy"
+printf 'newer view\n' > "$sddm_clean/quickshell/greet/View.qml"
+run_check check_sddm
+assert_contains "$CHECK_OUT" "installed login screen differs" "an outdated installed login theme is a WARN"
+assert_contains "$CHECK_OUT" "sddm/setup-theme.sh install" "with the command that updates it"
+assert_eq "$DOCTOR_WARNINGS" "1" "an outdated login theme records one warning"
+
 # --- doctor and root helper accept the same Current= grammar --------------
 printf '[Theme]\n  Current = other-theme  \n' > "$sddm_clean/host/sddm.conf"
 assert_eq "$(_sddm_current_theme)" "other-theme" \

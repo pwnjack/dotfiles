@@ -1,0 +1,3 @@
+# The lock screen's fingerprint check, beside the password one. Only used when
+# a finger is enrolled (fprintd-list); it can only add a way in.
+auth required pam_fprintd.so max-tries=1

@@ -14,7 +14,7 @@
 - `ci/` — `clean-install.sh`, which runs `install.sh` in a throwaway Arch container and checks the result (see [maintenance.md](../maintenance.md#checking-the-setup))
 - `upstream/` — `check-packages.sh`, which looks up every package `install.sh` asks for in the repos and the AUR, as the installer would; CI runs it weekly (see [maintenance.md](../maintenance.md#checking-the-setup))
 - `settings/` — the panel's request runner (`panel-request.sh`), default file manager, file chooser and terminal wiring (`file-manager.sh`, `file-chooser.sh`, `terminal.sh`), `gtk-defaults.sh` (GTK theme, icons and dark preference for a new account, at login), and `update.sh`, the terminal update (AUR helper from `options/aurhelper`, then Flatpak)
-- `desktop-clock/` — `desktop-clock.sh`, the only owner of the eww desktop clock (see Desktop clock)
+- `desktop-clock/` — `desktop-clock.sh`, the only owner of the desktop clock (see Desktop clock)
 - `theming/` — matugen generator (`generate-palette.sh`), JSON converter (`matugen-to-wal.sh`), readability scorer (`score-palettes.py`), fan-out driver (`apply-wal.sh`), shared palette loader (`palette.sh`) and `accent-run.sh`, which gives cmatrix and tty-clock the accent on their own terminal
 - `fonts/` — `apply-font.sh`, which writes `options/font` and `options/font-gtk` into every config that names a font and renders the font includes into `~/.local/state`, including Strata's fontconfig rule; it edits only untracked or rendered files
 - `state/` — the machine-state overlay: the engine (`overlay.mjs`), its CLI (`overlay-cli.mjs`), `overlay.sh` (`sync` and `check`, under a lock) and `derived.sh` (files computed from options); see `docs/internals/state.md`

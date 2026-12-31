@@ -137,8 +137,9 @@ package sets it; `doctor.sh` warns if it is lost). No portal dialog.
 
 The lock comes first, the save second (a failed or missing save never prevents
 the lock), so a clip may end with about a second of the lock screen. A stale
-hyprlock of the same user still counts as locked. Arguments go on to hyprlock.
-hypridle's `lock_cmd` is `lock.sh`, and `before_sleep_cmd` runs `loginctl lock-session`, so suspend saves the recording
+hyprlock of the same user still counts as locked. Which screen it shows, and how
+hyprlock backs up the new one, is in [lock-login.md](lock-login.md).
+hypridle's `lock_cmd` is `lock.sh --at-once`, and `before_sleep_cmd` runs `loginctl lock-session`, so suspend saves the recording
 too. The idle listener (`$lock_timeout`, 30 minutes by default) runs
 `lock.sh --grace 5` directly, so the same save happens, and for five seconds a
 key press or a mouse move dismisses that lock without a password. Super+L, the

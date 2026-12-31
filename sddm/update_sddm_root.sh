@@ -100,6 +100,9 @@ fi
 
 themes_to_update=("$current_theme")
 [[ "$current_theme" != "sddm-astronaut-theme" ]] && themes_to_update+=("sddm-astronaut-theme")
+# The dotfiles' own theme (setup-theme.sh) stays in step before it is chosen too.
+login_theme="dotfiles-login"
+[[ "$current_theme" != "$login_theme" ]] && themes_to_update+=("$login_theme")
 
 # root_only_dir <dir> — a directory root owns and nobody else may write to, so
 # no other user can swap its entries while root writes there.
@@ -115,6 +118,39 @@ cleanup_temporary() {
         rm -f -- "$temporary"
         temporary=""
     fi
+}
+
+# login_settings: the settings sddm/apply_wal_colors.sh rendered, as the lines of
+# a theme.conf.user. They come from a user's file and end up in a greeter that
+# runs before anyone has logged in, so each key is known here and each value has
+# to match its shape; anything else is left out and the theme's default counts.
+login_settings() {
+    local key value shape
+    echo '[General]'
+    while IFS='=' read -r key value; do
+        case "$key" in
+            background | foreground | accent | onAccent | error) shape='^#[0-9a-fA-F]{6}$' ;;
+            monoFont | clockFont) shape='^[A-Za-z0-9][A-Za-z0-9 ._+-]{0,63}$' ;;
+            clock) shape='^(12h|24h)$' ;;
+            deskClock) shape='^(enabled|disabled)$' ;;
+            scale) shape='^[0-9](\.[0-9]{1,6})?$' ;;
+            right | bottom) shape='^[0-9]{1,3}$' ;;
+            *) continue ;;
+        esac
+        [[ "$value" =~ $shape ]] && printf '%s=%s\n' "$key" "$value"
+    done
+}
+
+# install_login_settings <theme dir>. A home without the file changes nothing.
+install_login_settings() {
+    local text
+    text=$("$RUNUSER" -u "$TARGET_USER" -- timeout -k 1 5 head -c 4096 -- "$USER_HOME/.cache/wal/login.conf" 2>/dev/null | tr -d '\000') || true
+    [[ -n "$text" ]] || return 0
+    rm -f -- "$1"/.theme.conf.user.*
+    temporary=$(mktemp "$1/.theme.conf.user.XXXXXX") || return 1
+    login_settings <<< "$text" > "$temporary" && chmod 0644 -- "$temporary" &&
+        mv -f -- "$temporary" "$1/theme.conf.user" && temporary=""
+    cleanup_temporary
 }
 
 updated=false
@@ -140,6 +176,10 @@ for theme in "${themes_to_update[@]}"; do
     if [[ -z "$backgrounds_dir" ]] || ! root_only_dir "$backgrounds_dir"; then
         echo "Error: refusing SDDM theme '$theme': resolved Backgrounds directory is not root-owned or is writable by others" >&2
         continue
+    fi
+
+    if [[ "$theme" == "$login_theme" ]]; then
+        install_login_settings "$resolved_theme_dir" || echo "Error: could not update the settings of SDDM theme '$theme'" >&2
     fi
 
     destination="$backgrounds_dir/wallpaper.jpg"

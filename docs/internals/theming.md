@@ -6,7 +6,7 @@ as before. The repo tracks symlinks to generated files, so a wallpaper change
 never dirties git. Existing theme names, CSS variables such as `--pywal-*`,
 and the Neovim plugin name are retained for compatibility.
 
-`~/.cache/wal/` contains `colors`, `roles`, `next/` (staging), `generation.log`, `wallpaper.lock`, `rofi-wallpaper.rasi`, `colors-hyprland.{conf,lua}`, `colors-rofi.rasi`, `colors-waybar.css`, `ghostty-colors`, `strata-theme.toml`, `cava-config`, `btop.theme`, `starship.toml`, `vesktop.theme.css`, `zen-userChrome.css`, `spicetify-color.ini`, `eww-colors.scss`, `search.json`, `colors-wal.vim` and `.eww-reload-failed`.
+`~/.cache/wal/` contains `colors`, `roles`, `next/` (staging), `generation.log`, `wallpaper.lock`, `rofi-wallpaper.rasi`, `colors-hyprland.{conf,lua}`, `colors-rofi.rasi`, `colors-waybar.css`, `ghostty-colors`, `strata-theme.toml`, `cava-config`, `btop.theme`, `starship.toml`, `vesktop.theme.css`, `zen-userChrome.css`, `spicetify-color.ini`, `search.json`, `colors-wal.vim` and `.eww-reload-failed`.
 
 ## Generation and publication
 
@@ -274,11 +274,6 @@ alone. Private and unsynced windows retain Zen's own look. The CSS overrides
 inline gradients on `.zen-browser-generic-background`, sets the open address
 bar's `--zen-urlbar-background-base`, and pins toolbar text to dark-mode white.
 Zen reads the stylesheet at startup; a new palette appears at the next launch.
-
-**eww** renders `wal/eww-colors.scss`, imported by relative path from
-`eww/eww.scss`. It does nothing without eww and reloads a running clock through
-`scripts/desktop-clock/desktop-clock.sh` only when the colours change or the
-last reload failed. See `desktop-clock.md`.
 
 **Spotify** retains the tiny `spicetify/Themes/Pywal/` theme on its stock
 layout. `color.ini` links to `wal/spicetify-color.ini`, computed with

@@ -12,13 +12,13 @@ What the desktop is made of, and how the repository is laid out.
 | Settings panel and overlays | Quickshell (started on demand, exit when closed; the search bar and the workspace overview stay) |
 | Terminal | Ghostty (`options/terminal`) |
 | Notifications | SwayNC |
-| Lock screen | Hyprlock |
+| Lock screen | Hyprlock, or Quickshell with Hyprlock behind it (`options/quickshell-lock`) |
 | File manager | Strata / Yazi (`options/filemanager`) |
 | Browser | Zen Browser (`options/browser`) |
 | Editor | Neovim (LazyVim) |
 | Shell | Fish + Starship |
 | Colours | matugen, derived from the wallpaper |
-| Desktop clock | eww (`options/desktop-clock`) |
+| Desktop clock | Quickshell (`options/desktop-clock`) |
 
 Strata is the default file manager. `Super + E` follows `options/filemanager`,
 and so does “Show in folder” when that file manager ships a D-Bus service
@@ -40,8 +40,7 @@ that is still arriving is saved), so none keeps a UI runtime resident. The searc
 bar and the [workspace overview](workspace-overview.md) are the exceptions: they
 wait hidden, because a cold start would lose typed letters in one and show
 before the other moves ([more](search-bar.md#it-stays-running)). The desktop
-clock's eww daemon runs only while the clock is on, and the time costs no
-process per tick. The workspace dots are a native
+clock's process runs only while the clock is on, and wakes once a minute. The workspace dots are a native
 Waybar module that listens to Hyprland's event socket instead of polling.
 The media module follows playerctl's change reports. Night-light, recording,
 next-event and update modules refresh on a Waybar signal when something

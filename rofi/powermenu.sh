@@ -45,18 +45,18 @@ chosen=$({
 
 # Lock goes through lock.sh, the one lock path (it locks at once, a running
 # recording is saved by a detached stop, and it never starts a second
-# hyprlock); suspend goes through hypridle,
+# lock screen); suspend goes through hypridle,
 # whose before_sleep_cmd locks the session the same way.
 
 # hypridle is what locks before sleep, so when it is not running (it
 # crashed too often, or was stopped) the machine would wake up unlocked: lock here
-# first, then give hyprlock a moment to cover the screen. A missing hyprlock
+# first, then give the lock screen a moment to cover it. A missing one
 # never stops the suspend.
 suspend() {
     if ! pgrep -xu "$(id -u)" hypridle >/dev/null; then
-        setsid -f "$HOME/.config/scripts/hyprland/lock.sh" </dev/null >/dev/null 2>&1
+        setsid -f "$HOME/.config/scripts/hyprland/lock.sh" --at-once </dev/null >/dev/null 2>&1
         for _ in {1..20}; do
-            pgrep -xu "$(id -u)" hyprlock >/dev/null && break
+            "$HOME/.config/scripts/hyprland/lock.sh" --status && break
             sleep 0.1
         done
         sleep 0.5
