@@ -142,7 +142,7 @@ exit "${THEME_FAIL:-0}"
     print('ok: overlapping confirmations rejected while the original submission completes')
     # Real launcher against a stub IPC server: each close tears down the instance.
     executable(bins / 'qs', '''
-if [[ $* == *--daemonize* ]]; then
+if [[ $* == *--no-duplicate* ]]; then
     echo launch >> "$FIXTURE/launches"
     echo "$CAROUSEL_BACKGROUND" >> "$FIXTURE/backgrounds"
     sleep 0.1

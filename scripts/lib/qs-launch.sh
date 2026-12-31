@@ -83,13 +83,19 @@ qs_clock() {
 }
 
 qs_start() {
-    local attempt
-    qs -p "$qs_entry" --no-duplicate --daemonize >"$cache_dir/session.log" 2>&1 9>&- \
-        || qs_fail "${qs_noun^} failed to start; see $cache_dir/session.log"
+    local attempt pid
+    # Not --daemonize: it forks after Qt started its D-Bus thread, and a card
+    # that never uses D-Bus then waits for that thread for ever when it quits.
+    setsid qs -p "$qs_entry" --no-duplicate </dev/null >"$cache_dir/session.log" 2>&1 9>&- &
+    pid=$!
     # Hold the lock until IPC answers, so a quick second press closes this
     # instance instead of racing a second start.
-    for ((attempt = 0; attempt < 60; attempt++)); do
+    for ((attempt = 0; attempt < 100; attempt++)); do
         if qs_ipc ping >/dev/null 2>&1; then return 0; fi
+        if ! kill -0 "$pid" 2>/dev/null; then
+            if qs_ipc ping >/dev/null 2>&1; then return 0; fi
+            qs_fail "${qs_noun^} failed to start; see $cache_dir/session.log"
+        fi
         sleep 0.05
     done
     qs_fail "${qs_noun^} did not answer; see $cache_dir/session.log"

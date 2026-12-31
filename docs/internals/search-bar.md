@@ -4,8 +4,9 @@ How to use it: [search.md](../features/search.md).
 
 | Piece | Job |
 |---|---|
-| `scripts/hyprland/search-bar.sh [section]` | Toggles the bar; starts it when it is not running; falls back to Rofi |
-| `quickshell/search/shell.qml` | Asks the sources, runs the chosen row, owns the window |
+| `scripts/hyprland/search-bar.sh [section]` | Toggles the bar; has `resident.sh` start it when it is not running; falls back to Rofi |
+| `scripts/hyprland/resident.sh` | Starts and renews `quickshell/resident`, the hidden process of this bar and the overview |
+| `quickshell/search/SearchRoot.qml` | Asks the sources, runs the chosen row, owns the window |
 | `quickshell/search/model.mjs` | Decides everything: matching, ranking, groups, what is a sum |
 | `quickshell/search/SearchView.qml`, `ResultRow.qml` | Draw it and report keys and clicks |
 | `scripts/search/search.sh` | The only thing that runs fd, qalc, cliphist, `wl-copy` and the browser for it |
@@ -26,10 +27,16 @@ about 70 ms of letters to the window underneath, and 140 to 180 ms on the first
 opening after login (same software rendering). Measure that again before adding
 anything to the first frame.
 
-So `autostart.lua` starts it with `--warm`: no window, no timers, and no
+So `autostart.lua` starts it with `resident.sh`: no window, no timers, and no
 processor time while hidden (0 ticks over 5 s). The window exists only while the
 bar is open, and closing drops the query, the results and the clipboard text.
-The cost is memory, roughly that of one more Quickshell card left open. A press
+The cost is memory: about 100 MB for this bar and the
+[workspace overview](workspace-overview.md) together. Most of a hidden one is
+Quickshell itself, so both live in one process, `quickshell/resident`: apart
+they took 75 MB more. An opening leaves 80 MB or more behind that Qt does not
+give back, so 20 s after the last window closed the process asks
+`resident.sh renew` for a fresh one. That takes a quarter of a second of
+processor time; a press meanwhile waits for the new one. A press
 is one IPC call, made before the launcher loads anything else. A bar that
 crashed or was never started is started by the next press, so nothing
 supervises it.
@@ -86,7 +93,7 @@ Being resident, it watches what the cards read at start:
 ## Checks
 
 - `bash quickshell/search/test/run-tests.sh`, `bash scripts/search/test-search.sh`,
-  `bash scripts/hyprland/test-search-bar.sh`
-- `qs -p ~/.config/quickshell/search/shell.qml ipc call search status`: counts per
+  `bash scripts/hyprland/test-resident.sh`
+- `qs -p ~/.config/quickshell/resident/shell.qml ipc call search status`: counts per
   source and `readyMs`, the time from the call to the first frame. It never
   prints what is typed or copied.

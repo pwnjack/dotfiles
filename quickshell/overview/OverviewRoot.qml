@@ -10,11 +10,11 @@ import "model.mjs" as Model
 import "style"
 import "style/style.mjs" as Style
 
-// The workspace overview (hold Super+Tab). Started hidden at login by
-// scripts/hyprland/overview.sh and kept running, so it opens at once; its
+// The workspace overview (hold Super+Tab). Part of quickshell/resident, which
+// scripts/hyprland/resident.sh keeps running, so it opens at once; its
 // surfaces and pictures exist only while it is on screen. This file reads
 // Hyprland, takes the pictures and does what Overview.qml asks.
-ShellRoot {
+Scope {
     id: root
     readonly property string home: Quickshell.env("HOME")
     readonly property string configDir: Quickshell.env("XDG_CONFIG_HOME") || home + "/.config"
@@ -55,7 +55,7 @@ ShellRoot {
     property int readyMs: -1
     property int frames: 0
     property real slowest: 0
-    property bool previewsStopped: false
+    property bool previewsStopped: Quickshell.env("OVERVIEW_STILLS") === "1"   // a renewed process remembers
 
     // ---- opening and closing
 
@@ -172,9 +172,9 @@ ShellRoot {
         path: root.configDir + "/options/overview-live"
         watchChanges: true
         printErrors: false
-        onFileChanged: reload()
         // Switching it on again also forgets that they were too slow.
-        onLoaded: { root.livePreviews = text().trim() === "enabled"; root.previewsStopped = false; }
+        onFileChanged: { root.previewsStopped = false; reload(); }
+        onLoaded: root.livePreviews = text().trim() === "enabled"
     }
     FileView {
         path: (Quickshell.env("XDG_STATE_HOME") || root.home + "/.local/state") + "/waybar/bar.jsonc"

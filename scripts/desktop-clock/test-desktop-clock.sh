@@ -26,6 +26,7 @@ case "$1" in
     kill) rm -f "$STUB_STATE/up" ;;
     --no-duplicate)
         [ -z "${STUB_FAIL:-}" ] || { echo 'cannot load' >&2; exit 1; }
+        echo "${QT_QUICK_BACKEND:-gpu}" > "$STUB_STATE/drawn"
         touch "$STUB_STATE/up"
         # A clock that outlives the call and inherits what it was given.
         if [ -n "${STUB_LINGER:-}" ]; then sleep 3 & fi ;;
@@ -52,9 +53,10 @@ reset; opt desktop-clock enabled
 out=$(run apply)
 assert_eq "$out" "" "apply is silent on success"
 assert_exists "$state/up" "enabled: apply starts the clock"
-assert_contains "$(calls)" "-p $cfg/quickshell/desktop-clock/shell.qml --no-duplicate --daemonize" "...the one it owns"
+assert_contains "$(calls)" "-p $cfg/quickshell/desktop-clock/shell.qml --no-duplicate" "...the one it owns"
+assert_eq "$(<"$state/drawn")" software "...drawn without a graphics context"
 rm "$state/calls"; run start >/dev/null
-assert_not_contains "$(calls)" "daemonize" "a running clock is not started again"
+assert_not_contains "$(calls)" "--no-duplicate" "a running clock is not started again"
 assert_contains "$(<"$state/pkill")" "eww --config $cfg/eww" "a clock left over from the eww days is stopped"
 
 run hide >/dev/null; run show >/dev/null

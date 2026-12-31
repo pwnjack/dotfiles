@@ -32,7 +32,7 @@ cat > "$TMP/bin/qs" <<'EOF'
 printf 'qs %s mode=%s bg=%s accent=%s fg=%s ink=%s\n' "$*" "${CAPTURE_MODE-}" "${CAPTURE_BACKGROUND-}" "${CAPTURE_ACCENT-}" "${CAPTURE_FOREGROUND-}" "${CAPTURE_ON_ACCENT-}" >> "$LOG"
 case "$*" in
     *"ipc call capture toggle"*) exit 1 ;;   # nothing running yet
-    *"ipc call capture ping"*) exit 0 ;;
+    *"ipc call capture ping"*) grep -q -- --no-duplicate "$LOG"; exit ;;
 esac
 exit 0
 EOF
@@ -56,10 +56,10 @@ assert_contains "$(cat "$LOG")" "ipc call capture toggle screenshot" "screenshot
 rm -f "$LOG.recording"
 launch record
 assert_contains "$(cat "$LOG")" "ipc call capture toggle record" "asks a running strip first"
-assert_contains "$(cat "$LOG")" "--daemonize mode=record" "starts the strip on the Record tab"
+assert_contains "$(cat "$LOG")" "--no-duplicate mode=record" "starts the strip on the Record tab"
 
 case "$(cat "$LOG")" in *"record stop"*) fail "an idle record launch does not stop anything" ;; *) pass "an idle record launch does not stop anything" ;; esac
-daemon_line=$(grep -- '--daemonize' "$LOG")
+daemon_line=$(grep -- '--no-duplicate' "$LOG")
 for var in bg accent fg ink; do
     case "$daemon_line" in *" $var= "*|*" $var="|*" $var=$") fail "palette export $var reaches qs" ;; *" $var=#"*) pass "palette export $var reaches qs" ;; *) fail "palette export $var reaches qs" ;; esac
 done
