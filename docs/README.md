@@ -15,6 +15,7 @@ What each one does and how to use it.
 | Feature | Open it with |
 |---|---|
 | [Search bar](features/search.md) | `Super + Space` |
+| [Workspace overview](features/overview.md) | Hold `Super + Tab` |
 | [Automatic theming](features/theming.md) | Change the wallpaper |
 | [Wallpaper carousel](features/wallpaper-carousel.md) | `Super + Ctrl + W` |
 | [Settings panel](features/settings-panel.md) | `Super + I` |
@@ -54,6 +55,7 @@ Design notes, rules and traps, for changing the code rather than using it.
 **Other components:** [settings panel](internals/settings-panel.md) ·
 [shortcuts overlay](internals/keybinds-overlay.md) ·
 [search bar](internals/search-bar.md) ·
+[workspace overview](internals/workspace-overview.md) ·
 [wallpaper carousel](internals/wallpaper-carousel.md) ·
 [capture bar](internals/capture-bar.md) ·
 [AI sidebar](internals/ai-chat.md) ·

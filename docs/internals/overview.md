@@ -9,7 +9,7 @@ What the desktop is made of, and how the repository is laid out.
 | Window manager | Hyprland |
 | Status bar | Waybar |
 | Launcher | Quickshell search bar; Rofi for the power menu and as fallback |
-| Settings panel and overlays | Quickshell (started on demand, exit when closed; the search bar stays) |
+| Settings panel and overlays | Quickshell (started on demand, exit when closed; the search bar and the workspace overview stay) |
 | Terminal | Ghostty (`options/terminal`) |
 | Notifications | SwayNC |
 | Lock screen | Hyprlock |

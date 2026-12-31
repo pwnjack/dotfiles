@@ -29,7 +29,7 @@ assert.deepEqual(catalog.rows.map(row => row.id).sort(), ["a11y.text-scale", "a1
     "region.clock", "region.formats", "region.language", "region.ntp", "region.timezone",
     "sound.input-port", "sound.output-port", "sound.output-profile",
     "startup.autologin", "startup.protonvpn", "startup.randomwallpaper", "win.dim-inactive", "win.dim-strength",
-    "win.focus-on-activate", "win.layout", "win.preserve-split", "win.resize-border", "win.smart-split", "win.tearing",
+    "win.focus-on-activate", "win.layout", "win.overview-live", "win.preserve-split", "win.resize-border", "win.smart-split", "win.tearing",
     "win.xwayland"])
 // Hyprland animation speeds are durations: their sliders are mirrored so right means faster.
 for (const row of catalog.rows.filter(row => row.category === 'animations' && row.kind === 'slider')) {

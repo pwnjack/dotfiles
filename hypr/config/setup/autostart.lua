@@ -21,6 +21,8 @@ return function()
 
         -- The search bar waits hidden, so Super+Space opens it at once
         hl.exec_cmd("$HOME/.config/scripts/hyprland/search-bar.sh --warm")
+        -- So does the workspace overview, for a held Super+Tab
+        hl.exec_cmd("$HOME/.config/scripts/hyprland/overview.sh --warm")
 
         -- User startup script
         hl.exec_cmd("$HOME/.config/scripts/hyprland/startup.sh")

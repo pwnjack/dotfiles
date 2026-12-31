@@ -3,6 +3,7 @@
 -- comment as its human label.
 
 local workspace_step = require("config.software.workspace_step")
+local overview_tab = require("config.software.overview_tab")
 
 return function(apps)
     -- ## Applications
@@ -105,8 +106,8 @@ return function(apps)
     hl.bind("SUPER + up", hl.dsp.focus({ direction = "u" })) -- Move focus
     hl.bind("SUPER + down", hl.dsp.focus({ direction = "d" })) -- Move focus
 
-    hl.bind("SUPER + TAB", hl.dsp.window.cycle_next({ next = true })) -- Cycle to next window
-    hl.bind("SUPER + SHIFT + TAB", hl.dsp.window.cycle_next({ next = false })) -- Cycle to previous window
+    hl.bind("SUPER + TAB", overview_tab.press(false)) -- Next window (hold: overview)
+    hl.bind("SUPER + SHIFT + TAB", overview_tab.press(true)) -- Previous window (hold: overview)
 
     hl.bind("SUPER + ALT + left", hl.dsp.window.resize({ x = -50, y = 0, relative = true }), { repeating = true }) -- Resize window
     hl.bind("SUPER + ALT + right", hl.dsp.window.resize({ x = 50, y = 0, relative = true }), { repeating = true }) -- Resize window
