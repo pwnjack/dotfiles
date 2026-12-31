@@ -567,7 +567,7 @@
       "key": "desktop-clock",
       "kind": "toggle",
       "default": true,
-      "keywords": ["clock", "time", "widget", "eww", "date"]
+      "keywords": ["clock", "time", "widget", "date"]
     },
     {
       "category": "appearance",
@@ -578,7 +578,7 @@
       "key": "desktop-clock-font",
       "kind": "select",
       "default": "Adwaita Sans",
-      "keywords": ["clock", "time", "widget", "eww", "clock font"],
+      "keywords": ["clock", "time", "widget", "clock font"],
       "choices": "fonts",
       "dependsOn": "appearance.desktop-clock"
     },
@@ -1543,6 +1543,17 @@
       "format": "duration",
       "keywords": ["timeout", "idle", "hyprlock"],
       "stops": [60, 120, 180, 300, 600, 900, 1200, 1800]
+    },
+    {
+      "category": "power",
+      "section": "sleep",
+      "id": "power.quickshell-lock",
+      "title": "New lock screen",
+      "description": "Off, or if it ever fails: Hyprlock",
+      "source": "option",
+      "key": "quickshell-lock",
+      "kind": "toggle",
+      "keywords": ["lock screen", "hyprlock", "password", "on-screen keyboard", "login"]
     },
     {
       "category": "power",

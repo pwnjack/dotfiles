@@ -18,6 +18,8 @@ export const text = {
     title: 15,    // the name of a panel or of the thing it shows
     heading: 20,  // the one large line of a panel
     display: 26,  // typed text and headlines on a full-screen view
+    desktop: 80,  // the time on the wallpaper
+    clock: 168,   // and on the lock and login screens
 };
 
 // Glyphs of an icon font, and icons drawn at the same optical size.
@@ -26,6 +28,7 @@ export const icon = { small: 12, inline: 14, row: 16, large: 20, hero: 34 };
 // Milliseconds.
 export const time = {
     travel: 300,  // something moves, grows or opens
+    cross: 420,   // the clock crosses the whole screen
     settle: 500,  // windows make room; nine tenths of it is over in 160
     interrupted: 300, // a movement that starts from the middle of another
     fade: 140,    // something appears

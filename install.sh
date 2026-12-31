@@ -186,7 +186,6 @@ AUR_PACKAGES=(
     "waypaper"               # wallpaper picker (Super+Shift+W)
     "tty-clock"              # terminal toy, beside cmatrix
     "waybar-weather"
-    "eww"                    # desktop clock widget (scripts/desktop-clock)
     "bibata-cursor-theme"    # default cursor (defaults/options/cursortheme)
     "kripton-theme-git"      # default GTK theme (defaults/gtk-*/settings.ini)
 )

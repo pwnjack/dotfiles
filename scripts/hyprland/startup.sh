@@ -26,6 +26,6 @@ if [ "$(option "$HOME/.config/options/protonvpn")" = enabled ]; then
     fi
 fi
 
-# The desktop clock (eww) when options/desktop-clock says so; the script does
-# nothing without eww, and runs in the background so it never delays login.
+# The desktop clock when options/desktop-clock says so, in the background so it
+# never delays login.
 bash "$HOME/.config/scripts/desktop-clock/desktop-clock.sh" start >/dev/null 2>&1 &

@@ -30,7 +30,7 @@ suspend_with() {
     mkdir -p "$RUNNING"
     for program; do : > "$RUNNING/$program"; done
     stub "$TMP/home/.config/scripts/hyprland/lock.sh" \
-        "echo lock >> \"\$LOG\"; [ $starts = no ] || : > \"\$RUNNING/hyprlock\""
+        "[ \"\$1\" != --status ] || { [ -e \"\$RUNNING/hyprlock\" ]; exit; }; echo lock >> \"\$LOG\"; [ $starts = no ] || : > \"\$RUNNING/hyprlock\""
     HOME="$TMP/home" USER=fixture PATH="$TMP/bin:$PATH" timeout 20 bash "$TEST_DIR/powermenu.sh"
 }
 

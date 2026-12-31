@@ -25,6 +25,8 @@ a lowercase hex value and sends a notification.
 
 ## Idle lock
 
+The lock screen itself is on [its own page](lock-login.md).
+
 The **idle lock** engages after 30 minutes without input and the displays turn
 off after an hour (the Power page changes both). For five seconds after an idle
 lock, a key press or a mouse move dismisses it without a password; `Super + L`,

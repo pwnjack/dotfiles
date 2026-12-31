@@ -1,8 +1,8 @@
 # Desktop clock
 
-The **desktop clock** is an eww widget at the bottom right of the wallpaper,
-on by default when eww is installed. Switch it off, or change its font, on the
+The **desktop clock** sits at the bottom right of the wallpaper and is on by default. Switch it off, or change its font, on the
 Appearance page (`options/desktop-clock`, `options/desktop-clock-font`); it
-follows the 12 or 24 hour choice and the main display.
+follows the 12 or 24 hour choice and the main display. The clock of the new
+[lock screen](lock-login.md) grows out of it and returns to it.
 
 [How it is built](../internals/desktop-clock.md)

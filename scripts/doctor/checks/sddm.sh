@@ -239,5 +239,15 @@ check_sddm() {
         fi
     fi
 
+    # The installed copy of the dotfiles' own login theme, whether chosen or not.
+    # diff follows the repo's link to the shared view; what setup-theme.sh leaves
+    # out and what the helper writes are not differences.
+    local login_theme="$DOCTOR_SDDM_THEMES/dotfiles-login"
+    if [ -d "$login_theme" ] && [ -d "$DOCTOR_ROOT/sddm/login" ] &&
+       ! diff -rq -x test -x '*.sh' -x Backgrounds -x 'theme.conf.user' "$DOCTOR_ROOT/sddm/login" "$login_theme" >/dev/null 2>&1; then
+        warn "the installed login screen differs from the one in the repository" \
+             "run $(doctor_q "$DOCTOR_ROOT/sddm/setup-theme.sh") install"
+    fi
+
     ok_if_clean "$before" "SDDM wallpaper sync is healthy"
 }

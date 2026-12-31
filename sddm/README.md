@@ -2,6 +2,10 @@
 
 Scripts that keep the SDDM login screen background in sync with your desktop wallpaper.
 
+The dotfiles have a login screen of their own, drawn like the lock screen:
+[Lock and login screens](../docs/features/lock-login.md). The sync below serves any theme, and
+brings that one its colours as well.
+
 ## Files
 
 | File | Purpose |
@@ -9,6 +13,8 @@ Scripts that keep the SDDM login screen background in sync with your desktop wal
 | `watch_wallpaper.sh` | Watches for awww wallpaper changes (started via Hyprland autostart) |
 | `update_sddm.sh` | User-side updater; delegates to the installed root-owned helper via sudo |
 | `update_sddm_root.sh` | Tracked source for the privileged helper; decodes as the target user, then atomically installs the SDDM theme background as root |
+| `setup-theme.sh` | Previews, installs and removes the dotfiles' own login screen (`login/`) |
+| `apply_wal_colors.sh` | Renders the colours, fonts and clock that screen needs |
 | `setup-sudo.sh` | Installs or upgrades the root-owned helper and its passwordless-sudo rule |
 
 ## Setup

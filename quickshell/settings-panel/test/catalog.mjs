@@ -25,7 +25,7 @@ assert.deepEqual(catalog.rows.map(row => row.id).sort(), ["a11y.text-scale", "a1
     "mime.email", "mime.folders", "mime.images", "mime.pdf", "mime.text", "mime.video", "mime.web", "monitors.vrr",
     "network.wifi", "notif.cc-width", "notif.pos-x", "notif.pos-y", "notif.timeout", "notif.timeout-low",
     "notif.transition", "notif.width", "power.dpms", "power.dpms-key", "power.dpms-mouse", "power.lock",
-    "power.nightlight-end", "power.nightlight-start", "power.nightlight-temp", "power.profile", "power.suspend",
+    "power.nightlight-end", "power.nightlight-start", "power.nightlight-temp", "power.profile", "power.quickshell-lock", "power.suspend",
     "region.clock", "region.formats", "region.language", "region.ntp", "region.timezone",
     "sound.input-port", "sound.output-port", "sound.output-profile",
     "startup.autologin", "startup.protonvpn", "startup.randomwallpaper", "win.dim-inactive", "win.dim-strength",

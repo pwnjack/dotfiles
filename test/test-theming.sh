@@ -7,8 +7,8 @@
 # swaync re-renders Waybar's colours (tested through waybar) and reloads a live
 # daemon, so it is not run;
 # nvim renders its palette here and its reload behaviour is tested below.
-# pkill, hyprctl, spicetify, eww and nvim are stubbed so no running cava,
-# Hyprland, Spotify, eww daemon or editor is touched.
+# pkill, hyprctl, spicetify and nvim are stubbed so no running cava,
+# Hyprland, Spotify or editor is touched.
 #
 
 set -uo pipefail
@@ -19,7 +19,7 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/bin" "$tmp/cache" "$tmp/home" "$tmp/pts" "$tmp/run"
 touch "$tmp/pts/0"
 printf 'multiplexer sentinel\n' > "$tmp/pts/ptmx"
-for stub in pkill hyprctl spicetify eww nvim; do
+for stub in pkill hyprctl spicetify nvim; do
     printf '#!/bin/sh\nexit 1\n' > "$tmp/bin/$stub"
     chmod +x "$tmp/bin/$stub"
 done
@@ -40,7 +40,6 @@ declare -A outputs=(
     [vesktop]=vesktop.theme.css
     [zen]=zen-userChrome.css
     [spicetify]=spicetify-color.ini
-    [eww]=eww-colors.scss
     [nvim]=colors-wal.vim
 )
 
