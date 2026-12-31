@@ -14,7 +14,7 @@ here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 . "$here/../scripts/lib/assert.sh"
 
 fields='modelData\.(title|location|ssid|name)|e(vent)?\.title|(app|device|calendar)\.(name|label|title)|route\.label'
-fields+='|info\.(title|artist|album|place)|displayText|addError|soundError|controller\.(problem|status)|\.reason|model\.(error|account)'
+fields+='|info\.(title|artist|album|place)|displayText|addError|soundError|controller\.(problem|status)|\.reason|item\.row\.(title|detail)|preview\.text|model\.(error|account)'
 # unmarked <file> -- the lines of <file> that draw an outside field with no
 # textFormat in the same element.
 unmarked() {

@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Clipboard History
+# Clipboard History, when the search bar cannot start (search-bar.sh)
 # Pick an entry to copy it again, or clear the whole history.
 #
 # cliphist lines always start with a numeric id and a tab, so the clear entry
@@ -24,9 +24,4 @@ if [ "$chosen" = "$clear" ]; then
     exit 0
 fi
 
-# Decoded to a file first: an entry that has gone from the history, or one that
-# fails to decode, must not reach wl-copy and replace the clipboard with nothing.
-tmp=$(mktemp) || exit 1
-trap 'rm -f -- "$tmp"' EXIT
-printf '%s\n' "$chosen" | cliphist decode > "$tmp" && [ -s "$tmp" ] || exit 1
-wl-copy < "$tmp"
+printf '%s\n' "$chosen" | "$(dirname "${BASH_SOURCE[0]}")/../scripts/search/search.sh" clip-copy

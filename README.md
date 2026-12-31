@@ -71,7 +71,7 @@ you have no login manager, type `start-hyprland` in the console.
 | Keys | Does |
 |---|---|
 | `Super + Enter` | Terminal |
-| `Super + Space` | App launcher |
+| `Super + Space` | Search apps, files, windows, clipboard, and do sums |
 | `Super + Ctrl + W` | Pick a wallpaper — colours follow |
 | `Super + I` | Settings |
 | `Super + H` | Every shortcut, searchable |

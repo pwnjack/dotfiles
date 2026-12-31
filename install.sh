@@ -126,8 +126,8 @@ PACKAGES=(
     "xdg-desktop-portal-hyprland" "xdg-desktop-portal-gtk"
     # Bar, notifications, OSD, wallpaper
     "waybar" "swaync" "awww" "quickshell"
-    # Launchers and menus
-    "rofi" "rofi-emoji"
+    # Menus, and the search bar's emoji table and calculator (qalc)
+    "rofi" "rofi-emoji" "libqalculate"
     # Terminals, shell, editors
     "ghostty" "fish" "starship" "fzf" "fd" "neovim" "zed"
     # Notes, on Super+T

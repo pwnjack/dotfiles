@@ -46,6 +46,7 @@ Doc named per item is in `docs/internals/`.
 - **Session daemons**: `scripts/hyprland/respawn.sh` is the only starter of Waybar, SwayNC, hypridle, hyprsunset and the polkit agent (autostart, `waybar.sh`, the settings panel). Packaged systemd user units are not used on purpose (a crash kills their cgroup); a daemon whose package ships D-Bus activation gets a skip drop-in under `systemd/user/<unit>.d/`, like SwayNC's. `scripts.md`.
 - **Wallpaper carousel** (Super+Ctrl+W): `quickshell/wallpaper-carousel/`, applies through `carousel-apply.sh`, which runs `wall.sh` exactly once. `wallpaper-carousel.md`.
 - **Keybindings overlay** (Super+H): `quickshell/keybinds-overlay/`, read-only. `keybinds-overlay.md`.
+- **Search bar** (Super+Space; Super+C and Super+. open it on a section): `quickshell/search/`, toggled by `scripts/hyprland/search-bar.sh`. The one Quickshell surface that stays running, hidden. `model.mjs` decides everything and the QML only draws it; `scripts/search/search.sh` is the only thing that runs fd, qalc, cliphist and `wl-copy` for it, with clipboard text on stdin, never argv. Actions are the binds themselves (`run` in `keybinds-sheet.sh --json`). `search-bar.md`.
 - **Workspaces** (`waybar/workspaces/`, C): native Waybar CFFI module built by `scripts/waybar/build-workspaces.sh`; `module.c` must export all five `wbcffi_*` functions. `workspaces.md`.
 - **Update card** (`quickshell/updates/`): runs root helper `/usr/local/bin/system-update`. `update-card.md`.
 - **Bar cards** (media, sound, update, weather): one window, `quickshell/popover/BarPopover.qml` (and `Collect.qml` for the update and weather cards), reached through a tracked symlink in each card's folder because Quickshell loads QML only from a config's own folder: edit the file in `quickshell/popover/`, never the symlink. `update-card.md`.
@@ -84,7 +85,7 @@ Bash; check for command existence before running; read preferences from `options
 |------|------|
 | WM | Hyprland (Wayland) |
 | Bar | Waybar |
-| Launcher | Rofi |
+| Launcher | Quickshell search bar (Rofi: power menu, fallback) |
 | Terminal | Ghostty |
 | Notifications | SwayNC (toast + sidebar) |
 | Shell | Fish + Starship |

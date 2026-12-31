@@ -52,11 +52,11 @@ on every checkout.
 | `Super + Shift + V` | Pin window (always on top) |
 | `Super + L` | Lock screen |
 
-## Rofi Menus
+## Search & Menus
 
 | Key | Action |
 |-----|--------|
-| `Super + Space` | App launcher |
+| `Super + Space` | Search bar |
 | `Super + Shift + L` | Power menu |
 | `Super + C` | Clipboard history |
 | `Super + Shift + C` | Colour picker (copies hex) |
