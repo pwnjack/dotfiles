@@ -83,6 +83,7 @@ printf 'enabled\n' > "$cfg/defaults/options/desktop-clock"
 run start >/dev/null
 assert_exists "$state/up" "a missing live option falls back to its tracked default"
 
+run reload >/dev/null; assert_eq "$?" 0 "an eww colour script left behind by an update is not a failure"
 assert_eq "$(run bogus | cut -c1-6)" "usage:" "an unknown subcommand prints usage"
 assert_contains "$(<"$ROOT/scripts/hyprland/startup.sh")" "desktop-clock.sh\" start" "login starts the clock through its owner script"
 

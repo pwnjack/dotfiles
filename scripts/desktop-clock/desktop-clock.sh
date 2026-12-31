@@ -18,7 +18,13 @@ cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/desktop-clock"
 entry="$config_dir/quickshell/desktop-clock/shell.qml"
 
 usage() { echo "usage: ${0##*/} start|apply|hide|show" >&2; exit 2; }
-case "${1:-}" in start | apply | hide | show) ;; *) usage ;; esac
+case "${1:-}" in
+    start | apply | hide | show) ;;
+    # The eww colour script asks for this. An update of a separate copy leaves
+    # it in ~/.config, and a failure here would toast on every new wallpaper.
+    reload) exit 0 ;;
+    *) usage ;;
+esac
 command -v qs >/dev/null 2>&1 || exit 0
 
 # Fd 9 is the lock below: the clock must not inherit it, nor the caller's pipes
