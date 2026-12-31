@@ -1,4 +1,6 @@
 import QtQuick
+import "style"
+import "style/style.mjs" as Style
 
 // A card button: primary (accent), ghost (hairline) or warn (amber), with an
 // optional key hint, as in the mockup.
@@ -17,15 +19,15 @@ Rectangle {
     Accessible.onPressAction: if (enabled) clicked()
     implicitWidth: row.implicitWidth + card.px(32)
     implicitHeight: card.px(34)
-    radius: card.px(10)
+    radius: card.px(Style.radius.control)
     color: kind === "primary" ? (mouse.containsMouse ? Qt.lighter(card.accent, 1.12) : card.accent)
          : kind === "warn" ? card.warn
          : mouse.containsMouse ? Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, 0.08) : "transparent"
     border.width: kind === "ghost" ? 1 : 0
     border.color: Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, 0.18)
     scale: mouse.pressed ? 0.97 : 1
-    Behavior on scale { NumberAnimation { duration: 100 } }
-    Behavior on color { ColorAnimation { duration: 150 } }
+    Behavior on scale { Quick {} }
+    Behavior on color { Tint {} }
 
     Rectangle {
         anchors.fill: parent
@@ -45,7 +47,7 @@ Rectangle {
             text: button.text
             color: button.ink
             font.family: button.card.monoFont
-            font.pixelSize: button.card.px(13)
+            font.pixelSize: button.card.px(Style.text.body)
             font.weight: Font.Medium
         }
         // The mockup's <kbd>: muted on a ghost button, the button's ink on a filled one.
@@ -54,7 +56,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: hintText.implicitWidth + button.card.px(8)
             height: hintText.implicitHeight + button.card.px(2)
-            radius: button.card.px(4)
+            radius: button.card.px(Style.radius.mark)
             color: "transparent"
             border.width: 1
             border.color: button.kind === "ghost" ? button.card.hairline : Qt.rgba(button.ink.r, button.ink.g, button.ink.b, 0.3)
@@ -64,7 +66,7 @@ Rectangle {
                 text: button.hint
                 color: button.kind === "ghost" ? button.card.dim : button.ink
                 font.family: button.card.monoFont
-                font.pixelSize: button.card.px(10.5)
+                font.pixelSize: button.card.px(Style.text.small)
             }
         }
     }

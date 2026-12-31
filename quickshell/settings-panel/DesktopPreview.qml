@@ -1,5 +1,6 @@
 import QtQuick
 import "preview.mjs" as Preview
+import "style/style.mjs" as Style
 
 // A small desktop drawn from the settings on screen: wallpaper, bar and tiled windows. It
 // follows a slider while it is dragged, before anything is saved. One Canvas, because rounded,
@@ -20,7 +21,7 @@ Item {
     onColoursChanged: canvas.requestPaint()
     Accessible.role: Accessible.Graphic
     Accessible.name: "Preview of the desktop with these settings"
-    Rectangle { anchors.fill: parent; radius: 12; color: Qt.tint(preview.colours.accent, canvas.tint(preview.colours.background, 0.7)) }
+    Rectangle { anchors.fill: parent; radius: Style.radius.group; color: Qt.tint(preview.colours.accent, canvas.tint(preview.colours.background, 0.7)) }
     // The blur behind see-through windows, both canvases hidden under the wallpaper: the picture
     // a few pixels wide, then stretched back with its steps averaged away. A Canvas scales
     // without smoothing, and a blur effect would need a graphics card to be drawn at all.
@@ -182,6 +183,6 @@ Item {
         }
     }
     // Rounds the desktop's corners: a frame in the panel's colour, over them.
-    Rectangle { anchors.fill: parent; anchors.margins: -6; radius: 18; color: "transparent"; border.width: 6; border.color: preview.theme.background }
-    Rectangle { anchors.fill: parent; radius: 12; color: "transparent"; border.color: preview.theme.line }
+    Rectangle { anchors.fill: parent; anchors.margins: -6; radius: Style.radius.panel; color: "transparent"; border.width: 6; border.color: preview.theme.background }
+    Rectangle { anchors.fill: parent; radius: Style.radius.group; color: "transparent"; border.color: preview.theme.line }
 }

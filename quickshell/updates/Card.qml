@@ -1,6 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "model.mjs" as Model
+import "style"
+import "style/style.mjs" as Style
 
 // The update card (docs/internals/update-card.md).
 // One translucent frame whose height follows the active view; views
@@ -14,8 +16,8 @@ FocusScope {
     readonly property color foreground: controller.foreground
     readonly property color accent: controller.accent
     readonly property color accentInk: controller.accentInk
-    readonly property color dim: Qt.rgba(foreground.r, foreground.g, foreground.b, 0.62)
-    readonly property color hairline: Qt.rgba(foreground.r, foreground.g, foreground.b, 0.12)
+    readonly property color dim: Qt.rgba(foreground.r, foreground.g, foreground.b, Style.tone.dim)
+    readonly property color hairline: Qt.rgba(foreground.r, foreground.g, foreground.b, Style.tone.line)
     // Fixed amber keeps warnings distinct from the wallpaper accent.
     readonly property color warn: "#e3a857"
     readonly property color warnInk: "#1a1206"
@@ -73,15 +75,15 @@ FocusScope {
         // step and trail the list, so the frame follows it directly instead.
         Behavior on height {
             enabled: !(card.activeView === summaryView && summaryView.resizing)
-            NumberAnimation { duration: 320; easing.type: Easing.OutCubic }
+            Glide {}
         }
-        radius: card.px(18)
+        radius: card.px(Style.radius.panel)
         color: Qt.rgba(card.background.r, card.background.g, card.background.b, 0.68)
         border.width: 1
         border.color: card.result && card.result.tone === "warn"
             ? Qt.rgba(card.warn.r, card.warn.g, card.warn.b, 0.55)
-            : Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, 0.22)
-        Behavior on border.color { ColorAnimation { duration: 200 } }
+            : Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, Style.tone.outline)
+        Behavior on border.color { Tint {} }
         clip: true
 
         // Clicks inside the card never reach the close-on-outside-click area.
@@ -96,7 +98,7 @@ FocusScope {
             // Visible at once when it becomes active, so it can take focus while fading in.
             visible: opacity > 0 || card.activeView === summaryView
             enabled: card.activeView === summaryView
-            Behavior on opacity { NumberAnimation { duration: 140 } }
+            Behavior on opacity { Fade {} }
         }
         ProgressView {
             id: progressView
@@ -107,7 +109,7 @@ FocusScope {
             // Visible at once when it becomes active, so it can take focus while fading in.
             visible: opacity > 0 || card.activeView === progressView
             enabled: card.activeView === progressView
-            Behavior on opacity { NumberAnimation { duration: 140 } }
+            Behavior on opacity { Fade {} }
         }
         ResultView {
             id: resultView
@@ -118,7 +120,7 @@ FocusScope {
             // Visible at once when it becomes active, so it can take focus while fading in.
             visible: opacity > 0 || card.activeView === resultView
             enabled: card.activeView === resultView
-            Behavior on opacity { NumberAnimation { duration: 140 } }
+            Behavior on opacity { Fade {} }
         }
     }
 }

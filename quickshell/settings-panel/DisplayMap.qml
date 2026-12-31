@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "displays.mjs" as Displays
+import "style/style.mjs" as Style
 
 // The displays as they stand on the desk. Drag one, or move it with the arrow keys: it snaps
 // to the nearest layout Hyprland can make (displays.mjs), which is staged until Apply.
@@ -83,7 +84,7 @@ SettingsSection {
             y: place ? area.height / 2 + (place.y - map.fit.y) * map.fit.scale : 0
             width: place ? place.w * map.fit.scale - 4 : 0
             height: place ? place.h * map.fit.scale - 4 : 0
-            radius: 8
+            radius: Style.radius.control
             color: Qt.rgba(map.theme.accent.r, map.theme.accent.g, map.theme.accent.b, 0.12)
             border.width: 2
             border.color: Qt.rgba(map.theme.accent.r, map.theme.accent.g, map.theme.accent.b, 0.6)
@@ -140,7 +141,7 @@ SettingsSection {
                         textFormat: Text.PlainText
                         text: tile.on ? map.label(tile.name) : tile.name
                         color: map.theme.foreground
-                        font.pixelSize: tile.on ? 13 : 11; font.weight: Font.DemiBold
+                        font.pixelSize: tile.on ? Style.text.body : Style.text.small; font.weight: Font.DemiBold
                         elide: Text.ElideRight
                     }
                     Label {
@@ -149,13 +150,13 @@ SettingsSection {
                         textFormat: Text.PlainText
                         text: tile.on ? tile.name + (map.controller.mainMonitor === tile.name ? " · Main" : "") : "Off"
                         color: tile.isSelected && tile.on ? map.theme.accent : map.theme.dim
-                        font.pixelSize: 11
+                        font.pixelSize: Style.text.small
                         elide: Text.ElideRight
                     }
                     Item { Layout.fillHeight: true }
                 }
                 background: Rectangle {
-                    radius: 8
+                    radius: Style.radius.control
                     opacity: tile.held ? 0.9 : 1
                     color: tile.isSelected ? Qt.tint(map.theme.background, Qt.rgba(map.theme.accent.r, map.theme.accent.g, map.theme.accent.b, 0.24)) : tile.hovered ? map.theme.hover : map.theme.raised
                     border.width: 2

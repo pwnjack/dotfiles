@@ -1,4 +1,5 @@
 import QtQuick
+import "style/style.mjs" as Style
 
 // A tappable value (date or time). `active` when its picker is open.
 Rectangle {
@@ -13,7 +14,7 @@ Rectangle {
     property real maxWidth: Infinity
     implicitWidth: Math.min(maxWidth, label.implicitWidth + card.px(24))
     implicitHeight: card.px(30)
-    radius: card.px(8)
+    radius: card.px(Style.radius.control)
     color: active ? Qt.rgba(card.c.accent.r, card.c.accent.g, card.c.accent.b, 0.30)
                   : Qt.rgba(card.c.foreground.r, card.c.foreground.g, card.c.foreground.b, hov.containsMouse ? 0.14 : 0.09)
     border.width: active ? 1 : 0
@@ -36,7 +37,7 @@ Rectangle {
         font.strikeout: pill.strikeout
         color: pill.strikeout ? "#e0787a" : pill.card.c.foreground
         font.family: pill.card.c.monoFont
-        font.pixelSize: pill.card.px(13)
+        font.pixelSize: pill.card.px(Style.text.body)
     }
     MouseArea {
         id: hov

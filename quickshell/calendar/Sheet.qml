@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import "model.mjs" as Model
+import "style/style.mjs" as Style
 
 // New event, in the style of a phone's calendar sheet. Every edit goes through the model and back to the
 // controller (setDraft), so the shell can load the start day's events.
@@ -161,7 +162,7 @@ FocusScope {
         color: sheet.card.c.foreground
         placeholderTextColor: sheet.card.dim
         font.family: sheet.card.c.monoFont
-        font.pixelSize: sheet.card.px(13)
+        font.pixelSize: sheet.card.px(Style.text.body)
         background: Item {}
     }
     // The Starts or Ends row and its date picker. Only the end is struck through when it is before the start.
@@ -251,7 +252,7 @@ FocusScope {
                 Accessible.onPressAction: if (enabled) sheet.card.c.cancelSheet()
                 color: sheet.card.c.accent
                 font.family: sheet.card.c.monoFont
-                font.pixelSize: sheet.card.px(13)
+                font.pixelSize: sheet.card.px(Style.text.body)
                 MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: sheet.card.c.cancelSheet() }
             }
             Text {
@@ -261,7 +262,7 @@ FocusScope {
                 text: sheet.readOnly ? "Event" : sheet.editing ? "Edit event" : "New event"
                 color: sheet.card.c.foreground
                 font.family: sheet.card.c.monoFont
-                font.pixelSize: sheet.card.px(15)
+                font.pixelSize: sheet.card.px(Style.text.title)
                 font.weight: Font.DemiBold
             }
             Rectangle {
@@ -271,7 +272,7 @@ FocusScope {
                 visible: !sheet.readOnly
                 width: addLabel.implicitWidth + sheet.card.px(26)
                 height: sheet.card.px(28)
-                radius: sheet.card.px(9)
+                radius: sheet.card.px(Style.radius.control)
                 color: enabled ? sheet.card.c.accent : Qt.rgba(sheet.card.c.foreground.r, sheet.card.c.foreground.g, sheet.card.c.foreground.b, 0.10)
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
@@ -284,7 +285,7 @@ FocusScope {
                     text: sheet.editing ? "Done" : "Add"
                     font.weight: Font.Bold
                     font.family: sheet.card.c.monoFont
-                    font.pixelSize: sheet.card.px(13)
+                    font.pixelSize: sheet.card.px(Style.text.body)
                     color: addButton.enabled ? sheet.card.c.accentInk : sheet.card.dim
                 }
                 MouseArea { anchors.fill: parent; enabled: addButton.enabled; cursorShape: addButton.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: sheet.done() }
@@ -313,7 +314,7 @@ FocusScope {
                 color: sheet.card.dim
                 wrapMode: Text.Wrap
                 font.family: sheet.card.c.monoFont
-                font.pixelSize: sheet.card.px(12.5)
+                font.pixelSize: sheet.card.px(Style.text.body)
             }
             Text {
                 objectName: "addError"
@@ -324,14 +325,14 @@ FocusScope {
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
                 font.family: sheet.card.c.monoFont
-                font.pixelSize: sheet.card.px(12.5)
+                font.pixelSize: sheet.card.px(Style.text.body)
             }
 
             // Group 1: title, location
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: g1.implicitHeight + sheet.card.px(8)
-                radius: sheet.card.px(12)
+                radius: sheet.card.px(Style.radius.group)
                 color: Qt.rgba(sheet.card.c.foreground.r, sheet.card.c.foreground.g, sheet.card.c.foreground.b, 0.06)
                 enabled: !sheet.locked
                 ColumnLayout {
@@ -359,7 +360,7 @@ FocusScope {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: g2.implicitHeight + sheet.card.px(8)
-                radius: sheet.card.px(12)
+                radius: sheet.card.px(Style.radius.group)
                 color: Qt.rgba(sheet.card.c.foreground.r, sheet.card.c.foreground.g, sheet.card.c.foreground.b, 0.06)
                 enabled: !sheet.locked
                 ColumnLayout {
@@ -390,7 +391,7 @@ FocusScope {
                             text: sheet.d ? sheet.card.c.locale.toString(new Date(Model.dayStart(sheet.d.startDay) * 1000), "dddd d MMMM") : ""
                             color: sheet.card.dim
                             font.family: sheet.card.c.monoFont
-                            font.pixelSize: sheet.card.px(12)
+                            font.pixelSize: sheet.card.px(Style.text.small)
                         }
                         Timeline {
                             objectName: "sheetTimeline"
@@ -414,7 +415,7 @@ FocusScope {
                                 textFormat: Text.PlainText
                                 color: "#eaa3a4"
                                 font.family: sheet.card.c.monoFont
-                                font.pixelSize: sheet.card.px(12.5)
+                                font.pixelSize: sheet.card.px(Style.text.body)
                                 // A long title wraps inside the card instead of running past it.
                                 Layout.fillWidth: true
                                 Layout.minimumWidth: 0
@@ -427,7 +428,7 @@ FocusScope {
                             text: "Also that day: " + sheet.allDayOthers.map(e => "● " + e.title).join("  ")
                             color: sheet.card.dim
                             font.family: sheet.card.c.monoFont
-                            font.pixelSize: sheet.card.px(12)
+                            font.pixelSize: sheet.card.px(Style.text.small)
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                         }
@@ -439,7 +440,7 @@ FocusScope {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: g3.implicitHeight + sheet.card.px(8)
-                radius: sheet.card.px(12)
+                radius: sheet.card.px(Style.radius.group)
                 color: Qt.rgba(sheet.card.c.foreground.r, sheet.card.c.foreground.g, sheet.card.c.foreground.b, 0.06)
                 enabled: !sheet.locked
                 ColumnLayout {
@@ -484,13 +485,13 @@ FocusScope {
             Rectangle {
                 objectName: "deleteButton"
                 visible: sheet.editing && !sheet.readOnly
-                Layout.fillWidth: true; implicitHeight: sheet.card.px(36); radius: sheet.card.px(12)
+                Layout.fillWidth: true; implicitHeight: sheet.card.px(36); radius: sheet.card.px(Style.radius.group)
                 color: Qt.rgba(sheet.card.c.foreground.r, sheet.card.c.foreground.g, sheet.card.c.foreground.b, 0.06)
                 Accessible.role: Accessible.Button
                 Accessible.name: deleteLabel.text
                 Accessible.onPressAction: if (enabled) sheet.prompting = "delete"
                 Text { id: deleteLabel; anchors.centerIn: parent; text: "Delete event"; color: "#e0787a"; font.weight: Font.DemiBold
-                    font.family: sheet.card.c.monoFont; font.pixelSize: sheet.card.px(13) }
+                    font.family: sheet.card.c.monoFont; font.pixelSize: sheet.card.px(Style.text.body) }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sheet.prompting = "delete" }
             }
             Text {
@@ -498,7 +499,7 @@ FocusScope {
                 text: sheet.editing ? "Return saves · Esc cancels" : "Return adds · Esc cancels"
                 color: sheet.card.dim
                 font.family: sheet.card.c.monoFont
-                font.pixelSize: sheet.card.px(12)
+                font.pixelSize: sheet.card.px(Style.text.small)
             }
             }
         }

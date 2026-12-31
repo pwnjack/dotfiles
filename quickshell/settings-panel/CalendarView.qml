@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "style/style.mjs" as Style
 
 // The calendar account and which calendars show. shell.qml re-reads calendarStatus
 // every 5 s while this page is on screen. The "Events" and "New events" rows below
@@ -59,7 +60,7 @@ ColumnLayout {
                         objectName: "appPasswordLink"
                         text: "Create an app-specific password ↗"
                         color: page.theme.accent
-                        font.pixelSize: 13
+                        font.pixelSize: Style.text.body
                         Accessible.role: Accessible.Link
                         Accessible.name: text
                         Accessible.onPressAction: if (enabled) Qt.openUrlExternally("https://account.apple.com")
@@ -147,7 +148,7 @@ ColumnLayout {
         PanelRow {
             visible: !(page.model && page.model.calendars && page.model.calendars.length)
             theme: page.theme
-            Label { text: "Calendars appear after the first sync."; color: page.theme.dim; font.pixelSize: 13 }
+            Label { text: "Calendars appear after the first sync."; color: page.theme.dim; font.pixelSize: Style.text.body }
         }
         Repeater {
             model: page.signedIn && page.model ? page.model.calendars : []
@@ -157,13 +158,13 @@ ColumnLayout {
                 required property int index
                 theme: page.theme
                 divider: index > 0
-                Rectangle { implicitWidth: 10; implicitHeight: 10; radius: 5; color: calRow.modelData.color || page.theme.accent }
+                Rectangle { implicitWidth: 10; implicitHeight: 10; radius: Style.radius.mark; color: calRow.modelData.color || page.theme.accent }
                 RowLabel { theme: page.theme; title: calRow.modelData.name; clipped: true }
                 Label {
                     visible: !calRow.modelData.writable
                     text: "Read-only"
                     color: page.theme.dim
-                    font.pixelSize: 12
+                    font.pixelSize: Style.text.small
                 }
                 PanelSwitch {
                     objectName: "show-" + calRow.modelData.name

@@ -4,6 +4,8 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "pages.mjs" as Pages
 import "about.mjs" as About
+import "style"
+import "style/style.mjs" as Style
 
 FocusScope {
     id: view
@@ -23,13 +25,13 @@ FocusScope {
     readonly property color plate: Qt.tint(background, Qt.rgba(foreground.r, foreground.g, foreground.b, 0.055))
     function tone(alpha) { return Qt.rgba(foreground.r, foreground.g, foreground.b, alpha); }
     // Surfaces are opaque tints of the background, so popups drawn with them hide what is under them.
-    readonly property color raised: Qt.tint(background, tone(0.09))
+    readonly property color raised: Qt.tint(background, tone(Style.tone.raised))
     readonly property color hover: Qt.tint(background, tone(0.14))
     readonly property color pressed: Qt.tint(background, tone(0.2))
     readonly property color sidebar: Qt.tint(background, tone(0.025))
-    readonly property color line: tone(0.08)
+    readonly property color line: tone(Style.tone.line)
     // 75 %: secondary text stays above 4.5:1 on the plate for light palettes too.
-    readonly property color dim: tone(0.75)
+    readonly property color dim: tone(Style.tone.dim)
     // Alerts use the semantic error role, with the matugen fallback before generation.
     readonly property color warn: controller.errorColor || "#ffb4ab"
     // Glyphs are Material Design icons from Symbols Nerd Font (ttf-nerd-fonts-symbols), kept as
@@ -123,9 +125,9 @@ FocusScope {
         anchors.centerIn: parent
         width: Math.min(1080, parent.width - 48)
         height: Math.min(800, parent.height - 48)
-        radius: 20
+        radius: Style.radius.panel
         color: view.background
-        border.color: view.tone(0.14)
+        border.color: view.tone(Style.tone.outline)
         MouseArea { anchors.fill: parent } // a11y: not a control; it keeps clicks inside the panel from closing it
         RowLayout {
             anchors.fill: parent
@@ -136,7 +138,7 @@ FocusScope {
                 Layout.preferredWidth: 236
                 Layout.fillHeight: true
                 color: view.sidebar
-                radius: 19
+                radius: Style.radius.panel
                 // Only the panel's outer corners are round: square off the sidebar's right side.
                 Rectangle { anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.right: parent.right; width: parent.radius; color: parent.color }
                 Rectangle { anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.right: parent.right; width: 1; color: view.line }
@@ -152,7 +154,7 @@ FocusScope {
                         implicitHeight: 32
                         leftPadding: 30; rightPadding: text ? 32 : 10; topPadding: 0; bottomPadding: 0
                         verticalAlignment: TextInput.AlignVCenter
-                        font.pixelSize: 13
+                        font.pixelSize: Style.text.body
                         placeholderText: "Search"
                         text: view.controller.query
                         onTextEdited: view.controller.query = text
@@ -177,20 +179,20 @@ FocusScope {
                             onClicked: { view.controller.query = ""; search.forceActiveFocus(); }
                         }
                         background: Rectangle {
-                            color: view.raised; radius: 8
+                            color: view.raised; radius: Style.radius.control
                             border.width: search.activeFocus ? 2 : 0
                             border.color: view.accent
                             Text {
                                 // md-magnify
                                 x: 9; anchors.verticalCenter: parent.verticalCenter
-                                text: view.glyph("f0349"); font.family: view.iconFont; font.pixelSize: 15
+                                text: view.glyph("f0349"); font.family: view.iconFont; font.pixelSize: Style.icon.row
                                 color: view.dim
                                 Accessible.ignored: true
                             }
                             Text {
                                 visible: !search.text && !search.activeFocus
                                 anchors.right: parent.right; anchors.rightMargin: 9; anchors.verticalCenter: parent.verticalCenter
-                                text: "Ctrl F"; font.pixelSize: 11; color: view.dim
+                                text: "Ctrl F"; font.pixelSize: Style.text.small; color: view.dim
                                 Accessible.ignored: true
                             }
                         }
@@ -232,13 +234,13 @@ FocusScope {
                                     spacing: 10
                                     Rectangle {
                                         Layout.leftMargin: 6
-                                        implicitWidth: 22; implicitHeight: 22; radius: 6
+                                        implicitWidth: 22; implicitHeight: 22; radius: Style.radius.control
                                         color: nav.selected ? Qt.rgba(view.accentText.r, view.accentText.g, view.accentText.b, 0.16)
                                             : Qt.rgba(view.accent.r, view.accent.g, view.accent.b, 0.22)
                                         Text {
                                             anchors.centerIn: parent
                                             text: view.glyph(entry.modelData.icon)
-                                            font.family: view.iconFont; font.pixelSize: 14
+                                            font.family: view.iconFont; font.pixelSize: Style.icon.inline
                                             color: nav.selected ? view.accentText : view.accent
                                             Accessible.ignored: true
                                         }
@@ -246,17 +248,17 @@ FocusScope {
                                     Text {
                                         text: nav.text
                                         color: nav.selected ? view.accentText : view.foreground
-                                        font.pixelSize: 13; font.weight: nav.selected ? Font.DemiBold : Font.Normal
+                                        font.pixelSize: Style.text.body; font.weight: nav.selected ? Font.DemiBold : Font.Normal
                                         elide: Text.ElideRight
                                         Layout.fillWidth: true
                                     }
                                 }
                                 background: Rectangle {
-                                    radius: 7
+                                    radius: Style.radius.control
                                     color: nav.selected ? view.accent : nav.hovered ? view.tone(0.06) : "transparent"
                                     border.width: nav.visualFocus ? 2 : 0
                                     border.color: nav.selected ? view.accentText : view.accent
-                                    Behavior on color { ColorAnimation { duration: 100 } }
+                                    Behavior on color { Tint {} }
                                 }
                             }
                         }
@@ -272,7 +274,7 @@ FocusScope {
                             text: [accountData.os || "", accountData.kernel ? "Linux " + accountData.kernel.split("-")[0] : ""].filter(Boolean).join(" · ")
                             Layout.fillWidth: true
                             horizontalAlignment: Text.AlignHCenter
-                            color: view.dim; font.pixelSize: 11; elide: Text.ElideRight
+                            color: view.dim; font.pixelSize: Style.text.small; elide: Text.ElideRight
                         }
                         Label {
                             objectName: "accountSessionSummary"
@@ -283,7 +285,7 @@ FocusScope {
                             Layout.fillWidth: true
                             Layout.topMargin: -6
                             horizontalAlignment: Text.AlignHCenter
-                            color: view.dim; font.pixelSize: 11; elide: Text.ElideRight
+                            color: view.dim; font.pixelSize: Style.text.small; elide: Text.ElideRight
                         }
                         AccountCard { Layout.fillWidth: true; controller: view.controller; theme: view }
                     }
@@ -304,7 +306,7 @@ FocusScope {
                         Label {
                             objectName: "pageTitle"
                             text: view.searching ? "Search results" : (view.page?.title || "Settings")
-                            color: view.foreground; font.pixelSize: 16; font.bold: true
+                            color: view.foreground; font.pixelSize: Style.text.title; font.bold: true
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                         }
@@ -319,8 +321,8 @@ FocusScope {
                             Component.onCompleted: shown = current
                             text: shown
                             opacity: current ? 1 : 0
-                            Behavior on opacity { NumberAnimation { duration: 200 } }
-                            color: view.dim; font.pixelSize: 12
+                            Behavior on opacity { Fade {} }
+                            color: view.dim; font.pixelSize: Style.text.small
                             Layout.rightMargin: 6
                         }
                         IconButton {
@@ -362,7 +364,7 @@ FocusScope {
                         // Hand focus back the way the menu came, so a keyboard user can reopen it
                         // (Space) and still get the highlight.
                         onClosed: moreButton.forceActiveFocus(actionsMenu.byKeyboard ? Qt.TabFocusReason : Qt.OtherFocusReason)
-                        background: Rectangle { radius: 10; color: view.plate; border.color: view.tone(0.18) }
+                        background: Rectangle { radius: Style.radius.control; color: view.plate; border.color: view.tone(0.18) }
                         contentItem: ColumnLayout {
                             spacing: 2
                             MenuEntry { id: reloadEntry; objectName: "reloadHyprland"; theme: view; glyph: "f0450"; KeyNavigation.down: restartEntry; text: "Reload Hyprland"; enabled: !view.controller.busy && view.actionsIdle; onClicked: view.run("reload") }
@@ -391,14 +393,14 @@ FocusScope {
                         visible: !!view.controller.problem
                         Layout.fillWidth: true
                         implicitHeight: problemRow.implicitHeight + 20
-                        radius: 10; color: view.plate; border.color: view.warn
+                        radius: Style.radius.control; color: view.plate; border.color: view.warn
                         RowLayout {
                             id: problemRow
                             anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                             anchors.leftMargin: 14; anchors.rightMargin: 14
                             spacing: 8
-                            Text { text: view.glyph("f002a"); font.family: view.iconFont; font.pixelSize: 15; color: view.warn; Accessible.ignored: true }
-                            Label { textFormat: Text.PlainText; text: view.controller.problem; color: view.foreground; wrapMode: Text.Wrap; Layout.fillWidth: true; font.pixelSize: 13; Accessible.role: Accessible.AlertMessage }
+                            Text { text: view.glyph("f002a"); font.family: view.iconFont; font.pixelSize: Style.icon.row; color: view.warn; Accessible.ignored: true }
+                            Label { textFormat: Text.PlainText; text: view.controller.problem; color: view.foreground; wrapMode: Text.Wrap; Layout.fillWidth: true; font.pixelSize: Style.text.body; Accessible.role: Accessible.AlertMessage }
                             IconButton {
                                 objectName: "dismissProblem"
                                 theme: view
@@ -415,10 +417,10 @@ FocusScope {
                         visible: !!view.controller.authPending
                         Layout.fillWidth: true
                         implicitHeight: authLabel.implicitHeight + 20
-                        radius: 10
+                        radius: Style.radius.control
                         color: Qt.rgba(view.accent.r, view.accent.g, view.accent.b, 0.14)
                         border.color: Qt.rgba(view.accent.r, view.accent.g, view.accent.b, 0.4)
-                        Label { id: authLabel; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.margins: 14; text: "Waiting for authentication…"; color: view.foreground; font.pixelSize: 13; wrapMode: Text.WordWrap; Accessible.role: Accessible.AlertMessage }
+                        Label { id: authLabel; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.margins: 14; text: "Waiting for authentication…"; color: view.foreground; font.pixelSize: Style.text.body; wrapMode: Text.WordWrap; Accessible.role: Accessible.AlertMessage }
                     }
                     Rectangle {
                         id: pendingBanner
@@ -427,7 +429,7 @@ FocusScope {
                         readonly property int secondsLeft: view.controller.pendingDisplay ? Math.max(0, Math.ceil((view.controller.pendingDisplay.deadline - view.now) / 1000)) : 0
                         Layout.fillWidth: true
                         implicitHeight: pendingRow.implicitHeight + 20
-                        radius: 10
+                        radius: Style.radius.control
                         color: Qt.rgba(view.accent.r, view.accent.g, view.accent.b, 0.14)
                         border.color: Qt.rgba(view.accent.r, view.accent.g, view.accent.b, 0.4)
                         RowLayout {
@@ -435,7 +437,7 @@ FocusScope {
                             anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                             anchors.leftMargin: 14; anchors.rightMargin: 10
                             spacing: 8
-                            Label { objectName: "displayCountdown"; text: "Keep this display layout? Reverting in " + pendingBanner.secondsLeft + " s"; color: view.foreground; font.pixelSize: 13; Layout.fillWidth: true; wrapMode: Text.WordWrap; Accessible.role: Accessible.AlertMessage }
+                            Label { objectName: "displayCountdown"; text: "Keep this display layout? Reverting in " + pendingBanner.secondsLeft + " s"; color: view.foreground; font.pixelSize: Style.text.body; Layout.fillWidth: true; wrapMode: Text.WordWrap; Accessible.role: Accessible.AlertMessage }
                             PanelButton { objectName: "revertDisplay"; theme: view; text: "Revert"; enabled: !view.controller.busy; onClicked: view.controller.revertDisplay() }
                             PanelButton { objectName: "keepDisplay"; theme: view; primary: true; text: "Keep"; enabled: !view.controller.busy; onClicked: view.controller.keepDisplay() }
                         }
@@ -478,7 +480,7 @@ FocusScope {
                         x: 28; y: 20
                         width: scroll.availableWidth - 56
                         spacing: 22
-                        NumberAnimation { id: pageFade; target: content; property: "opacity"; from: 0; to: 1; duration: 150 }
+                        Fade { id: pageFade; target: content; property: "opacity"; from: 0; to: 1 }
                         DisplayMap {
                             visible: view.customPage === "monitors" && view.controller.monitors.length > 0
                             theme: view
@@ -550,7 +552,7 @@ FocusScope {
                             visible: !view.controller.loading && !view.controller.visibleRows.length && !view.foundPages.length && (view.searching || !view.customPage)
                             textFormat: Text.PlainText
                             text: "Nothing matches “" + view.controller.query.trim() + "”"
-                            color: view.dim; font.pixelSize: 13
+                            color: view.dim; font.pixelSize: Style.text.body
                             Layout.alignment: Qt.AlignHCenter
                             Layout.topMargin: 40
                         }
@@ -658,7 +660,7 @@ FocusScope {
             Text {
                 // md-chevron_right
                 text: result.theme.glyph("f0142")
-                font.family: result.theme.iconFont; font.pixelSize: 16
+                font.family: result.theme.iconFont; font.pixelSize: Style.icon.row
                 color: result.theme.dim
                 Accessible.ignored: true
             }
@@ -667,7 +669,7 @@ FocusScope {
             Rectangle { visible: result.divider; anchors.left: parent.left; anchors.right: parent.right; anchors.leftMargin: 14; height: 1; color: result.theme.line }
             Rectangle {
                 anchors.fill: parent; anchors.margins: 3
-                radius: 9
+                radius: Style.radius.control
                 color: result.hovered ? result.theme.tone(0.05) : "transparent"
                 border.width: result.visualFocus ? 2 : 0
                 border.color: result.theme.accent
@@ -695,15 +697,15 @@ FocusScope {
                 objectName: menuEntry.objectName + "-icon"
                 visible: !!menuEntry.glyph
                 text: menuEntry.glyph ? String.fromCodePoint(parseInt(menuEntry.glyph, 16)) : ""
-                font.family: menuEntry.theme.iconFont; font.pixelSize: 15
+                font.family: menuEntry.theme.iconFont; font.pixelSize: Style.icon.row
                 color: menuEntry.lit ? menuEntry.theme.accentText : menuEntry.theme.accent
                 horizontalAlignment: Text.AlignHCenter
                 Layout.preferredWidth: 18
                 Accessible.ignored: true
             }
-            Text { text: menuEntry.text; color: menuEntry.lit ? menuEntry.theme.accentText : menuEntry.theme.foreground; font.pixelSize: 13; Layout.fillWidth: true }
-            Text { visible: !!menuEntry.hint; text: menuEntry.hint; color: menuEntry.lit ? menuEntry.theme.accentText : menuEntry.theme.dim; font.pixelSize: 11; elide: Text.ElideLeft; Layout.maximumWidth: 110 }
+            Text { text: menuEntry.text; color: menuEntry.lit ? menuEntry.theme.accentText : menuEntry.theme.foreground; font.pixelSize: Style.text.body; Layout.fillWidth: true }
+            Text { visible: !!menuEntry.hint; text: menuEntry.hint; color: menuEntry.lit ? menuEntry.theme.accentText : menuEntry.theme.dim; font.pixelSize: Style.text.small; elide: Text.ElideLeft; Layout.maximumWidth: 110 }
         }
-        background: Rectangle { radius: 6; color: menuEntry.lit ? menuEntry.theme.accent : "transparent" }
+        background: Rectangle { radius: Style.radius.control; color: menuEntry.lit ? menuEntry.theme.accent : "transparent" }
     }
 }

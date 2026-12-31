@@ -1,5 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "style"
+import "style/style.mjs" as Style
 
 // The list that slides over the chat: models or saved chats. A search field
 // that keeps the focus, and rows the arrow keys walk. The rows come from
@@ -28,8 +30,8 @@ Rectangle {
     enabled: shown
     visible: opacity > 0
     opacity: shown ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: 130 } }
-    radius: panel.px(18)
+    Behavior on opacity { Fade {} }
+    radius: panel.px(Style.radius.panel)
     color: panel.background
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true } // a11y: not a control
 
@@ -40,7 +42,7 @@ Rectangle {
         text: sheet.title
         color: sheet.panel.foreground
         font.family: sheet.panel.textFont
-        font.pixelSize: sheet.panel.px(15)
+        font.pixelSize: sheet.panel.px(Style.text.title)
         font.weight: Font.DemiBold
     }
     Press {
@@ -58,7 +60,7 @@ Rectangle {
         y: sheet.panel.px(54)
         width: parent.width - 2 * x
         height: sheet.panel.px(40)
-        radius: sheet.panel.px(12)
+        radius: sheet.panel.px(Style.radius.group)
         color: sheet.panel.tone(0.06)
         border.width: 1
         border.color: field.activeFocus ? sheet.panel.accent : sheet.panel.tone(0.18)
@@ -74,7 +76,7 @@ Rectangle {
             selectionColor: sheet.panel.accent
             selectedTextColor: sheet.panel.accentInk
             font.family: sheet.panel.textFont
-            font.pixelSize: sheet.panel.px(14)
+            font.pixelSize: sheet.panel.px(Style.text.reading)
             Accessible.name: sheet.placeholder
             onTextEdited: sheet.searched(text)
             Keys.onDownPressed: sheet.step(1)
@@ -110,7 +112,7 @@ Rectangle {
             width: ListView.view.width
             height: modelData.kind === "head" ? sheet.panel.px(32) : modelData.kind === "note" ? note.implicitHeight + sheet.panel.px(10)
                 : sheet.panel.px(modelData.kind === "chat" && modelData.detail ? 54 : 38)
-            radius: sheet.panel.px(10)
+            radius: sheet.panel.px(Style.radius.control)
             color: !pickable ? "transparent" : chosen ? sheet.panel.accentTone(0.17) : ListView.isCurrentItem ? sheet.panel.tone(0.1) : "transparent"
             Accessible.role: Accessible.ListItem
             Accessible.name: modelData.text
@@ -138,7 +140,7 @@ Rectangle {
                 color: row.modelData.kind === "head" ? sheet.panel.dim : sheet.panel.foreground
                 opacity: row.modelData.kind === "head" ? 1 : 0.85
                 font.family: sheet.panel.textFont
-                font.pixelSize: sheet.panel.px(row.modelData.kind === "head" ? 12 : 13)
+                font.pixelSize: sheet.panel.px(row.modelData.kind === "head" ? Style.text.small : Style.text.body)
                 lineHeight: row.modelData.kind === "head" ? 1 : 1.35
             }
             Column {
@@ -154,7 +156,7 @@ Rectangle {
                     elide: Text.ElideRight
                     color: sheet.panel.foreground
                     font.family: sheet.panel.textFont
-                    font.pixelSize: sheet.panel.px(14)
+                    font.pixelSize: sheet.panel.px(Style.text.reading)
                 }
                 Text {
                     visible: row.modelData.kind === "chat" && !!row.modelData.detail
@@ -164,7 +166,7 @@ Rectangle {
                     elide: Text.ElideRight
                     color: sheet.panel.dim
                     font.family: sheet.panel.textFont
-                    font.pixelSize: sheet.panel.px(12)
+                    font.pixelSize: sheet.panel.px(Style.text.small)
                 }
             }
             Text {
@@ -177,7 +179,7 @@ Rectangle {
                 textFormat: Text.PlainText
                 color: sheet.panel.dim
                 font.family: sheet.panel.textFont
-                font.pixelSize: sheet.panel.px(12)
+                font.pixelSize: sheet.panel.px(Style.text.small)
             }
             // Two presses: a chat is gone for good.
             Press {

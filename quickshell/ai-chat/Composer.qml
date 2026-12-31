@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "model.mjs" as Model
+import "style/style.mjs" as Style
 
 // Where a message is written: attached pictures, the text, and the row with
 // attach, ask about the screen, the model and Send (Stop while a reply runs).
@@ -23,7 +24,7 @@ Rectangle {
     }
 
     height: content.implicitHeight + panel.px(12)
-    radius: panel.px(16)
+    radius: panel.px(Style.radius.group)
     color: panel.tone(0.06)
     border.width: 1
     border.color: field.activeFocus ? panel.accent : panel.tone(0.18)
@@ -45,7 +46,7 @@ Rectangle {
                 text: "Editing: what came after it is replaced"
                 color: composer.panel.dim
                 font.family: composer.panel.textFont
-                font.pixelSize: composer.panel.px(12)
+                font.pixelSize: composer.panel.px(Style.text.small)
             }
             Press {
                 objectName: "cancelEdit"
@@ -99,7 +100,7 @@ Rectangle {
                 text: "Adding…"
                 color: composer.panel.dim
                 font.family: composer.panel.textFont
-                font.pixelSize: composer.panel.px(13)
+                font.pixelSize: composer.panel.px(Style.text.body)
             }
         }
         Text {
@@ -112,7 +113,7 @@ Rectangle {
             wrapMode: Text.Wrap
             color: composer.panel.warn
             font.family: composer.panel.textFont
-            font.pixelSize: composer.panel.px(12.5)
+            font.pixelSize: composer.panel.px(Style.text.body)
         }
         Flickable {
             id: scroll
@@ -136,7 +137,7 @@ Rectangle {
                 selectionColor: composer.panel.accent
                 selectedTextColor: composer.panel.accentInk
                 font.family: composer.panel.textFont
-                font.pixelSize: composer.panel.px(14)
+                font.pixelSize: composer.panel.px(Style.text.reading)
                 Accessible.name: "Message"
                 onCursorRectangleChanged: {
                     if (cursorRectangle.y < scroll.contentY) scroll.contentY = cursorRectangle.y;

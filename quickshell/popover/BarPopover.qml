@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
+import "style"
 
 // The window a bar card opens in (media, sound, updates, weather): it covers the
 // output below (or above) the bar, closes on a click outside the card, puts
@@ -80,13 +81,13 @@ PanelWindow {
     }
     ParallelAnimation {
         id: enter
-        NumberAnimation { target: holder; property: "fade"; to: 1; duration: 180; easing.type: Easing.OutCubic }
-        NumberAnimation { target: holder; property: "lift"; to: 1; duration: 220; easing.type: Easing.OutCubic }
+        Fade { target: holder; property: "fade"; to: 1 }
+        Glide { target: holder; property: "lift"; to: 1 }
     }
     ParallelAnimation {
         id: leave
-        NumberAnimation { target: holder; property: "fade"; to: 0; duration: 140; easing.type: Easing.InCubic }
-        NumberAnimation { target: holder; property: "lift"; to: 0; duration: 140; easing.type: Easing.InCubic }
+        Quick { target: holder; property: "fade"; to: 0 }
+        Quick { target: holder; property: "lift"; to: 0 }
         onFinished: if (window.controller.closing) Qt.quit()
     }
 }

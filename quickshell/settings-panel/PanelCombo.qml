@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "style/style.mjs" as Style
 
 // The panel's dropdown: a compact popup button sized to its longest choice, with a
 // themed, in-scene popup capped at 320 px. A value missing from its choices is
@@ -33,7 +34,7 @@ ComboBox {
         for (const item of combo.choices) width = Math.max(width, metrics.advanceWidth(String(item.label)));
         return width;
     }
-    FontMetrics { id: metrics; font.pixelSize: 13 }
+    FontMetrics { id: metrics; font.pixelSize: Style.text.body }
     hoverEnabled: true
     opacity: dimmed ? 0.42 : 1
     property string filter: ""
@@ -79,7 +80,7 @@ ComboBox {
             textFormat: Text.PlainText
             text: combo.displayText
             color: combo.theme.foreground
-            font.pixelSize: 13
+            font.pixelSize: Style.text.body
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
             leftPadding: combo.pictured ? 0 : 10
@@ -94,7 +95,7 @@ ComboBox {
         // md-chevron_down
         text: String.fromCodePoint(0xf0140)
         font.family: combo.theme.iconFont
-        font.pixelSize: 14
+        font.pixelSize: Style.icon.inline
         color: combo.theme.dim
     }
     delegate: ItemDelegate {
@@ -121,7 +122,7 @@ ComboBox {
                 textFormat: Text.PlainText
                 text: choice.modelData.label
                 color: choice.highlighted ? combo.theme.accentText : combo.theme.foreground
-                font.pixelSize: 13
+                font.pixelSize: Style.text.body
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
                 Layout.fillWidth: true
@@ -132,12 +133,12 @@ ComboBox {
                 visible: choice.current
                 // md-check
                 text: String.fromCodePoint(0xf012c)
-                font.family: combo.theme.iconFont; font.pixelSize: 14
+                font.family: combo.theme.iconFont; font.pixelSize: Style.icon.inline
                 color: choice.highlighted ? combo.theme.accentText : combo.theme.accent
                 Accessible.ignored: true
             }
         }
-        background: Rectangle { radius: 6; color: choice.highlighted ? combo.theme.accent : combo.theme.plate }
+        background: Rectangle { radius: Style.radius.control; color: choice.highlighted ? combo.theme.accent : combo.theme.plate }
     }
     popup: Popup {
         objectName: "choices-" + combo.key
@@ -156,7 +157,7 @@ ComboBox {
             if (combo.currentIndex > 0) list.positionViewAtIndex(combo.currentIndex, ListView.Center); }
         onClosed: { combo.filter = ""; combo.filterIndex = -1; }
         background: Rectangle {
-            radius: 10
+            radius: Style.radius.control
             color: combo.theme.plate
             border.color: Qt.rgba(combo.theme.foreground.r, combo.theme.foreground.g, combo.theme.foreground.b, 0.18)
         }
@@ -191,7 +192,7 @@ ComboBox {
         }
     }
     background: Rectangle {
-        radius: 7
+        radius: Style.radius.control
         color: combo.down || combo.open ? combo.theme.pressed : combo.hovered ? combo.theme.hover : combo.theme.raised
         border.width: combo.visualFocus ? 2 : 1
         border.color: combo.visualFocus ? combo.theme.accent : combo.theme.line
@@ -217,7 +218,7 @@ ComboBox {
             visible: !mark.url
             // md-application_outline
             text: mark.theme.glyph(mark.choice.glyph || "f0614")
-            font.family: mark.theme.iconFont; font.pixelSize: 16
+            font.family: mark.theme.iconFont; font.pixelSize: Style.icon.row
             color: mark.lit ? mark.theme.accentText : mark.theme.accent
             Accessible.ignored: true
         }

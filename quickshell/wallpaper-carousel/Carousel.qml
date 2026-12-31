@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
+import "style/style.mjs" as Style
 
 FocusScope {
     id: view
@@ -47,14 +48,14 @@ FocusScope {
             color: view.controller.foreground
             opacity: 0.65
             font.family: "sans-serif"
-            font.pixelSize: 12
+            font.pixelSize: Style.text.small
             font.letterSpacing: 3
         }
         Text {
             text: "Wallpapers"
             color: view.controller.foreground
             font.family: "sans-serif"
-            font.pixelSize: Math.min(48, view.height * 0.05)
+            font.pixelSize: Style.text.display
             font.weight: Font.DemiBold
         }
     }
@@ -93,11 +94,11 @@ FocusScope {
         placeholderTextColor: Qt.alpha(view.controller.foreground, 0.6)
         selectionColor: view.controller.accent
         font.family: "sans-serif"
-        font.pixelSize: 16
+        font.pixelSize: Style.text.title
         leftPadding: 20
         Accessible.name: "Search wallpapers by filename"
         background: Rectangle {
-            radius: 24
+            radius: height / 2
             color: view.controller.background
             border.color: search.activeFocus ? view.controller.accent : Qt.alpha(view.controller.foreground, 0.3)
             border.width: 2
@@ -166,7 +167,7 @@ FocusScope {
             text: view.controller.loading ? "Finding your wallpapers…" : view.controller.query ? "No matching wallpapers" : "No wallpapers here yet"
             color: view.controller.foreground
             font.family: "sans-serif"
-            font.pixelSize: 28
+            font.pixelSize: Style.text.display
         }
         Text {
             width: parent.width
@@ -177,7 +178,7 @@ FocusScope {
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
             font.family: "sans-serif"
-            font.pixelSize: 16
+            font.pixelSize: Style.text.title
         }
     }
     Column {
@@ -191,7 +192,7 @@ FocusScope {
             textFormat: Text.PlainText
             color: view.controller.foreground
             font.family: "sans-serif"
-            font.pixelSize: 22
+            font.pixelSize: Style.text.heading
             font.weight: Font.Medium
             elide: Text.ElideMiddle
             horizontalAlignment: Text.AlignHCenter
@@ -202,7 +203,7 @@ FocusScope {
             color: view.controller.foreground
             opacity: 0.65
             font.family: "sans-serif"
-            font.pixelSize: 14
+            font.pixelSize: Style.text.reading
             horizontalAlignment: Text.AlignHCenter
         }
         Text {
@@ -214,7 +215,7 @@ FocusScope {
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
             font.family: "sans-serif"
-            font.pixelSize: 14
+            font.pixelSize: Style.text.reading
             Accessible.role: Accessible.AlertMessage
         }
     }
@@ -244,7 +245,7 @@ FocusScope {
             color: view.controller.foreground
             opacity: 0.65
             font.family: "sans-serif"
-            font.pixelSize: 13
+            font.pixelSize: Style.text.body
             visible: view.width > 800
         }
     }

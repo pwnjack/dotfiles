@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "style/style.mjs" as Style
 
 // ③ Done (closes itself after 3 s), ③′ restart, ③″ needs attention / failed.
 Item {
@@ -8,6 +9,7 @@ Item {
     required property var controller
     readonly property var result: card.result
     readonly property string kind: result ? result.kind : ""
+    readonly property int closeAfter: 3000
     readonly property bool active: card.mode === "result"
     readonly property bool hasPrimary: kind === "restart" || (result !== null && result.terminal !== "")
     // Done ends in the mockup's timer line, which sits 8 px under the header
@@ -46,7 +48,7 @@ Item {
             visible: view.result !== null && view.result.reason !== ""
             width: parent.width
             height: reason.implicitHeight + view.card.px(18)
-            radius: view.card.px(10)
+            radius: view.card.px(Style.radius.control)
             color: Qt.rgba(view.card.warn.r, view.card.warn.g, view.card.warn.b, 0.08)
             border.width: 1
             border.color: Qt.rgba(view.card.warn.r, view.card.warn.g, view.card.warn.b, 0.22)
@@ -61,7 +63,7 @@ Item {
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                 color: view.card.foreground
                 font.family: view.card.monoFont
-                font.pixelSize: view.card.px(12)
+                font.pixelSize: view.card.px(Style.text.small)
                 lineHeight: 1.2
             }
         }
@@ -105,7 +107,7 @@ Item {
             property: "width"
             from: timerLine.full
             to: 0
-            duration: 3000
+            duration: view.closeAfter
             onFinished: if (view.active && view.kind === "done") view.controller.close()
         }
     }

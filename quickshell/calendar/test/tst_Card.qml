@@ -177,7 +177,12 @@ Item {
                 endEpoch: Math.floor(new Date(2026, 9, 20, 22, 30).getTime() / 1000), allDay: false, recurring: true }, extra || {});
         }
         // An edit opens with its layouts settled, as on screen, before a test clicks inside it.
-        function openEvent(e) { controller.editEvent(e); waitForRendering(card); }
+        function openEvent(e) { controller.editEvent(e); waitForRendering(card); settle(); }
+        // The frame clips while its height glides: a click lands only in what it covers already.
+        function settle() {
+            let height, still = 0;
+            while (still < 3) { height = card.height; wait(30); still = card.height === height ? still + 1 : 0; }
+        }
         function test_edit_repeating() {
             controller.state = Model.transition(Model.CLOSED, "clock");
             controller.saved = ""; controller.removed = "";
@@ -588,14 +593,14 @@ Item {
             controller.state = Object.assign({}, Model.transition(Model.CLOSED, "clock"), { day: "2026-10-13" });
             controller.dayFor = "2026-10-13"; controller.dayEvents = [];
             verify(find("newOnDay").text.indexOf(Qt.locale("it_IT").toString(new Date(2026, 9, 13), "ddd d")) >= 0);
-            wait(250);                  // the frame eases its height over 160 ms; a click lands in the settled card
+            settle();
             mouseClick(find("newOnDayButton"));
             verify(controller.state.sheet);
             controller.state = Model.transition(Model.CLOSED, "clock");
         }
         function test_year_month_click_picks_that_month() {
             controller.state = Object.assign({}, Model.transition(Model.CLOSED, "clock"), { year: true });
-            wait(250);                  // the frame eases its height over 160 ms; a click lands in the settled card
+            settle();
             mouseClick(find("yearMonth3"));
             compare(controller.lastMonth, 3);
             controller.state = Model.transition(Model.CLOSED, "clock");
@@ -792,6 +797,7 @@ Item {
             controller.dayEvents = [{ title: "Calcetto", calendar: "Home", color: "#ff9f0a", location: "", allDay: false,
                 startEpoch: Math.floor(new Date(2026, 9, 13, 20, 0).getTime() / 1000), endEpoch: Math.floor(new Date(2026, 9, 13, 22, 30).getTime() / 1000) }];
             waitForRendering(card);
+            settle();
         }
         // The name of the focused item that has one, so tab order can be read back.
         function focusedName(item) {
@@ -927,7 +933,7 @@ Item {
             }
             verify(!find("startTimeField").visible && !find("endTimeField").visible, "Return opened a time editor");
             // Opening animates, so anything opened would still be on screen after it settles.
-            wait(300);
+            wait(500);
             verify(!find("startPicker").visible && !find("endPicker").visible, "Return opened a picker");
             verify(!find("calendarMenu").visible && !find("alertMenu").visible, "Return opened a menu");
         }
@@ -1420,10 +1426,10 @@ Item {
             controller.state = Model.transition(Model.CLOSED, "clock");
             openSheet();
             mouseClick(find("startDate"));
-            wait(300);                                       // the picker is fully open
+            wait(500);                                       // the picker is fully open
             const pill = find("calendarValue"), menu = find("calendarMenu");
             mouseClick(pill);
-            wait(400);                                       // the picker has closed under it
+            wait(500);                                       // the picker has closed under it
             const pillTop = pill.mapToItem(card, 0, 0).y, top = menu.mapToItem(card, 0, 0).y;
             const gap = menu.above ? pillTop - (top + menu.height) : top - (pillTop + pill.height);
             verify(gap >= 0 && gap <= 6, "the menu is " + gap + " px from its pill");
@@ -1462,7 +1468,7 @@ Item {
             controller.calendars = [{ name: "Home", color: "#ff9f0a", writable: true }];
             controller.state = Model.transition(Model.CLOSED, "clock");
             host.height = 900;
-            wait(300);                                      // the next test starts from a settled card
+            wait(500);                                      // the next test starts from a settled card
         }
         function test_time_field_keeps_its_size_while_typing() {
             openSheet();
@@ -1515,7 +1521,7 @@ Item {
             openSheet();
             tryVerify(() => card.height <= host.height, 1000);
             mouseClick(find("startDate"));
-            wait(300);
+            wait(500);
             const scroll = find("sheetScroll");
             scroll.contentY = scroll.contentHeight - scroll.height;     // down to Calendar, the picker open above
             waitForRendering(card);
@@ -1526,7 +1532,7 @@ Item {
             keyClick(Qt.Key_Escape);
             controller.state = Model.transition(Model.CLOSED, "clock");
             host.height = 900;
-            wait(300);
+            wait(500);
         }
 
         // ── The card's height is bounded by the screen, and its reading views scroll inside that.
@@ -1538,7 +1544,7 @@ Item {
             controller.state = Object.assign({}, Model.transition(Model.CLOSED, "clock"), { unfolded: true });
             host.height = 900;
             waitForRendering(card);
-            // The frame eases its height over 160 ms: judge the settled size.
+            // The frame glides to its height: judge the settled size.
             tryVerify(() => card.height <= host.height, 1000, "the card is " + card.height + " px in a " + host.height + " px window");
             const scroller = find("scroller");
             verify(scroller.contentHeight > scroller.height, "the upcoming list does not scroll");

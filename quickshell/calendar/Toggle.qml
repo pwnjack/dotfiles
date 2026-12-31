@@ -1,4 +1,5 @@
 import QtQuick
+import "style"
 
 // The sheet's switch, drawn as the panel's PanelSwitch is: a 38×22 track whose
 // 18 px knob slides, in the card's colours. It reports a click through toggled()
@@ -22,17 +23,17 @@ Item {
     Rectangle {
         id: track
         anchors.verticalCenter: parent.verticalCenter
-        width: 38; height: 22; radius: 11
+        width: 38; height: 22; radius: height / 2
         color: toggle.checked ? toggle.card.c.accent
             : Qt.rgba(toggle.card.c.foreground.r, toggle.card.c.foreground.g, toggle.card.c.foreground.b, 0.18)
         border.width: toggle.activeFocus ? 2 : 0
         border.color: toggle.card.c.foreground
-        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on color { Tint {} }
         Rectangle {
-            width: 18; height: 18; radius: 9; y: 2
+            width: 18; height: 18; radius: height / 2; y: 2
             x: toggle.checked ? 18 : 2
             color: toggle.checked ? toggle.card.c.accentInk : toggle.card.c.foreground
-            Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+            Behavior on x { Glide {} }
         }
     }
     MouseArea {

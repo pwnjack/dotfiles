@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import "model.mjs" as Model
+import "style"
 
 // The AI sidebar (Super+A), started by scripts/hyprland/ai-chat.sh. The
 // process exits on close, except while a reply is arriving: then only the
@@ -311,7 +312,7 @@ ShellRoot {
             anchors { fill: parent; margins: 10; leftMargin: 10 + Math.round(40 * shift); rightMargin: 10 - Math.round(40 * shift) }
             opacity: 1 - shift
         }
-        NumberAnimation { id: enter; target: panel; property: "shift"; to: 0; duration: 200; easing.type: Easing.OutCubic }
-        NumberAnimation { id: leave; target: panel; property: "shift"; to: 1; duration: 140; easing.type: Easing.InCubic; onFinished: root.gone() }
+        Glide { id: enter; target: panel; property: "shift"; to: 0 }
+        Quick { id: leave; target: panel; property: "shift"; to: 1; onFinished: root.gone() }
     }
 }

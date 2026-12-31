@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import "style/style.mjs" as Style
 
 // The panel's text entry: a dark 28 px box with an accent focus ring. `pending` keeps
 // the ring while the text differs from what is saved, so an unapplied edit stays
@@ -17,7 +18,7 @@ TextField {
     topPadding: 0
     bottomPadding: 0
     verticalAlignment: TextInput.AlignVCenter
-    font.pixelSize: 13
+    font.pixelSize: Style.text.body
     selectByMouse: true
     color: field.theme.foreground
     placeholderTextColor: field.theme.dim
@@ -25,7 +26,7 @@ TextField {
     selectedTextColor: field.theme.accentText
     background: Rectangle {
         color: field.theme.background
-        radius: 7
+        radius: Style.radius.control
         border.width: field.activeFocus || field.pending ? 2 : 1
         border.color: field.activeFocus || field.pending ? field.theme.accent
             : Qt.rgba(field.theme.foreground.r, field.theme.foreground.g, field.theme.foreground.b, field.hovered ? 0.28 : 0.16)

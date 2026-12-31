@@ -1,4 +1,6 @@
 import QtQuick
+import "style"
+import "style/style.mjs" as Style
 
 // One strip control from the mockup: a Nerd Font glyph over a short label.
 // `on` paints the selected target or an enabled toggle. A click only emits
@@ -12,18 +14,18 @@ Rectangle {
     property bool on: false
     // Targets and toggles are checkable; the close button (no label) is not.
     property bool checkable: label !== ""
-    property int baseWidth: 52
+    property int baseWidth: 56
     signal clicked()
 
     width: strip.px(baseWidth)
     height: strip.px(62)
-    radius: strip.px(9)
+    radius: strip.px(Style.radius.control)
     color: on ? Qt.rgba(strip.accent.r, strip.accent.g, strip.accent.b, 0.22)
         : mouse.containsMouse ? Qt.rgba(strip.foreground.r, strip.foreground.g, strip.foreground.b, 0.08)
         : "transparent"
     border.width: 1
     border.color: on ? Qt.rgba(strip.accent.r, strip.accent.g, strip.accent.b, 0.7) : "transparent"
-    Behavior on color { ColorAnimation { duration: 120 } }
+    Behavior on color { Tint {} }
     Accessible.role: Accessible.Button
     Accessible.name: label || tip
     Accessible.checkable: checkable
@@ -39,7 +41,7 @@ Rectangle {
             Accessible.ignored: true
             color: button.strip.foreground
             font.family: button.strip.monoFont
-            font.pixelSize: button.strip.px(button.label ? 21 : 16)
+            font.pixelSize: button.strip.px(button.label ? Style.icon.large : Style.icon.row)
         }
         Text {
             objectName: "label"
@@ -52,7 +54,7 @@ Rectangle {
             color: button.strip.foreground
             opacity: 0.85
             font.family: button.strip.monoFont
-            font.pixelSize: button.strip.px(11)
+            font.pixelSize: button.strip.px(Style.text.small)
         }
     }
     MouseArea {

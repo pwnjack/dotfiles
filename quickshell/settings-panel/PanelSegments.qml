@@ -1,6 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
+import "style"
+import "style/style.mjs" as Style
 
 // Two or three short choices side by side: every option is in view and one press away.
 // Tab reaches each segment and Space or Return picks it, so moving never changes anything.
@@ -22,7 +24,7 @@ Rectangle {
     onSourceChanged: picking = undefined
     implicitWidth: line.implicitWidth + 4
     implicitHeight: 28
-    radius: 8
+    radius: Style.radius.control
     color: theme.raised
     border.color: theme.line
     opacity: dimmed ? 0.42 : 1
@@ -57,20 +59,20 @@ Rectangle {
                     textFormat: Text.PlainText
                     text: segment.text
                     color: segment.current ? group.theme.accentText : group.theme.foreground
-                    font.pixelSize: 12; font.weight: segment.current ? Font.DemiBold : Font.Normal
+                    font.pixelSize: Style.text.small; font.weight: segment.current ? Font.DemiBold : Font.Normal
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
                 background: Rectangle {
-                    radius: 6
+                    radius: Style.radius.control
                     color: segment.current ? group.theme.accent : segment.hovered ? group.theme.pressed : "transparent"
                     border.width: segment.visualFocus ? 2 : 0
                     border.color: segment.current ? group.theme.foreground : group.theme.accent
-                    Behavior on color { ColorAnimation { duration: 100 } }
+                    Behavior on color { Tint {} }
                 }
             }
         }
     }
     // Measured semi-bold, the widest a label gets, so picking one never moves the others.
-    FontMetrics { id: metrics; font.pixelSize: 12; font.weight: Font.DemiBold }
+    FontMetrics { id: metrics; font.pixelSize: Style.text.small; font.weight: Font.DemiBold }
 }

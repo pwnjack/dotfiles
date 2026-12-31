@@ -4,6 +4,7 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import "markdown.mjs" as Markdown
 import "highlight.mjs" as Highlight
+import "style/style.mjs" as Style
 
 // A reply, block by block. While one streams in only the last block changes,
 // so the list is synchronised in place: the rest is not laid out again and
@@ -80,7 +81,7 @@ Column {
                         width: parent.width - x
                         html: row.block.html || ""
                         color: row.kind === "quote" ? blocks.panel.dim : blocks.panel.foreground
-                        font.pixelSize: blocks.panel.px(row.kind !== "heading" ? 14 : row.block.level === 1 ? 19 : row.block.level === 2 ? 17 : 15)
+                        font.pixelSize: blocks.panel.px(row.kind !== "heading" ? Style.text.reading : row.block.level === 1 ? Style.text.heading : Style.text.title)
                         font.weight: row.kind === "heading" ? Font.DemiBold : Font.Normal
                     }
                 }
@@ -93,7 +94,7 @@ Column {
                 id: code
                 Rectangle {
                     implicitHeight: bar.height + flick.height
-                    radius: blocks.panel.px(11)
+                    radius: blocks.panel.px(Style.radius.group)
                     color: blocks.panel.well
                     border.width: 1
                     border.color: blocks.panel.tone(0.12)
@@ -108,7 +109,7 @@ Column {
                             textFormat: Text.PlainText
                             color: blocks.panel.dim
                             font.family: blocks.panel.monoFont
-                            font.pixelSize: blocks.panel.px(11.5)
+                            font.pixelSize: blocks.panel.px(Style.text.small)
                         }
                         CopyButton {
                             objectName: "copyCode"
@@ -144,7 +145,7 @@ Column {
                             html: "<pre>" + Highlight.highlight(row.block.code, row.block.lang, blocks.colors) + "</pre>"
                             wrapMode: TextEdit.NoWrap
                             font.family: blocks.panel.monoFont
-                            font.pixelSize: blocks.panel.px(13)
+                            font.pixelSize: blocks.panel.px(Style.text.body)
                         }
                     }
                 }
@@ -173,7 +174,7 @@ Column {
                                 y: blocks.panel.px(6)
                                 width: parent.width - blocks.panel.px(16)
                                 html: cell.modelData
-                                font.pixelSize: blocks.panel.px(13)
+                                font.pixelSize: blocks.panel.px(Style.text.body)
                                 font.weight: cell.index < grid.columns ? Font.DemiBold : Font.Normal
                             }
                             Rectangle {

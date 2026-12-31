@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "model.mjs" as Model
+import "style/style.mjs" as Style
 
 // One day as a strip: existing events as blocks, an optional draft as an accent
 // outline with its clashes hatched, today's past hatched with a now line.
@@ -45,7 +46,7 @@ Item {
         objectName: "timelineStrip"
         width: parent.width
         height: tl.card.px(tl.twoLanes ? 44 : 28)
-        radius: tl.card.px(7)
+        radius: tl.card.px(Style.radius.control)
         color: Qt.rgba(tl.card.c.foreground.r, tl.card.c.foreground.g, tl.card.c.foreground.b, 0.05)
         // A click picks the start by where it lands. For a screen reader the
         // same strip is a slider over the draft's start, in the quarter hours
@@ -95,7 +96,7 @@ Item {
                 x: seg.left * strip.width; width: Math.max(2, seg.width * strip.width)
                 y: modelData.lane === 0 ? tl.card.px(4) : tl.card.px(22)
                 height: tl.card.px(modelData.lane === 0 && !tl.twoLanes ? 20 : 18)
-                radius: tl.card.px(5)
+                radius: tl.card.px(Style.radius.mark)
                 color: modelData.color || tl.card.c.accent
                 Accessible.role: Accessible.Button
                 Accessible.name: modelData.title
@@ -108,7 +109,7 @@ Item {
                     text: blk.modelData.title + (blk.seg.cut ? " ›" : "")
                     textFormat: Text.PlainText
                     visible: implicitWidth + tl.card.px(12) <= blk.width       // whole, or not at all
-                    color: "#05090c"; font.family: tl.card.c.monoFont; font.pixelSize: tl.card.px(12); font.weight: Font.DemiBold
+                    color: "#05090c"; font.family: tl.card.c.monoFont; font.pixelSize: tl.card.px(Style.text.small); font.weight: Font.DemiBold
                 }
                 MouseArea { id: bhov; anchors.fill: parent; hoverEnabled: true
                     cursorShape: tl.editable ? Qt.PointingHandCursor : Qt.ArrowCursor
@@ -126,7 +127,7 @@ Item {
                 readonly property var seg: Model.segment({ startEpoch: a, endEpoch: b }, tl.day, tl.range)
                 x: seg.left * strip.width; width: seg.width * strip.width
                 y: tl.card.px(4); height: tl.card.px(20)
-                color: "#e0787a"; opacity: 0.75; radius: tl.card.px(3)
+                color: "#e0787a"; opacity: 0.75; radius: tl.card.px(Style.radius.mark)
             }
         }
         Rectangle {   // the draft
@@ -134,7 +135,7 @@ Item {
             readonly property var seg: tl.draft ? Model.segment({ startEpoch: tl.draft.start, endEpoch: tl.draft.end }, tl.day, tl.range) : ({ left: 0, width: 0 })
             x: seg.left * strip.width; width: seg.width * strip.width
             y: tl.card.px(1); height: strip.height - tl.card.px(2)
-            radius: tl.card.px(6); color: Qt.rgba(tl.card.c.accent.r, tl.card.c.accent.g, tl.card.c.accent.b, 0.45)
+            radius: tl.card.px(Style.radius.control); color: Qt.rgba(tl.card.c.accent.r, tl.card.c.accent.g, tl.card.c.accent.b, 0.45)
             border.width: 2; border.color: tl.card.c.accent
         }
         Rectangle {   // where a click would put the event
@@ -144,7 +145,7 @@ Item {
             x: (hoverStart - tl.range.from) / (tl.range.to - tl.range.from) * strip.width
             width: length / (tl.range.to - tl.range.from) * strip.width
             y: tl.card.px(2); height: strip.height - tl.card.px(4)
-            radius: tl.card.px(6); color: "transparent"; border.width: 1
+            radius: tl.card.px(Style.radius.control); color: "transparent"; border.width: 1
             border.color: Qt.rgba(tl.card.c.foreground.r, tl.card.c.foreground.g, tl.card.c.foreground.b, 0.45)
         }
         Rectangle { visible: tl.isToday && tl.nowX > 0 && tl.nowX < 1; x: tl.nowX * strip.width; y: -tl.card.px(3)
@@ -153,7 +154,7 @@ Item {
     // The hour labels that fit: measured, so no two ever touch, whatever the
     // range, font or clock. The first and the last always show; a label that
     // would crowd the last gives way to it.
-    FontMetrics { id: tickMetrics; font.family: tl.card.c.monoFont; font.pixelSize: tl.card.px(12) }
+    FontMetrics { id: tickMetrics; font.family: tl.card.c.monoFont; font.pixelSize: tl.card.px(Style.text.small) }
     function tickLeft(h) {
         const w = tickMetrics.advanceWidth(tickText(h));
         return Math.max(0, Math.min(ticksRow.width - w, (h - range.from) / (range.to - range.from) * ticksRow.width - w / 2));
@@ -180,7 +181,7 @@ Item {
                 required property int modelData
                 x: tl.tickLeft(modelData)
                 text: tl.tickText(modelData)
-                color: tl.card.dim; font.family: tl.card.c.monoFont; font.pixelSize: tl.card.px(12)
+                color: tl.card.dim; font.family: tl.card.c.monoFont; font.pixelSize: tl.card.px(Style.text.small)
             }
         }
     }

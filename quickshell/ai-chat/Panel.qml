@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Dialogs
 import "model.mjs" as Model
+import "style/style.mjs" as Style
 
 // The AI sidebar: the chat, the composer under it, and the two lists that
 // slide over both. It draws the controller's state and calls its functions:
@@ -27,7 +28,7 @@ FocusScope {
     readonly property color yellow: controller.yellow
     readonly property color warn: "#e3a857"
     readonly property color linkColor: accent
-    readonly property color dim: tone(0.66)
+    readonly property color dim: tone(Style.tone.dim)
     readonly property color well: Qt.rgba(background.r * 0.6, background.g * 0.6, background.b * 0.6, 0.6)
     readonly property string monoFont: controller.monoFont
     readonly property string textFont: controller.textFont
@@ -90,10 +91,10 @@ FocusScope {
     Rectangle {
         id: frame
         anchors.fill: parent
-        radius: panel.px(18)
+        radius: panel.px(Style.radius.panel)
         color: Qt.rgba(panel.background.r, panel.background.g, panel.background.b, 0.84)
         border.width: 1
-        border.color: panel.tone(0.22)
+        border.color: panel.tone(Style.tone.outline)
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: panel.takeFocus() } // a11y: not a control
     }
 
@@ -110,7 +111,7 @@ FocusScope {
             elide: Text.ElideRight
             color: panel.foreground
             font.family: panel.textFont
-            font.pixelSize: panel.px(15)
+            font.pixelSize: panel.px(Style.text.title)
             font.weight: Font.DemiBold
         }
         Row {
@@ -175,7 +176,7 @@ FocusScope {
                 visible: !panel.controller.busy && (panel.controller.failure !== "" || (shown.count > 0 && panel.controller.messages[shown.count - 1]?.role === "user"))
                 width: parent.width
                 height: Math.max(why.implicitHeight, again.height) + panel.px(16)
-                radius: panel.px(12)
+                radius: panel.px(Style.radius.group)
                 color: Qt.rgba(panel.warn.r, panel.warn.g, panel.warn.b, 0.13)
                 Text {
                     id: why
@@ -185,7 +186,7 @@ FocusScope {
                     wrapMode: Text.Wrap
                     color: panel.foreground
                     font.family: panel.textFont
-                    font.pixelSize: panel.px(13)
+                    font.pixelSize: panel.px(Style.text.body)
                     lineHeight: 1.2
                 }
                 Press {
@@ -215,7 +216,7 @@ FocusScope {
             text: parent.stuck ? "No AI model yet" : "What do you need?"
             color: panel.foreground
             font.family: panel.textFont
-            font.pixelSize: panel.px(20)
+            font.pixelSize: panel.px(Style.text.heading)
             font.weight: Font.DemiBold
         }
         Text {
@@ -226,7 +227,7 @@ FocusScope {
                 : "Type a question, or paste or drop a picture."
             color: panel.dim
             font.family: panel.textFont
-            font.pixelSize: panel.px(13.5)
+            font.pixelSize: panel.px(Style.text.body)
             lineHeight: 1.3
         }
         Item { width: 1; height: panel.px(4); visible: !parent.stuck }
@@ -275,7 +276,7 @@ FocusScope {
         anchors { left: log.left; bottom: log.bottom; leftMargin: panel.px(12) }
         width: Math.min(log.width - panel.px(24), address.implicitWidth + panel.px(18))
         height: address.implicitHeight + panel.px(8)
-        radius: panel.px(8)
+        radius: panel.px(Style.radius.control)
         color: panel.mix(0.14)
         Text {
             id: address
@@ -286,7 +287,7 @@ FocusScope {
             elide: Text.ElideMiddle
             color: panel.foreground
             font.family: panel.monoFont
-            font.pixelSize: panel.px(11.5)
+            font.pixelSize: panel.px(Style.text.small)
         }
     }
 
@@ -320,7 +321,7 @@ FocusScope {
             text: "Drop a picture to attach it"
             color: panel.foreground
             font.family: panel.textFont
-            font.pixelSize: panel.px(16)
+            font.pixelSize: panel.px(Style.text.title)
         }
     }
 

@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "network.mjs" as Network
+import "style/style.mjs" as Style
 
 // Wi-Fi, wired and VPN in one view. Every write goes through controller.submit,
 // so the queue, the stdin path and the post-write refresh are the ones every row uses.
@@ -48,8 +49,8 @@ ColumnLayout {
     }
     onVisibleChanged: if (!visible) expanded = ""
 
-    Label { objectName: "networkDown"; visible: !!page.model && !page.model.running; text: "NetworkManager is not running."; color: page.theme.warn; font.pixelSize: 13 }
-    Label { visible: !page.model; text: "Reading connections…"; color: page.theme.dim; font.pixelSize: 13 }
+    Label { objectName: "networkDown"; visible: !!page.model && !page.model.running; text: "NetworkManager is not running."; color: page.theme.warn; font.pixelSize: Style.text.body }
+    Label { visible: !page.model; text: "Reading connections…"; color: page.theme.dim; font.pixelSize: Style.text.body }
 
     SettingsSection {
         visible: !!page.model?.running
@@ -104,7 +105,7 @@ ColumnLayout {
                 Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.leftMargin: 14; height: 1; color: page.theme.line }
                 Rectangle {
                     anchors.fill: parent; anchors.margins: 3
-                    radius: 8
+                    radius: Style.radius.control
                     color: rowArea.containsMouse && rowArea.enabled ? page.theme.tone(0.05) : "transparent"
                     border.width: entry.activeFocus ? 2 : 0
                     border.color: page.theme.accent
@@ -125,13 +126,13 @@ ColumnLayout {
                         spacing: 10
                         Layout.fillWidth: true
                         Layout.preferredHeight: 28
-                        Label { text: page.bars[entry.modelData.bars]; font.family: page.theme.iconFont; color: entry.modelData.active ? page.theme.accent : page.theme.foreground; font.pixelSize: 16; Layout.preferredWidth: 20; horizontalAlignment: Text.AlignHCenter }
-                        Label { text: entry.modelData.ssid; textFormat: Text.PlainText; color: page.theme.foreground; font.pixelSize: 13; font.weight: entry.modelData.active ? Font.DemiBold : Font.Medium; elide: Text.ElideRight; Layout.fillWidth: true; Layout.maximumWidth: implicitWidth + 1 }
-                        Label { visible: entry.modelData.security !== "open" && entry.modelData.security !== "owe"; text: page.lock; font.family: page.theme.iconFont; font.pixelSize: 12; color: page.theme.dim }
+                        Label { text: page.bars[entry.modelData.bars]; font.family: page.theme.iconFont; color: entry.modelData.active ? page.theme.accent : page.theme.foreground; font.pixelSize: Style.icon.row; Layout.preferredWidth: 20; horizontalAlignment: Text.AlignHCenter }
+                        Label { text: entry.modelData.ssid; textFormat: Text.PlainText; color: page.theme.foreground; font.pixelSize: Style.text.body; font.weight: entry.modelData.active ? Font.DemiBold : Font.Medium; elide: Text.ElideRight; Layout.fillWidth: true; Layout.maximumWidth: implicitWidth + 1 }
+                        Label { visible: entry.modelData.security !== "open" && entry.modelData.security !== "owe"; text: page.lock; font.family: page.theme.iconFont; font.pixelSize: Style.icon.small; color: page.theme.dim }
                         Item { Layout.fillWidth: true }
                         // What a click does, shown while the pointer is on a network that takes one.
-                        Label { visible: !entry.statusText && rowArea.containsMouse && rowArea.enabled && !entry.askPassword; text: "Connect"; color: page.theme.accent; font.pixelSize: 12 }
-                        Label { visible: !!entry.statusText; text: entry.statusText; color: page.theme.dim; font.pixelSize: 12 }
+                        Label { visible: !entry.statusText && rowArea.containsMouse && rowArea.enabled && !entry.askPassword; text: "Connect"; color: page.theme.accent; font.pixelSize: Style.text.small }
+                        Label { visible: !!entry.statusText; text: entry.statusText; color: page.theme.dim; font.pixelSize: Style.text.small }
                         Loader {
                             active: entry.modelData.known
                             visible: active
@@ -226,7 +227,7 @@ ColumnLayout {
                 theme: page.theme
                 divider: index > 0
                 RowLabel { theme: page.theme; title: "Ethernet"; detail: page.wiredLine(wired.modelData); detailName: "wired-" + wired.modelData.iface; clipped: true }
-                Label { visible: !!wired.modelData.carrier; text: "Connected"; color: page.theme.dim; font.pixelSize: 12 }
+                Label { visible: !!wired.modelData.carrier; text: "Connected"; color: page.theme.dim; font.pixelSize: Style.text.small }
             }
         }
     }

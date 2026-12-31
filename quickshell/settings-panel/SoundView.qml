@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "style/style.mjs" as Style
 
 // The audio devices the sound popover lists: a name for each and a switch for whether it
 // shows there. shell.qml re-reads soundDevices while the Sound page is on screen. The
@@ -38,7 +39,7 @@ SettingsSection {
     PanelRow {
         visible: !page.sound && !page.controller.soundError
         theme: page.theme
-        Label { text: "Reading devices…"; color: page.theme.dim; font.pixelSize: 13 }
+        Label { text: "Reading devices…"; color: page.theme.dim; font.pixelSize: Style.text.body }
     }
     PanelRow {
         objectName: "soundError"
@@ -48,7 +49,7 @@ SettingsSection {
             objectName: "soundErrorText"
             textFormat: Text.PlainText
             text: page.controller.soundError + (page.sound ? " The list below may be out of date." : "")
-            color: page.theme.warn; font.pixelSize: 13; wrapMode: Text.Wrap; Layout.fillWidth: true
+            color: page.theme.warn; font.pixelSize: Style.text.body; wrapMode: Text.Wrap; Layout.fillWidth: true
         }
         PanelButton {
             objectName: "soundRetry"
@@ -60,7 +61,7 @@ SettingsSection {
     PanelRow {
         visible: !!page.sound && !page.entries.length
         theme: page.theme
-        Label { text: "No audio devices found."; color: page.theme.dim; font.pixelSize: 13 }
+        Label { text: "No audio devices found."; color: page.theme.dim; font.pixelSize: Style.text.body }
     }
     Repeater {
         model: page.entries

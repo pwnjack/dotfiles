@@ -1,5 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "style/style.mjs" as Style
+import "style"
 
 // The Output or Input card on Devices: the current default's label (› opens
 // the picker, even when there is no default), its volume and mute, the
@@ -13,7 +15,7 @@ Rectangle {
     readonly property bool live: controller.ready && !!device
     objectName: kind + "Card"
     implicitHeight: column.implicitHeight + popover.px(16)
-    radius: popover.px(13)
+    radius: popover.px(Style.radius.group)
     color: Qt.rgba(popover.foreground.r, popover.foreground.g, popover.foreground.b, 0.05)
 
     Column {
@@ -44,7 +46,7 @@ Rectangle {
                         : card.kind === "output" ? "No output" : "No input"
                     color: card.live ? card.popover.foreground : card.popover.dim
                     font.family: card.popover.monoFont
-                    font.pixelSize: card.popover.px(13)
+                    font.pixelSize: card.popover.px(Style.text.body)
                     font.weight: Font.Medium
                 }
                 Text {
@@ -53,7 +55,7 @@ Rectangle {
                     text: card.kind === "output" ? "Output" : "Input"
                     color: card.popover.dim
                     font.family: card.popover.monoFont
-                    font.pixelSize: card.popover.px(11)
+                    font.pixelSize: card.popover.px(Style.text.small)
                 }
             }
             Text {
@@ -66,7 +68,7 @@ Rectangle {
                 Accessible.ignored: true
                 color: picking.containsMouse ? card.popover.foreground : card.popover.dim
                 font.family: card.popover.monoFont
-                font.pixelSize: card.popover.px(18)
+                font.pixelSize: card.popover.px(Style.text.heading)
             }
             MouseArea {
                 id: picking
@@ -97,7 +99,7 @@ Rectangle {
                 Accessible.name: (card.live && card.device.muted ? "Unmute " : "Mute ") + card.kind
                 Accessible.onPressAction: if (enabled) card.controller.setMuted(card.device.key, !card.device.muted)
                 font.family: card.popover.iconFont
-                font.pixelSize: card.popover.px(15)
+                font.pixelSize: card.popover.px(Style.icon.row)
                 MouseArea {
                     id: muteArea
                     anchors.fill: parent
@@ -146,14 +148,14 @@ Rectangle {
                         text: String.fromCodePoint(card.popover.batteryGlyph(chip.known ? card.device.battery : 0))
                         color: card.popover.dim
                         font.family: card.popover.iconFont
-                        font.pixelSize: card.popover.px(11)
+                        font.pixelSize: card.popover.px(Style.icon.small)
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: chip.text
                         color: card.popover.dim
                         font.family: card.popover.monoFont
-                        font.pixelSize: card.popover.px(11)
+                        font.pixelSize: card.popover.px(Style.text.small)
                         font.features: ({ "tnum": 1 })
                     }
                 }
@@ -175,7 +177,7 @@ Rectangle {
                     text: virtualChip.text
                     color: card.popover.dim
                     font.family: card.popover.monoFont
-                    font.pixelSize: card.popover.px(11)
+                    font.pixelSize: card.popover.px(Style.text.small)
                 }
             }
         }
@@ -195,7 +197,7 @@ Rectangle {
                 height: parent.height
                 radius: parent.radius
                 color: card.popover.accent
-                Behavior on width { NumberAnimation { duration: 80 } }
+                Behavior on width { Quick {} }
             }
         }
     }

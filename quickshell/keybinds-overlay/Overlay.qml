@@ -1,6 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "sheet.mjs" as Sheet
+import "style/style.mjs" as Style
+import "style"
 
 // The full-screen HUD. It is read-only: typing filters, the wheel scrolls only
 // when the grid overflows, and Esc or any click closes.
@@ -11,9 +13,9 @@ Item {
     readonly property color background: controller.background
     readonly property color foreground: controller.foreground
     readonly property color accent: Sheet.readableAccent(String(controller.accent), String(controller.background), String(controller.foreground))
-    readonly property color dim: Qt.rgba(foreground.r, foreground.g, foreground.b, 0.62)
-    readonly property color raised: Qt.tint(background, Qt.rgba(foreground.r, foreground.g, foreground.b, 0.09))
-    readonly property color line: Qt.rgba(foreground.r, foreground.g, foreground.b, 0.08)
+    readonly property color dim: Qt.rgba(foreground.r, foreground.g, foreground.b, Style.tone.dim)
+    readonly property color raised: Qt.tint(background, Qt.rgba(foreground.r, foreground.g, foreground.b, Style.tone.raised))
+    readonly property color line: Qt.rgba(foreground.r, foreground.g, foreground.b, Style.tone.line)
     readonly property string monoFont: controller.monoFont
 
     // Every size below is a 1080p size times uiScale, so the sheet reads at
@@ -48,10 +50,7 @@ Item {
     opacity: 0
     Component.onCompleted: opacity = 1
     Behavior on opacity {
-        NumberAnimation {
-            duration: 120
-            easing.type: Easing.OutCubic
-        }
+        Fade {}
     }
 
     // A new filter starts at the top: an old scroll offset would hide the
@@ -122,7 +121,7 @@ Item {
                 elide: Text.ElideLeft
                 anchors.verticalCenter: parent.verticalCenter
                 text: view.controller.query === "" ? "Type to filter keybindings" : view.controller.query
-                font.pixelSize: view.px(26)
+                font.pixelSize: view.px(Style.text.display)
                 font.weight: Font.Light
                 color: view.controller.query === "" ? view.dim : view.foreground
             }
@@ -137,8 +136,8 @@ Item {
                 SequentialAnimation on opacity {
                     loops: Animation.Infinite
                     running: view.controller.query !== ""
-                    NumberAnimation { to: 0; duration: 530 }
-                    NumberAnimation { to: 1; duration: 530 }
+                    NumberAnimation { to: 0; duration: Style.time.blink }
+                    NumberAnimation { to: 1; duration: Style.time.blink }
                 }
             }
             Text {
@@ -148,7 +147,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: view.controller.query !== ""
                 text: view.shownCount + " of " + view.total
-                font.pixelSize: view.px(13)
+                font.pixelSize: view.px(Style.text.body)
                 color: view.dim
             }
     }
@@ -168,10 +167,7 @@ Item {
         contentWidth: width
         contentHeight: grid.implicitHeight
         Behavior on contentY {
-            NumberAnimation {
-                duration: 140
-                easing.type: Easing.OutCubic
-            }
+            Fade {}
         }
 
         Row {
@@ -218,7 +214,7 @@ Item {
         anchors.centerIn: flick
         visible: view.controller.problem === "" && !view.controller.loading && view.controller.query !== "" && view.shown.length === 0
         text: "No keybinding matches “" + view.controller.query + "”"
-        font.pixelSize: view.px(15)
+        font.pixelSize: view.px(Style.text.title)
         color: view.dim
     }
     Text {
@@ -230,7 +226,7 @@ Item {
         text: view.controller.problem
         wrapMode: Text.WordWrap
         horizontalAlignment: Text.AlignHCenter
-        font.pixelSize: view.px(15)
+        font.pixelSize: view.px(Style.text.title)
         color: view.foreground
         Accessible.role: Accessible.AlertMessage
     }
@@ -249,7 +245,7 @@ Item {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: "close  ·  any key filters"
-            font.pixelSize: view.px(11)
+            font.pixelSize: view.px(Style.text.small)
             color: view.dim
         }
     }

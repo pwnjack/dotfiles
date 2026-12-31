@@ -2,6 +2,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import "model.mjs" as Model
+import "style"
+import "style/style.mjs" as Style
 
 // The card's frame: header (long date, sync status, Today, +) over the body
 // for the current state. The reading views sit in `body`; the sheet replaces them.
@@ -11,8 +13,8 @@ FocusScope {
     signal dismissed()
     readonly property var c: controller
     function px(v) { return Math.round(v * c.uiScale); }
-    readonly property color dim: Qt.rgba(c.foreground.r, c.foreground.g, c.foreground.b, 0.62)
-    readonly property color line: Qt.rgba(c.foreground.r, c.foreground.g, c.foreground.b, 0.10)
+    readonly property color dim: Qt.rgba(c.foreground.r, c.foreground.g, c.foreground.b, Style.tone.dim)
+    readonly property color line: Qt.rgba(c.foreground.r, c.foreground.g, c.foreground.b, Style.tone.line)
     // Today brings the month back; a selected day has its own × instead.
     readonly property bool browsedAway: {
         const d = new Date();
@@ -36,13 +38,13 @@ FocusScope {
     function disappear() { enter.stop(); leave.start(); }
     ParallelAnimation {
         id: enter
-        NumberAnimation { target: card; property: "fade"; to: 1; duration: 180; easing.type: Easing.OutCubic }
-        NumberAnimation { target: card; property: "lift"; to: 1; duration: 220; easing.type: Easing.OutCubic }
+        Fade { target: card; property: "fade"; to: 1 }
+        Glide { target: card; property: "lift"; to: 1 }
     }
     ParallelAnimation {
         id: leave
-        NumberAnimation { target: card; property: "fade"; to: 0; duration: 140; easing.type: Easing.InCubic }
-        NumberAnimation { target: card; property: "lift"; to: 0; duration: 140; easing.type: Easing.InCubic }
+        Quick { target: card; property: "fade"; to: 0 }
+        Quick { target: card; property: "lift"; to: 0 }
         onFinished: card.dismissed()
     }
     Keys.onEscapePressed: event => { card.c.act("esc"); event.accepted = true; }
@@ -90,11 +92,12 @@ FocusScope {
         id: frame
         width: parent.width
         height: content.implicitHeight + card.px(32)
-        radius: card.px(18)
+        radius: card.px(Style.radius.panel)
         color: Qt.rgba(card.c.background.r, card.c.background.g, card.c.background.b, 0.82)
         border.width: 1
-        border.color: Qt.rgba(card.c.foreground.r, card.c.foreground.g, card.c.foreground.b, 0.14)
-        Behavior on height { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+        border.color: Qt.rgba(card.c.foreground.r, card.c.foreground.g, card.c.foreground.b, Style.tone.outline)
+        clip: true // a sheet that opens is taller than the card for a moment
+        Behavior on height { Glide {} }
         MouseArea { anchors.fill: parent } // a11y: not a control; clicks inside never reach the close catcher
         ColumnLayout {
             id: content
@@ -114,11 +117,11 @@ FocusScope {
                     spacing: 0
                     Text { objectName: "longDate"; Layout.fillWidth: true; elide: Text.ElideRight
                         text: card.c.locale.toString(new Date(), "dddd d MMMM yyyy")
-                        color: card.c.foreground; font.family: card.c.monoFont; font.pixelSize: card.px(15); font.weight: Font.DemiBold }
+                        color: card.c.foreground; font.family: card.c.monoFont; font.pixelSize: card.px(Style.text.title); font.weight: Font.DemiBold }
                     Text { objectName: "syncStatus"; Layout.fillWidth: true; elide: Text.ElideRight
                         text: card.c.headerStatus()
                         color: card.c.status && card.c.status.state === "failed" ? "#eaa3a4" : card.dim
-                        font.family: card.c.monoFont; font.pixelSize: card.px(12.5) }
+                        font.family: card.c.monoFont; font.pixelSize: card.px(Style.text.body) }
                 }
                 HeaderButton { objectName: "todayButton"; visible: card.browsedAway; label: "Today"; card: card; onClicked: card.c.goToday() }
                 HeaderButton { objectName: "plusButton"; label: "+"; name: "New event"; card: card; square: true
@@ -135,7 +138,7 @@ FocusScope {
                 wrapMode: Text.Wrap
                 color: "#eaa3a4"
                 font.family: card.c.monoFont
-                font.pixelSize: card.px(12.5)
+                font.pixelSize: card.px(Style.text.body)
             }
             // The reading views. Past the room the card has, they scroll; nothing else moves.
             Flickable {

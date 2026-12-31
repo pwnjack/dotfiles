@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Controls
+import "style"
+import "style/style.mjs" as Style
 
 // The panel's push button. `primary` fills it with the accent, for the one action a
 // row or group is waiting on (Apply); everything else is the quiet raised style.
@@ -22,13 +24,13 @@ Button {
     contentItem: Text {
         text: button.text
         color: button.filled ? (button.danger ? "#ffffff" : button.theme.accentText) : button.danger ? button.theme.warn : button.theme.foreground
-        font.pixelSize: 12
+        font.pixelSize: Style.text.small
         font.weight: button.filled ? Font.DemiBold : Font.Normal
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
     background: Rectangle {
-        radius: 7
+        radius: Style.radius.control
         readonly property color fill: button.danger ? button.red : button.theme.accent
         color: button.filled
             ? (button.down ? Qt.darker(fill, 1.15) : button.hovered ? Qt.lighter(fill, 1.08) : fill)
@@ -38,6 +40,6 @@ Button {
         border.width: button.visualFocus ? 2 : 1
         border.color: button.visualFocus ? (button.filled ? button.theme.foreground : button.theme.accent)
             : button.danger && !button.filled ? Qt.rgba(button.red.r, button.red.g, button.red.b, 0.4) : button.theme.line
-        Behavior on color { ColorAnimation { duration: 100 } }
+        Behavior on color { Tint {} }
     }
 }

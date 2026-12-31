@@ -2,6 +2,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "style"
+import "style/style.mjs" as Style
 
 Button {
     id: card
@@ -19,11 +21,11 @@ Button {
     Keys.onEnterPressed: clicked()
     onClicked: controller.select("about")
     background: Rectangle {
-        radius: 10
+        radius: Style.radius.control
         color: card.selected ? card.theme.accent : card.down ? card.theme.pressed : card.hovered ? card.theme.hover : card.theme.plate
         border.width: card.visualFocus ? 2 : 1
         border.color: card.visualFocus ? (card.selected ? card.theme.accentText : card.theme.accent) : card.theme.line
-        Behavior on color { ColorAnimation { duration: 100 } }
+        Behavior on color { Tint {} }
     }
     contentItem: RowLayout {
         spacing: 10
@@ -34,7 +36,7 @@ Button {
             Label {
                 objectName: "accountName"
                 text: card.displayName
-                font.pixelSize: 13; font.weight: Font.DemiBold
+                font.pixelSize: Style.text.body; font.weight: Font.DemiBold
                 color: card.selected ? card.theme.accentText : card.theme.foreground
                 elide: Text.ElideRight; Layout.fillWidth: true
             }
@@ -42,7 +44,7 @@ Button {
                 objectName: "accountHost"
                 visible: !!card.account.host
                 text: card.account.host ? "Signed in on " + card.account.host : ""
-                font.pixelSize: 12
+                font.pixelSize: Style.text.small
                 color: card.selected ? card.theme.accentText : card.theme.dim
                 elide: Text.ElideRight; Layout.fillWidth: true
             }

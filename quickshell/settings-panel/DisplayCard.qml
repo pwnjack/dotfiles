@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "displays.mjs" as Displays
+import "style/style.mjs" as Style
 
 // The display picked on the map, as one group of rows; its place is the map's. Edits are staged here and applied together:
 // one Apply, one countdown.
@@ -53,7 +54,7 @@ SettingsSection {
             objectName: "isMain-" + card.monitor.name
             visible: card.isMain
             text: "Main display"
-            color: card.theme.dim; font.pixelSize: 12
+            color: card.theme.dim; font.pixelSize: Style.text.small
         }
         PanelButton {
             objectName: "mainDisplay-" + card.monitor.name
@@ -96,7 +97,7 @@ SettingsSection {
         Label {
             objectName: "layoutState-" + card.monitor.name
             text: card.changed ? "Not applied yet" : card.monitor.handEdited ? "Edited by hand" : card.monitor.saved ? "Set for this display" : "Chosen automatically"
-            color: card.changed ? card.theme.foreground : card.theme.dim; font.pixelSize: 12
+            color: card.changed ? card.theme.foreground : card.theme.dim; font.pixelSize: Style.text.small
             Layout.fillWidth: true
         }
         PanelButton { objectName: "automaticDisplay-" + card.monitor.name; theme: card.theme; text: "Use automatic"; enabled: !card.locked && card.monitor.saved !== null; onClicked: { card.unstage(); card.controller.submit({op: "displayApply", output: card.monitor.name, automatic: true}); } }

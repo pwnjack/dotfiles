@@ -1,5 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "style"
+import "style/style.mjs" as Style
 
 // The Output or Input picker, slid in over Devices. A radio list of the shown
 // devices; hidden ones fold into "Show N hidden" and appear inline, dimmed and
@@ -14,7 +16,7 @@ Column {
     property bool revealed: false
     // 0 hidden, 1 in place; the popover slides both views by it.
     property real shownFraction: controller.picker !== "" ? 1 : 0
-    Behavior on shownFraction { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+    Behavior on shownFraction { Glide {} }
     readonly property var list: (kind === "output" ? controller.outputs : controller.inputs) || ({ shown: [], hidden: [] })
     readonly property var shownByKey: popover.byKey(list.shown)
     readonly property var hiddenByKey: popover.byKey(list.hidden)
@@ -45,7 +47,7 @@ Column {
         readonly property bool checked: device.current
         width: picker.width
         height: picker.popover.px(34)
-        radius: picker.popover.px(11)
+        radius: picker.popover.px(Style.radius.group)
         activeFocusOnTab: visible
         color: checked ? Qt.rgba(picker.popover.accent.r, picker.popover.accent.g, picker.popover.accent.b, 0.2)
              : area.containsMouse ? Qt.rgba(picker.popover.foreground.r, picker.popover.foreground.g, picker.popover.foreground.b, 0.06)
@@ -92,7 +94,7 @@ Column {
             text: row.device.label
             color: picker.popover.foreground
             font.family: picker.popover.monoFont
-            font.pixelSize: picker.popover.px(13)
+            font.pixelSize: picker.popover.px(Style.text.body)
         }
         Rectangle {
             id: chip
@@ -110,7 +112,7 @@ Column {
                 text: chip.visible ? row.device.battery + " %" : ""
                 color: picker.popover.dim
                 font.family: picker.popover.monoFont
-                font.pixelSize: picker.popover.px(11)
+                font.pixelSize: picker.popover.px(Style.text.small)
                 font.features: ({ "tnum": 1 })
             }
         }
@@ -132,7 +134,7 @@ Column {
                 text: virtualChip.text
                 color: picker.popover.dim
                 font.family: picker.popover.monoFont
-                font.pixelSize: picker.popover.px(11)
+                font.pixelSize: picker.popover.px(Style.text.small)
             }
         }
         MouseArea {
@@ -150,7 +152,7 @@ Column {
             objectName: "pickerBack"
             width: picker.popover.px(26)
             height: width
-            radius: picker.popover.px(8)
+            radius: picker.popover.px(Style.radius.control)
             color: Qt.rgba(picker.popover.foreground.r, picker.popover.foreground.g, picker.popover.foreground.b, back.containsMouse ? 0.12 : 0.06)
             Accessible.role: Accessible.Button
             Accessible.name: "Back"
@@ -161,7 +163,7 @@ Column {
                 Accessible.ignored: true
                 color: picker.popover.foreground
                 font.family: picker.popover.monoFont
-                font.pixelSize: picker.popover.px(16)
+                font.pixelSize: picker.popover.px(Style.text.title)
             }
             MouseArea {
                 id: back
@@ -177,7 +179,7 @@ Column {
             text: picker.kind === "output" ? "Output" : "Input"
             color: picker.popover.foreground
             font.family: picker.popover.monoFont
-            font.pixelSize: picker.popover.px(15)
+            font.pixelSize: picker.popover.px(Style.text.title)
             font.weight: Font.DemiBold
         }
     }
@@ -199,7 +201,7 @@ Column {
             text: "Show %1 hidden".arg(hiddenModel.count)
             color: reveal.containsMouse ? picker.popover.foreground : picker.popover.dim
             font.family: picker.popover.monoFont
-            font.pixelSize: picker.popover.px(12)
+            font.pixelSize: picker.popover.px(Style.text.small)
             Accessible.role: Accessible.Button
             Accessible.name: text
             Accessible.onPressAction: if (enabled) picker.revealed = true
@@ -240,7 +242,7 @@ Column {
                 text: "Ports, profiles, names"
                 color: picker.popover.dim
                 font.family: picker.popover.monoFont
-                font.pixelSize: picker.popover.px(11.5)
+                font.pixelSize: picker.popover.px(Style.text.small)
             }
             Text {
                 id: settings
@@ -249,7 +251,7 @@ Column {
                 text: "Settings ›"
                 color: settingsArea.containsMouse ? picker.popover.foreground : picker.popover.accent
                 font.family: picker.popover.monoFont
-                font.pixelSize: picker.popover.px(11.5)
+                font.pixelSize: picker.popover.px(Style.text.small)
                 Accessible.role: Accessible.Link
                 Accessible.name: "Settings"
                 Accessible.onPressAction: if (enabled) picker.controller.openSettings()

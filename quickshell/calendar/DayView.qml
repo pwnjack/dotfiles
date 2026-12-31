@@ -2,6 +2,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import "model.mjs" as Model
+import "style"
+import "style/style.mjs" as Style
 
 // The selected day: its timeline, its events, and a way to add one on it.
 // The header's × (or Esc, or a second click on the day) puts Upcoming back;
@@ -19,7 +21,7 @@ ColumnLayout {
     // A day (or the next one picked) fades in while the card resizes around it.
     onDayChanged: if (day) reveal.restart()
     onVisibleChanged: if (visible) reveal.restart()
-    NumberAnimation { id: reveal; target: dv; property: "opacity"; from: 0; to: 1; duration: 200; easing.type: Easing.OutCubic }
+    Fade { id: reveal; target: dv; property: "opacity"; from: 0; to: 1 }
     SectionHeader {
         objectName: "dayHeader"
         Layout.fillWidth: true
@@ -40,14 +42,14 @@ ColumnLayout {
     }
     Text { visible: !dv.events.length; text: "Nothing on this day"; color: dv.card.dim
         Layout.leftMargin: dv.card.px(12); Layout.topMargin: dv.card.px(2)
-        font.family: dv.card.c.monoFont; font.pixelSize: dv.card.px(13) }
+        font.family: dv.card.c.monoFont; font.pixelSize: dv.card.px(Style.text.body) }
     Rectangle {
         objectName: "newOnDayButton"
         visible: dv.canAdd
         Layout.fillWidth: true; Layout.topMargin: dv.card.px(2)
-        implicitHeight: dv.card.px(34); radius: dv.card.px(10)
+        implicitHeight: dv.card.px(34); radius: dv.card.px(Style.radius.control)
         color: Qt.rgba(dv.card.c.accent.r, dv.card.c.accent.g, dv.card.c.accent.b, newHover.containsMouse ? 0.12 : 0)
-        Behavior on color { ColorAnimation { duration: 100 } }
+        Behavior on color { Tint {} }
         border.width: 1
         border.color: Qt.rgba(dv.card.c.accent.r, dv.card.c.accent.g, dv.card.c.accent.b, 0.45)
         Accessible.role: Accessible.Button
@@ -55,7 +57,7 @@ ColumnLayout {
         Accessible.onPressAction: if (enabled) dv.card.c.newEvent(dv.day)
         Text { id: newOnDay; objectName: "newOnDay"; x: dv.card.px(12); anchors.verticalCenter: parent.verticalCenter
             text: "+ New event on " + dv.card.c.locale.toString(dv.dayDate, "ddd d")
-            color: dv.card.c.accent; font.family: dv.card.c.monoFont; font.pixelSize: dv.card.px(13) }
+            color: dv.card.c.accent; font.family: dv.card.c.monoFont; font.pixelSize: dv.card.px(Style.text.body) }
         MouseArea { id: newHover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: dv.card.c.newEvent(dv.day) }
     }
 }

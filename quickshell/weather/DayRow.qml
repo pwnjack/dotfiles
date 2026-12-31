@@ -1,4 +1,5 @@
 import QtQuick
+import "style/style.mjs" as Style
 
 // One day: name, condition, chance of rain, and its low and high joined by a
 // bar on the scale every row shares. Today's bar carries a dot at the
@@ -18,7 +19,7 @@ Item {
         elide: Text.ElideRight
         color: row.card.foreground
         font.family: row.card.monoFont
-        font.pixelSize: row.card.px(12.5)
+        font.pixelSize: row.card.px(Style.text.body)
     }
     Text {
         id: glyph
@@ -30,7 +31,7 @@ Item {
         text: row.day.glyph
         color: row.card.foreground
         font.family: row.card.monoFont
-        font.pixelSize: row.card.px(16)
+        font.pixelSize: row.card.px(Style.icon.row)
     }
     Text {
         id: rain
@@ -43,7 +44,7 @@ Item {
         text: row.day.rain
         color: row.card.accent
         font.family: row.card.monoFont
-        font.pixelSize: row.card.px(11)
+        font.pixelSize: row.card.px(Style.icon.small)
     }
     // Wide enough for "-10°" and, in Fahrenheit, "104°".
     Text {
@@ -56,7 +57,7 @@ Item {
         text: row.day.low
         color: row.card.dim
         font.family: row.card.monoFont
-        font.pixelSize: row.card.px(12.5)
+        font.pixelSize: row.card.px(Style.text.body)
     }
     Text {
         id: high
@@ -67,7 +68,7 @@ Item {
         text: row.day.high
         color: row.card.foreground
         font.family: row.card.monoFont
-        font.pixelSize: row.card.px(12.5)
+        font.pixelSize: row.card.px(Style.text.body)
     }
     Rectangle {
         id: track
