@@ -129,3 +129,5 @@ layer("noanim-capture-bar", "^(capture-bar)$", { no_anim = true })
 layer("noanim-search-bar", "^(search-bar)$", { no_anim = true })
 -- The same for the AI sidebar's "Ask about part of the screen"; it slides by itself.
 layer("noanim-ai-chat", "^(ai-chat)$", { no_anim = true })
+-- The overview starts as a copy of the desktop: a fade would show the swap.
+layer("noanim-overview", "^(overview|overview-backdrop)$", { no_anim = true })

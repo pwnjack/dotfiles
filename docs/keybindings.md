@@ -103,8 +103,8 @@ on every checkout.
 | Key | Action |
 |-----|--------|
 | `Super + Arrows` | Move focus |
-| `Super + Tab` | Cycle to next window |
-| `Super + Shift + Tab` | Cycle to previous window |
+| `Super + Tab` | Next window (hold: overview) |
+| `Super + Shift + Tab` | Previous window (hold: overview) |
 | `Super + Alt + Arrows` | Resize window |
 | `Super + Shift + Arrows` | Move window |
 

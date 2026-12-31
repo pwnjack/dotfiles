@@ -1021,6 +1021,17 @@
     },
     {
       "category": "windows",
+      "section": "effects",
+      "id": "win.overview-live",
+      "title": "Live previews in the overview",
+      "description": "Off shows still pictures, which cost less",
+      "source": "option",
+      "key": "overview-live",
+      "kind": "toggle",
+      "keywords": ["workspace", "workspaces", "super tab", "performance"]
+    },
+    {
+      "category": "windows",
       "section": "tiling",
       "id": "win.layout",
       "title": "Layout",
