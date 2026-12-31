@@ -35,7 +35,8 @@ if [[ "$*" == "-m window"* ]]; then
     ids=$(hyprctl -j monitors | jq -r 'map(.activeWorkspace.id) | join(",")')
     hyprctl -j clients | jq -r '[.[] | select(.workspace.id | contains('"$ids"'))] | .[].title' > "$EVENTS.picked" 2>&1
 fi
-[[ " $* " == *" --raw "* ]] && printf 'PNG'
+# Raw, like the real one: it returns 1 while the picture is still being written.
+[[ " $* " == *" --raw "* ]] && { (command -p sleep 0.2; printf 'PNG') & exit 1; }
 # A save writes -o/-f, unless the test cancels the selection.
 out="" name=""
 while [ $# -gt 0 ]; do
@@ -136,7 +137,9 @@ freeze false
 shot screen --text
 assert_contains "$(cat "$EVENTS")" "hyprshot -m output -m TEST-1 --raw" "text works on a screen"
 
-assert_eq "$(shot region --stdout)" "PNG" "stdout writes the raw PNG and nothing else"
+out=$(shot region --stdout); rc=$?
+assert_eq "$out" "PNG" "stdout writes the raw PNG and nothing else"
+assert_eq "$rc" 0 "stdout succeeds although hyprshot returns 1"
 assert_eq "$(cat "$EVENTS")" "hyprshot -m region --raw" "stdout writes no file"
 
 shot region

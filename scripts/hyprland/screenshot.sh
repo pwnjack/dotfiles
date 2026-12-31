@@ -92,7 +92,10 @@ fi
 (( delay > 0 )) && sleep "$delay"
 
 if (( stdout )); then
-    hyprshot "${args[@]}" --raw
+    # hyprshot returns when the selection ends: with grim still writing, and
+    # with status 1 unless the screen was frozen. The pipe waits for the
+    # picture, and its status is cat's; a cancelled selection is empty output.
+    hyprshot "${args[@]}" --raw | cat
     exit
 fi
 if (( annotate )); then
