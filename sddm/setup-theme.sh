@@ -53,7 +53,15 @@ works() {
     local log="$staging/log"
     command -v sddm-greeter-qt6 >/dev/null || die "sddm-greeter-qt6 is missing: this theme needs SDDM 0.21 or newer"
     QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_FORCE_STDERR_LOGGING=1 \
-        timeout -k 2 "${SDDM_TEST_SECONDS:-6}" sddm-greeter-qt6 --test-mode --theme "$staging/theme" >"$log" 2>&1
+        timeout -k 2 "${SDDM_TEST_SECONDS:-45}" sddm-greeter-qt6 --test-mode --theme "$staging/theme" >"$log" 2>&1 &
+    local greeter=$!
+    # Its answer ends the wait, plus a second for errors that come right after.
+    while kill -0 "$greeter" 2>/dev/null; do
+        if grep -qE "$THEME: ready|Fallback to embedded theme" "$log"; then sleep 1; break; fi
+        sleep 0.2
+    done
+    kill "$greeter" 2>/dev/null
+    wait "$greeter" 2>/dev/null
     grep -q "$THEME: ready" "$log" && ! grep -qE 'Fallback to embedded theme|(Reference|Type|Syntax)Error' "$log" && return 0
     sed 's/^/  /' "$log" >&2
     return 1
