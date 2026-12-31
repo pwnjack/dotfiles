@@ -17,7 +17,7 @@ ShellRoot {
     readonly property string configDir: Quickshell.env("XDG_CONFIG_HOME") || home + "/.config"
     readonly property string cacheDir: Quickshell.env("XDG_CACHE_HOME") || home + "/.cache"
     readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || home + "/.local/state") + "/search-bar"
-    readonly property string runtimeDir: Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"
+    readonly property string runtimeDir: Quickshell.env("XDG_RUNTIME_DIR") || cacheDir + "/search-bar"
     readonly property string helper: configDir + "/scripts/search/search.sh"
 
     property var palette: ({})

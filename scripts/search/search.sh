@@ -31,11 +31,12 @@ need() { command -v "$1" >/dev/null 2>&1 || die "$1 is not installed" 127; }
 # fd skips hidden and git-ignored files. ~/.config is hidden, so it is named as
 # a root of its own: this repo's whitelist .gitignore keeps the applications'
 # state there out.
+# find_files <exec|""> <fd argument...>
 find_files() {
     need fd
     local -a roots=("$HOME")
     [ -d "$config_dir" ] && roots+=("$config_dir")
-    fd --absolute-path --exclude node_modules --exclude __pycache__ "$@" "${roots[@]}" 2>/dev/null
+    ${1:+"$1"} fd --absolute-path --exclude node_modules --exclude __pycache__ "${@:2}" "${roots[@]}" 2>/dev/null
 }
 
 files() {
@@ -45,13 +46,13 @@ files() {
     [ "${#words[@]}" -gt 0 ] || return 0
     for word in "${words[@]:1}"; do args+=(--and "$word"); done
     # Every word has to be in the name. The cap keeps a common word cheap; the
-    # best of what is left is chosen by model.mjs.
-    find_files -0 --ignore-case --fixed-strings --type f --type d "${args[@]}" -- "${words[0]}" | head -z -n 4000
-    return 0
+    # best of what is left is chosen by model.mjs. exec, so that the bar stops
+    # fd itself when the next letter is typed, not a shell in front of it.
+    find_files exec -0 --ignore-case --fixed-strings --type f --type d --max-results 4000 "${args[@]}" -- "${words[0]}"
 }
 
 recent() {
-    find_files -0 --type f --changed-within 2weeks . \
+    find_files '' -0 --type f --changed-within 2weeks . \
         | head -z -n 20000 | xargs -0 -r stat --printf '%Y %n\0' 2>/dev/null \
         | sort -z -rn | head -z -n 60 | cut -z -d ' ' -f 2-
     return 0
