@@ -20,7 +20,7 @@ closes that gap.
 `scripts/spotify/setup.sh` (run by `install.sh`; skipped without
 spotify-launcher) writes `~/.local/share/applications/spotify-launcher.desktop`,
 a copy of the system entry with `Exec` pointed at the wrapper. The same file
-name is what makes it replace the system entry in Rofi and as the
+name is what makes it replace the system entry in the search bar and as the
 `spotify:` link handler.
 
 On every start the wrapper:

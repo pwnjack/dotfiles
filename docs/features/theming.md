@@ -7,16 +7,17 @@ Change the wallpaper and the desktop recolours itself. Pick one with the
 ## What it colours
 
 Colours apply to Hyprland, Hyprlock, Waybar, Rofi (text and borders), SwayNC,
-Ghostty, Strata, cava, btop, Neovim, the Starship prompt, the desktop clock,
+Ghostty, Strata, cava, btop, Neovim, the Starship prompt, the desktop clock, the
+search bar, the settings panel and the other cards and overlays,
 Vesktop (Discord), Zen Browser and Spotify (through Spicetify; see
 [Spotify](spotify.md)); fastfetch and bat follow the terminal palette.
 
 ## Palette
 
 Appearance's Palette section controls how matugen draws colours from the
-current wallpaper:
+current wallpaper. Each style is a tile showing the colours it would give:
 
-- **Scheme:** Tonal spot (default), Vibrant, Expressive, Content, Fidelity,
+- **Palette style:** Tonal spot (default), Vibrant, Expressive, Content, Fidelity,
   Neutral, Monochrome, Rainbow or Fruit salad.
 - **Contrast:** Reduced (−0.5), Standard (0, default), Medium (0.5) or High (1).
 - **Source colour:** Most saturated (default), Least saturated, Darkest,
@@ -24,8 +25,8 @@ current wallpaper:
 
 These save `options/theme-scheme`, `options/theme-contrast` and
 `options/theme-prefer`. Each change regenerates the palette for the current
-wallpaper and recolours the desktop. The panel itself picks up the new colours
-on its next opening. If generation fails, the panel restores the previous
+wallpaper and recolours the desktop, the open panel included. If generation
+fails, the panel restores the previous
 option and regenerates it, showing the last diagnostic line. Once generation
 succeeds, component reload failures keep the new option and palette. If no
 current wallpaper is recorded, change the wallpaper once before using these
@@ -33,7 +34,7 @@ controls.
 
 Terminal red, green and the other chromatic ANSI colours always use tonal
 spot at standard contrast, with the same wallpaper and source-colour choice.
-Background, foreground and desktop colour roles follow the selected scheme
+Background, foreground and desktop colour roles follow the selected style
 and contrast. Error messages use matugen's error colour.
 
 If the colours look wrong, see

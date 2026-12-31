@@ -6,7 +6,7 @@ animation lengths, 7 ways to ease them and about 20 corner sizes.
 
 - `style.mjs` holds the numbers and one line on what each is for. That file is
   the reference; this page is about using it.
-- `Glide`, `Fade`, `Quick` and `Tint` are the animations. Write
+- `Glide`, `Fade`, `Quick`, `Tint` and `Settle` are the animations. Write
   `Behavior on x { Glide {} }`, not a duration.
 
 ## Reaching it
@@ -20,7 +20,7 @@ ln -s ../style quickshell/<panel>/style
 ```
 
 ```qml
-import "style"                        // Glide, Fade, Quick, Tint
+import "style"                        // Glide, Fade, Quick, Tint, Settle
 import "style/style.mjs" as Style     // Style.radius.control, Style.text.body
 ```
 
@@ -36,7 +36,7 @@ in its own `px()`.
 - **Something appears:** `Fade`. **Something leaves, or answers the pointer:**
   `Quick`, or `Tint` for a colour. Leaving is quicker than arriving because
   nobody waits for a thing they dismissed.
-- **Several windows make room for one another:** the `settle` curve, which is
+- **Several windows make room for one another:** `Settle`. Its curve is
   Hyprland's `wind` from `hypr/config/looks/animations.lua`. It covers almost
   half the way in its first frame, so it is wrong for a full-screen move.
 - A panel whose content changes height glides, and clips: the new content is
