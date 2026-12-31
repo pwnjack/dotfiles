@@ -1549,7 +1549,7 @@
       "section": "sleep",
       "id": "power.quickshell-lock",
       "title": "New lock screen",
-      "description": "Off, or if it ever fails: Hyprlock",
+      "description": "Hyprlock takes over when off, or if it ever fails",
       "source": "option",
       "key": "quickshell-lock",
       "kind": "toggle",

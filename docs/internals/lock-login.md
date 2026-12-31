@@ -12,7 +12,7 @@ One view with two hosts.
 
 ## Never locked out
 
-The new lock is used only when `options/quickshell-lock` says `enabled`. `lock.sh`
+The new lock is used only when `options/quickshell-lock` says `enabled` (the default). `lock.sh`
 then stays as its watcher and starts hyprlock when the new screen
 
 - ends with anything but exit code 10, or with 10 while Hyprland still says locked;
@@ -76,6 +76,10 @@ itself says it is ready. SDDM falls back to its built-in screen when `Main.qml`
 does not load; that works only for errors it can see, so everything is imported
 directly and nothing through a `Loader`. It writes `Current=` in `/etc/sddm.conf`
 and keeps the file from before as `/etc/sddm.conf.before-dotfiles-login`.
+
+`install.sh` runs `setup-theme.sh auto`: install or renew. It does nothing without
+SDDM, when another theme was picked since, or after `remove`, which leaves
+`~/.local/state/dotfiles/login-theme-off` behind (`--for-now` does not).
 
 The greeter cannot read a home. `sddm/apply_wal_colors.sh` renders
 `~/.cache/wal/login.conf`, and the root helper of the [wallpaper sync](sddm.md)

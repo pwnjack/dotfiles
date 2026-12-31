@@ -5,14 +5,17 @@
 #   setup-theme.sh preview   show it in a window; changes nothing
 #   setup-theme.sh install   test it, install it root-owned and switch to it;
 #                            run it again after an update to renew the copy
-#   setup-theme.sh remove    switch back to the theme used before and delete it
+#   setup-theme.sh auto      what install.sh runs: install or renew it, unless
+#                            it was removed or another theme was picked since
+#   setup-theme.sh remove    switch back to the theme used before and delete it,
+#                            for good; with --for-now the next auto puts it back
 #
-# Nothing runs this for you. The copy is tested before anything is switched:
+# auto does nothing where SDDM is not the login manager. The copy is tested before anything is switched:
 # a theme SDDM cannot load is never installed. If a later Qt or SDDM update
 # breaks it, SDDM shows its own plain login screen instead, so a login stays
 # possible; Ctrl+Alt+F3 is a text login in any case.
 #
-# SDDM_THEMES, SDDM_CONF and SUDO are seams for the tests.
+# SDDM_THEMES, SDDM_CONF, SDDM_ACTIVE and SUDO are seams for the tests.
 #
 set -uo pipefail
 
@@ -21,6 +24,7 @@ themes="${SDDM_THEMES:-/usr/share/sddm/themes}"
 conf="${SDDM_CONF:-/etc/sddm.conf}"
 sudo="${SUDO-sudo}"
 kept="$conf.before-$THEME"      # the settings as they were before the first install
+off="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/login-theme-off"     # removed on purpose
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 die() { echo "✗ $1" >&2; exit 1; }
@@ -69,6 +73,39 @@ choose() {
     $sudo install -m 0644 "$staging/sddm.conf" "$conf.new" && $sudo mv -f -- "$conf.new" "$conf" || die "Cannot write $conf"
 }
 
+uses_sddm() {
+    local unit
+    unit=${SDDM_ACTIVE:-$(readlink -f /etc/systemd/system/display-manager.service 2>/dev/null)}
+    [[ ${unit##*/} == sddm.service ]]
+}
+
+# The helper brings wallpaper and colours; an older one knows nothing of them.
+follow() {
+    [[ -z ${SDDM_NO_SYNC:-} ]] || return 0
+    bash "$script_dir/setup-sudo.sh" >/dev/null || echo "! Colours are not in step yet: run $script_dir/setup-sudo.sh" >&2
+    bash "$script_dir/update_sddm.sh" </dev/null >/dev/null || true
+}
+
+put_in() {
+    echo "Testing the login screen..."
+    works || die "SDDM cannot show this theme here. Nothing was changed."
+    echo "✓ It loads"
+    # Beside the old one and then in its place: SDDM never sees half a theme.
+    $sudo rm -rf -- "$themes/.$THEME.new" "$themes/.$THEME.old" &&
+        $sudo cp -R -- "$staging/theme" "$themes/.$THEME.new" &&
+        { [[ -z $sudo ]] || $sudo chown -R root:root "$themes/.$THEME.new"; } || die "Cannot copy the theme to $themes"
+    if [[ -d $themes/$THEME ]]; then $sudo mv -- "$themes/$THEME" "$themes/.$THEME.old" || die "Cannot replace the old copy"; fi
+    $sudo mv -- "$themes/.$THEME.new" "$themes/$THEME" || die "Cannot install the theme"
+    $sudo rm -rf -- "$themes/.$THEME.old"
+    echo "✓ Installed in $themes/$THEME"
+    if [[ $(current "$conf") != "$THEME" ]]; then
+        if [[ -f $conf ]]; then $sudo cp -- "$conf" "$kept"; else $sudo install -m 0644 /dev/null "$kept"; fi || die "Cannot keep a copy of $conf"
+        choose "$THEME"
+    fi
+    echo "✓ It is the login screen from the next start on"
+    follow
+}
+
 case "${1:-}" in
     preview)
         stage
@@ -76,26 +113,22 @@ case "${1:-}" in
         ;;
     install)
         stage
-        echo "Testing the login screen..."
-        works || die "SDDM cannot show this theme here. Nothing was changed."
-        echo "✓ It loads"
-        # Beside the old one and then in its place: SDDM never sees half a theme.
-        $sudo rm -rf -- "$themes/.$THEME.new" "$themes/.$THEME.old" &&
-            $sudo cp -R -- "$staging/theme" "$themes/.$THEME.new" &&
-            { [[ -z $sudo ]] || $sudo chown -R root:root "$themes/.$THEME.new"; } || die "Cannot copy the theme to $themes"
-        if [[ -d $themes/$THEME ]]; then $sudo mv -- "$themes/$THEME" "$themes/.$THEME.old" || die "Cannot replace the old copy"; fi
-        $sudo mv -- "$themes/.$THEME.new" "$themes/$THEME" || die "Cannot install the theme"
-        $sudo rm -rf -- "$themes/.$THEME.old"
-        echo "✓ Installed in $themes/$THEME"
-        if [[ $(current "$conf") != "$THEME" ]]; then
-            if [[ -f $conf ]]; then $sudo cp -- "$conf" "$kept"; else $sudo install -m 0644 /dev/null "$kept"; fi || die "Cannot keep a copy of $conf"
-            choose "$THEME"
-        fi
-        echo "✓ It is the login screen from the next start on"
-        # The helper brings wallpaper and colours; an older one knows nothing of them.
-        [[ -n ${SDDM_NO_SYNC:-} ]] || bash "$script_dir/setup-sudo.sh" >/dev/null || echo "! Colours are not in step yet: run $script_dir/setup-sudo.sh" >&2
-        [[ -n ${SDDM_NO_SYNC:-} ]] || bash "$script_dir/update_sddm.sh" </dev/null >/dev/null || true
+        put_in
+        rm -f -- "$off"
         echo "  To go back: $script_dir/setup-theme.sh remove"
+        ;;
+    auto)
+        uses_sddm || exit 0
+        if [[ -e $off ]]; then echo "The login screen stays as you left it ($script_dir/setup-theme.sh install switches the new one on)"; exit 0; fi
+        if [[ -d $themes/$THEME && $(current "$conf") != "$THEME" ]]; then echo "The login screen stays the theme you picked"; exit 0; fi
+        stage
+        if [[ -d $themes/$THEME ]] && diff -rq "$staging/theme" "$themes/$THEME" >/dev/null 2>&1; then
+            echo "✓ The login screen is already current"
+            follow
+        else
+            echo "Your password is needed to install the login screen and the helper that keeps its wallpaper and colours in step."
+            put_in
+        fi
         ;;
     remove)
         if [[ $(current "$conf") == "$THEME" ]]; then
@@ -104,11 +137,12 @@ case "${1:-}" in
             choose "$before"
             if [[ -n $before ]]; then echo "✓ The login screen is $before again"; else echo "✓ The login screen is the one of SDDM again"; fi
         fi
-        $sudo rm -rf -- "${themes:?}/$THEME" && $sudo rm -f -- "$kept"
+        $sudo rm -rf -- "${themes:?}/$THEME" && $sudo rm -f -- "$kept" || die "Cannot delete $themes/$THEME"
+        [[ ${2:-} == --for-now ]] || { mkdir -p -- "${off%/*}" && : >"$off"; }
         echo "✓ Removed"
         ;;
     *)
-        echo "Usage: setup-theme.sh preview|install|remove" >&2
+        echo "Usage: setup-theme.sh preview|install|auto|remove [--for-now]" >&2
         exit 2
         ;;
 esac
