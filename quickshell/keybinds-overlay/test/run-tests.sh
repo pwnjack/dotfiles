@@ -17,6 +17,7 @@ trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/test"
 cp "$test_dir/../"*.qml "$stage/"
 cp "$test_dir/../sheet.mjs" "$stage/"
+cp -rL "$test_dir/../style" "$stage/style"
 cp "$test_dir/"tst_*.qml "$stage/test/"
 # The tracked default font: options/ is this machine's rendered copy and is not in a commit.
 font=$(option "$config_dir/defaults/options/font")

@@ -2,6 +2,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import "model.mjs" as Model
+import "style"
+import "style/style.mjs" as Style
 
 // The sound popover's card (docs/internals/sound-popover.md): header, the
 // Devices and Apps tabs, the picker that slides over Devices, and the Apps
@@ -29,8 +31,8 @@ FocusScope {
     readonly property color accent: controller.accent
     readonly property color accentInk: controller.accentInk
     // Secondary text stays at 75 %: dimmer fails 4.5:1 on light palettes.
-    readonly property color dim: Qt.rgba(foreground.r, foreground.g, foreground.b, 0.75)
-    readonly property color hairline: Qt.rgba(foreground.r, foreground.g, foreground.b, 0.12)
+    readonly property color dim: Qt.rgba(foreground.r, foreground.g, foreground.b, Style.tone.dim)
+    readonly property color hairline: Qt.rgba(foreground.r, foreground.g, foreground.b, Style.tone.line)
     readonly property string monoFont: controller.monoFont
     readonly property string iconFont: "Symbols Nerd Font"
 
@@ -99,7 +101,7 @@ FocusScope {
         signal clicked()
         width: popover.px(26)
         height: width
-        radius: popover.px(8)
+        radius: popover.px(Style.radius.control)
         color: Qt.rgba(popover.foreground.r, popover.foreground.g, popover.foreground.b,
             active || area.containsMouse ? 0.12 : 0.06)
         border.width: activeFocus ? 2 : 0
@@ -117,7 +119,7 @@ FocusScope {
             Accessible.ignored: true
             color: button.active || area.containsMouse ? popover.foreground : popover.dim
             font.family: popover.iconFont
-            font.pixelSize: popover.px(13)
+            font.pixelSize: popover.px(Style.icon.inline)
         }
         MouseArea {
             id: area
@@ -135,7 +137,7 @@ FocusScope {
         property int count: 0
         width: (tabBar.width - popover.px(6)) / 2
         height: popover.px(28)
-        radius: popover.px(8)
+        radius: popover.px(Style.radius.control)
         color: checked ? Qt.rgba(popover.foreground.r, popover.foreground.g, popover.foreground.b, 0.12) : "transparent"
         border.width: activeFocus ? 2 : 0
         border.color: popover.accent
@@ -156,7 +158,7 @@ FocusScope {
                 text: tab.title
                 color: tab.checked ? popover.foreground : popover.dim
                 font.family: popover.monoFont
-                font.pixelSize: popover.px(12)
+                font.pixelSize: popover.px(Style.text.small)
             }
             Rectangle {
                 objectName: tab.name + "Badge"
@@ -173,7 +175,7 @@ FocusScope {
                     text: parent.text
                     color: popover.accentInk
                     font.family: popover.monoFont
-                    font.pixelSize: popover.px(10)
+                    font.pixelSize: popover.px(Style.text.small)
                     font.features: ({ "tnum": 1 })
                 }
             }
@@ -190,10 +192,10 @@ FocusScope {
         width: parent.width
         // Mixed by the slide, so the card grows or shrinks as the picker moves.
         height: popover.px(28) + main.implicitHeight + (picker.implicitHeight - main.implicitHeight) * picker.shownFraction
-        radius: popover.px(18)
+        radius: popover.px(Style.radius.panel)
         color: Qt.rgba(popover.background.r, popover.background.g, popover.background.b, 0.68)
         border.width: 1
-        border.color: Qt.rgba(popover.foreground.r, popover.foreground.g, popover.foreground.b, 0.22)
+        border.color: Qt.rgba(popover.foreground.r, popover.foreground.g, popover.foreground.b, Style.tone.outline)
         clip: true
 
         // Clicks inside the card never reach the close-on-outside-click area.
@@ -217,7 +219,7 @@ FocusScope {
                     text: "Sound"
                     color: popover.foreground
                     font.family: popover.monoFont
-                    font.pixelSize: popover.px(15)
+                    font.pixelSize: popover.px(Style.text.title)
                     font.weight: Font.DemiBold
                 }
                 Row {
@@ -253,7 +255,7 @@ FocusScope {
                                 moreButton.forceActiveFocus();
                             }
                             background: Rectangle {
-                                radius: popover.px(10)
+                                radius: popover.px(Style.radius.control)
                                 color: Qt.rgba(popover.background.r, popover.background.g, popover.background.b, 0.96)
                                 border.width: 1
                                 border.color: Qt.rgba(popover.foreground.r, popover.foreground.g, popover.foreground.b, 0.18)
@@ -266,7 +268,7 @@ FocusScope {
                                 Accessible.role: Accessible.Button
                                 Accessible.name: text
                                 Accessible.onPressAction: if (enabled) run()
-                                radius: popover.px(7)
+                                radius: popover.px(Style.radius.control)
                                 color: advancedArea.containsMouse || activeFocus
                                     ? Qt.rgba(popover.foreground.r, popover.foreground.g, popover.foreground.b, 0.08) : "transparent"
                                 function run() {
@@ -283,7 +285,7 @@ FocusScope {
                                     text: advanced.text
                                     color: popover.foreground
                                     font.family: popover.monoFont
-                                    font.pixelSize: popover.px(12)
+                                    font.pixelSize: popover.px(Style.text.small)
                                 }
                                 MouseArea {
                                     id: advancedArea
@@ -303,7 +305,7 @@ FocusScope {
                 objectName: "tabBar"
                 width: parent.width
                 height: popover.px(34)
-                radius: popover.px(11)
+                radius: popover.px(Style.radius.group)
                 color: Qt.rgba(popover.foreground.r, popover.foreground.g, popover.foreground.b, 0.05)
                 Row {
                     anchors.centerIn: parent
@@ -324,14 +326,14 @@ FocusScope {
                 text: popover.controller.status
                 color: popover.foreground
                 font.family: popover.monoFont
-                font.pixelSize: popover.px(12)
+                font.pixelSize: popover.px(Style.text.small)
             }
 
             Item {
                 id: body
                 width: parent.width
                 height: popover.controller.tab === "apps" ? apps.height : devices.implicitHeight
-                Behavior on height { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
+                Behavior on height { Glide {} }
                 clip: true
 
                 Column {
@@ -341,7 +343,7 @@ FocusScope {
                     opacity: popover.controller.tab === "devices" ? 1 : 0
                     visible: opacity > 0
                     enabled: popover.controller.tab === "devices"
-                    Behavior on opacity { NumberAnimation { duration: 140 } }
+                    Behavior on opacity { Fade {} }
                     DeviceCard { popover: popover; kind: "output"; width: parent.width }
                     DeviceCard { popover: popover; kind: "input"; width: parent.width }
                 }
@@ -354,7 +356,7 @@ FocusScope {
                     opacity: popover.controller.tab === "apps" ? 1 : 0
                     visible: opacity > 0
                     enabled: popover.controller.tab === "apps"
-                    Behavior on opacity { NumberAnimation { duration: 140 } }
+                    Behavior on opacity { Fade {} }
                     Text {
                         id: empty
                         objectName: "appsEmpty"
@@ -366,7 +368,7 @@ FocusScope {
                         text: popover.controller.ready ? "Nothing is playing" : "Sound server not running"
                         color: popover.dim
                         font.family: popover.monoFont
-                        font.pixelSize: popover.px(12.5)
+                        font.pixelSize: popover.px(Style.text.body)
                     }
                     Flickable {
                         id: appsList

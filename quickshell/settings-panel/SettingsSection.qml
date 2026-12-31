@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "style/style.mjs" as Style
 
 // One subsection of a page: a caption over a rounded group of PanelRows,
 // then an optional footnote. Catalog sections may carry buttons (Restart bar, Update
@@ -22,7 +23,7 @@ ColumnLayout {
         textFormat: Text.PlainText
         text: section.title
         color: section.theme.dim
-        font.pixelSize: 12; font.weight: Font.DemiBold
+        font.pixelSize: Style.text.small; font.weight: Font.DemiBold
         Layout.leftMargin: 14
         Accessible.role: Accessible.Heading
         Accessible.name: section.title
@@ -30,7 +31,7 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: stack.implicitHeight
-        radius: 12
+        radius: Style.radius.group
         color: section.theme.plate
         border.color: section.theme.line
         ColumnLayout {
@@ -61,7 +62,7 @@ ColumnLayout {
         visible: !!section.footer
         text: section.footer
         color: section.theme.dim
-        font.pixelSize: 12
+        font.pixelSize: Style.text.small
         wrapMode: Text.WordWrap
         Layout.fillWidth: true
         Layout.leftMargin: 14; Layout.rightMargin: 14

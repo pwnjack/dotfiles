@@ -2,6 +2,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import "model.mjs" as Model
+import "style"
+import "style/style.mjs" as Style
 
 // A month: ‹ name ›, localised weekday row, 6×7 days with event dots.
 // `selected` rings a day; `peek` enables hover previews (the month view only).
@@ -57,16 +59,16 @@ FocusScope {
             Rectangle {
                 id: titleChip
                 anchors.centerIn: parent
-                width: name.implicitWidth + grid.card.px(20); height: grid.card.px(26); radius: grid.card.px(8)
+                width: name.implicitWidth + grid.card.px(20); height: grid.card.px(26); radius: grid.card.px(Style.radius.control)
                 color: Qt.rgba(grid.card.c.foreground.r, grid.card.c.foreground.g, grid.card.c.foreground.b,
                     grid.titleOpens && titleHover.containsMouse ? 0.10 : 0)
-                Behavior on color { ColorAnimation { duration: 100 } }
+                Behavior on color { Tint {} }
                 Accessible.role: Accessible.Button
                 Accessible.name: name.text
                 Accessible.onPressAction: if (enabled && grid.titleOpens) grid.titleClicked()
                 Text { id: name; objectName: "monthName"; anchors.centerIn: parent
                     text: grid.card.c.locale.standaloneMonthName(grid.month, Locale.LongFormat) + " " + grid.year
-                    color: grid.card.c.foreground; font.family: grid.card.c.monoFont; font.pixelSize: grid.card.px(13); font.weight: Font.DemiBold }
+                    color: grid.card.c.foreground; font.family: grid.card.c.monoFont; font.pixelSize: grid.card.px(Style.text.body); font.weight: Font.DemiBold }
                 MouseArea { id: titleHover; anchors.fill: parent; enabled: grid.titleOpens; hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor; onClicked: grid.titleClicked() }
             }
@@ -84,7 +86,7 @@ FocusScope {
                     Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
                     // Qt numbers days 0 = Sunday … 6 = Saturday, as firstDayOfWeek does.
                     text: grid.card.c.locale.dayName((grid.card.c.locale.firstDayOfWeek + index) % 7, Locale.ShortFormat)
-                    color: grid.card.dim; font.family: grid.card.c.monoFont; font.pixelSize: grid.card.px(12)
+                    color: grid.card.dim; font.family: grid.card.c.monoFont; font.pixelSize: grid.card.px(Style.text.small)
                 }
             }
             Repeater {
@@ -97,7 +99,7 @@ FocusScope {
                     readonly property bool busy: modelData.inMonth && grid.busyDays.indexOf(modelData.day) >= 0
                     Layout.fillWidth: true
                     implicitHeight: grid.card.px(30)
-                    radius: grid.card.px(10)
+                    radius: grid.card.px(Style.radius.control)
                     color: today ? grid.card.c.accent : (hover.containsMouse ? grid.card.line : "transparent")
                     border.width: modelData.key === grid.selected || index === grid.focusIndex ? 1.5 : 0
                     border.color: grid.card.c.foreground
@@ -108,7 +110,7 @@ FocusScope {
                     Accessible.onPressAction: if (enabled) grid.picked(modelData.key)
                     Text { anchors.horizontalCenter: parent.horizontalCenter; y: grid.card.px(5); Accessible.ignored: true
                         text: cell.modelData.day; color: cell.today ? grid.card.c.accentInk : grid.card.c.foreground
-                        font.family: grid.card.c.monoFont; font.pixelSize: grid.card.px(13); font.weight: cell.today ? Font.Bold : Font.Normal }
+                        font.family: grid.card.c.monoFont; font.pixelSize: grid.card.px(Style.text.body); font.weight: cell.today ? Font.Bold : Font.Normal }
                     Rectangle { objectName: "dot-" + cell.modelData.key.slice(0, 7) + "-" + cell.modelData.day
                         visible: cell.busy; width: grid.card.px(4); height: width; radius: width / 2
                         anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: grid.card.px(2)

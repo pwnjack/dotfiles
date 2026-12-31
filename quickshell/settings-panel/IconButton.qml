@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Controls
+import "style"
+import "style/style.mjs" as Style
 
 // A round, icon-only button: ⋯, ✕ and the per-row reset. The glyph is Nerd Font
 // text, so it follows the palette; `label` is its accessible name, `tip` its tooltip.
@@ -35,14 +37,14 @@ Button {
             : button.flat ? "transparent" : button.theme.raised
         border.width: button.visualFocus ? 2 : 0
         border.color: button.theme.accent
-        Behavior on color { ColorAnimation { duration: 100 } }
+        Behavior on color { Tint {} }
     }
     ToolTip {
         popupType: Popup.Item
         visible: button.hovered && !!button.tip
         delay: 600
         text: button.tip
-        contentItem: Text { text: button.tip; color: button.theme.foreground; font.pixelSize: 12 }
-        background: Rectangle { color: button.theme.raised; radius: 6; border.color: button.theme.line }
+        contentItem: Text { text: button.tip; color: button.theme.foreground; font.pixelSize: Style.text.small }
+        background: Rectangle { color: button.theme.raised; radius: Style.radius.control; border.color: button.theme.line }
     }
 }

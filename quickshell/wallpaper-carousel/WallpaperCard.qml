@@ -1,4 +1,6 @@
 import QtQuick
+import "style/style.mjs" as Style
+import "style"
 
 Item {
     id: card
@@ -24,10 +26,7 @@ Item {
             matrix: Qt.matrix4x4(1, -card.skew, 0, frame.height * card.skew / 2, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
         }
         Behavior on height {
-            NumberAnimation {
-                duration: card.reducedMotion ? 0 : 240
-                easing.type: Easing.OutCubic
-            }
+            Glide { duration: card.reducedMotion ? 0 : Style.time.travel }
         }
         Image {
             id: preview
@@ -53,9 +52,7 @@ Item {
             color: "#000000"
             opacity: card.selected ? 0 : hover.containsMouse ? 0.12 : 0.34
             Behavior on opacity {
-                NumberAnimation {
-                    duration: card.reducedMotion ? 0 : 180
-                }
+                Fade { duration: card.reducedMotion ? 0 : Style.time.fade }
             }
         }
         Text {
@@ -65,7 +62,7 @@ Item {
             visible: preview.status !== Image.Ready
             color: "#ffffff"
             font.family: "sans-serif"
-            font.pixelSize: 16
+            font.pixelSize: Style.text.title
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
         }

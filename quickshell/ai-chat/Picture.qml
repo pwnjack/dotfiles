@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import "model.mjs" as Model
+import "style/style.mjs" as Style
 
 // An attached picture, with round corners. A click opens it full size.
 Item {
@@ -29,7 +30,7 @@ Item {
         asynchronous: true
         visible: false
     }
-    Rectangle { id: mask; anchors.fill: parent; radius: picture.panel.px(11); color: "white"; layer.enabled: true; visible: false }
+    Rectangle { id: mask; anchors.fill: parent; radius: picture.panel.px(Style.radius.group); color: "white"; layer.enabled: true; visible: false }
     MultiEffect {
         anchors.fill: parent
         visible: file.status === Image.Ready

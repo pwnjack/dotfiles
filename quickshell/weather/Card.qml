@@ -1,6 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "model.mjs" as Model
+import "style"
+import "style/style.mjs" as Style
 
 // The weather card. One translucent frame, the update card's, whose height
 // follows what there is to show: the header alone while there is no
@@ -14,8 +16,8 @@ FocusScope {
     readonly property color background: controller.background
     readonly property color foreground: controller.foreground
     readonly property color accent: controller.accent
-    readonly property color dim: Qt.rgba(foreground.r, foreground.g, foreground.b, 0.62)
-    readonly property color hairline: Qt.rgba(foreground.r, foreground.g, foreground.b, 0.12)
+    readonly property color dim: Qt.rgba(foreground.r, foreground.g, foreground.b, Style.tone.dim)
+    readonly property color hairline: Qt.rgba(foreground.r, foreground.g, foreground.b, Style.tone.line)
     // Fixed amber keeps warnings distinct from the wallpaper accent.
     readonly property color warn: "#e3a857"
     readonly property string monoFont: controller.monoFont
@@ -40,12 +42,12 @@ FocusScope {
         // closed: the card must open at its size, not grow into it.
         Behavior on height {
             enabled: card.controller.opened
-            NumberAnimation { duration: 320; easing.type: Easing.OutCubic }
+            Glide {}
         }
-        radius: card.px(18)
+        radius: card.px(Style.radius.panel)
         color: Qt.rgba(card.background.r, card.background.g, card.background.b, 0.68)
         border.width: 1
-        border.color: Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, 0.22)
+        border.color: Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, Style.tone.outline)
         clip: true
 
         // Clicks inside the card never reach the close-on-outside-click area.
@@ -67,7 +69,7 @@ FocusScope {
                     anchors.verticalCenter: parent.verticalCenter
                     width: card.px(40)
                     height: width
-                    radius: card.px(12)
+                    radius: card.px(Style.radius.group)
                     color: Qt.rgba(card.accent.r, card.accent.g, card.accent.b, 0.22)
                     Text {
                         objectName: "glyph"
@@ -75,7 +77,7 @@ FocusScope {
                         text: card.info.glyph
                         color: card.accent
                         font.family: card.monoFont
-                        font.pixelSize: card.px(20)
+                        font.pixelSize: card.px(Style.icon.large)
                     }
                 }
                 Text {
@@ -86,7 +88,7 @@ FocusScope {
                     text: card.info.temp
                     color: card.foreground
                     font.family: card.monoFont
-                    font.pixelSize: card.px(30)
+                    font.pixelSize: card.px(Style.text.display)
                     font.weight: Font.Medium
                 }
                 Column {
@@ -104,7 +106,7 @@ FocusScope {
                         text: card.info.title
                         color: card.foreground
                         font.family: card.monoFont
-                        font.pixelSize: card.px(15)
+                        font.pixelSize: card.px(Style.text.title)
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
                     }
@@ -131,7 +133,7 @@ FocusScope {
                             elide: Text.ElideRight
                             color: card.dim
                             font.family: card.monoFont
-                            font.pixelSize: card.px(12)
+                            font.pixelSize: card.px(Style.text.small)
                         }
                         Text {
                             id: dot
@@ -139,7 +141,7 @@ FocusScope {
                             text: " · "
                             color: card.dim
                             font.family: card.monoFont
-                            font.pixelSize: card.px(12)
+                            font.pixelSize: card.px(Style.text.small)
                         }
                         Text {
                             id: detail
@@ -152,7 +154,7 @@ FocusScope {
                             elide: Text.ElideRight
                             color: card.dim
                             font.family: card.monoFont
-                            font.pixelSize: card.px(12)
+                            font.pixelSize: card.px(Style.text.small)
                         }
                     }
                 }
@@ -210,7 +212,7 @@ FocusScope {
                     text: card.info.sun
                     color: card.dim
                     font.family: card.monoFont
-                    font.pixelSize: card.px(11)
+                    font.pixelSize: card.px(Style.text.small)
                 }
                 Text {
                     id: note
@@ -220,7 +222,7 @@ FocusScope {
                     text: card.info.note
                     color: card.info.warn ? card.warn : card.dim
                     font.family: card.monoFont
-                    font.pixelSize: card.px(11)
+                    font.pixelSize: card.px(Style.text.small)
                 }
             }
         }

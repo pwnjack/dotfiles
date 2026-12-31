@@ -1,4 +1,5 @@
 import QtQuick
+import "style"
 
 // A round glyph button: the month and year arrows, Upcoming's chevron, the
 // day's close. One size and one hover tint, so every icon on the card sits on
@@ -21,14 +22,14 @@ Rectangle {
     implicitHeight: card.px(28)
     radius: width / 2
     color: Qt.rgba(card.c.foreground.r, card.c.foreground.g, card.c.foreground.b, hov.containsMouse ? 0.12 : 0)
-    Behavior on color { ColorAnimation { duration: 100 } }
+    Behavior on color { Tint {} }
     Text {
         anchors.centerIn: parent
         anchors.verticalCenterOffset: button.card.px(button.nudgeY)
         text: button.glyph
         Accessible.ignored: true
         rotation: button.turn
-        Behavior on rotation { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        Behavior on rotation { Glide {} }
         color: button.card.c.accent
         font.family: button.card.c.monoFont
         font.pixelSize: button.card.px(button.glyphSize)

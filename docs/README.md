@@ -39,7 +39,8 @@ Design notes, rules and traps, for changing the code rather than using it.
 `CLAUDE.md` has the short version of the rules.
 
 **Across the desktop:** [overview](internals/overview.md) ·
-[theming](internals/theming.md) · [machine state](internals/state.md) ·
+[theming](internals/theming.md) · [shared style](internals/style.md) ·
+[machine state](internals/state.md) ·
 [options](internals/options.md) ·
 [default applications](internals/default-apps.md) ·
 [scripts](internals/scripts.md) · [conventions](internals/conventions.md) ·

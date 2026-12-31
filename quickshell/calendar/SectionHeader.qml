@@ -1,4 +1,6 @@
 import QtQuick
+import "style"
+import "style/style.mjs" as Style
 
 // The bar over the section under the month: Upcoming (folded or not) and the
 // selected day share it, so its title and its button never move between them.
@@ -17,9 +19,9 @@ Rectangle {
     property alias label: title
     signal clicked()
     implicitHeight: card.px(34)
-    radius: card.px(10)
+    radius: card.px(Style.radius.control)
     color: Qt.rgba(card.c.foreground.r, card.c.foreground.g, card.c.foreground.b, header.whole && rowHover.containsMouse ? 0.10 : 0.06)
-    Behavior on color { ColorAnimation { duration: 100 } }
+    Behavior on color { Tint {} }
     Accessible.role: Accessible.Button
     Accessible.name: text
     Accessible.ignored: !whole
@@ -36,7 +38,7 @@ Rectangle {
         text: header.text
         color: header.card.c.foreground
         font.family: header.card.c.monoFont
-        font.pixelSize: header.card.px(13)
+        font.pixelSize: header.card.px(Style.text.body)
     }
     IconButton {
         id: button

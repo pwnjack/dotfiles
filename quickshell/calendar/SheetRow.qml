@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "style/style.mjs" as Style
 
 // One row of a sheet group: a label on the left, controls on the right.
 RowLayout {
@@ -22,7 +23,7 @@ RowLayout {
         Layout.fillWidth: true
         color: row.card.c.foreground
         font.family: row.card.c.monoFont
-        font.pixelSize: row.card.px(13)
+        font.pixelSize: row.card.px(Style.text.body)
     }
     Row {
         id: slot

@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "style/style.mjs" as Style
 
 // The next hours, three apart: the hour, its condition and its temperature.
 // Eight slots fill the card; an aged forecast with fewer keeps their width.
@@ -23,21 +24,21 @@ Row {
                 text: hour.modelData.label
                 color: hour.modelData.now ? strip.card.accent : strip.card.dim
                 font.family: strip.card.monoFont
-                font.pixelSize: strip.card.px(11.5)
+                font.pixelSize: strip.card.px(Style.text.small)
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: hour.modelData.glyph
                 color: strip.card.foreground
                 font.family: strip.card.monoFont
-                font.pixelSize: strip.card.px(17)
+                font.pixelSize: strip.card.px(Style.icon.row)
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: hour.modelData.temp
                 color: strip.card.foreground
                 font.family: strip.card.monoFont
-                font.pixelSize: strip.card.px(12.5)
+                font.pixelSize: strip.card.px(Style.text.body)
             }
         }
     }

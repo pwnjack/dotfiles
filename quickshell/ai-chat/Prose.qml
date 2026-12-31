@@ -1,4 +1,5 @@
 import QtQuick
+import "style/style.mjs" as Style
 
 // The one element here that draws markup: the HTML that markdown.mjs and
 // highlight.mjs build, in which every character of a reply is escaped. Its
@@ -19,7 +20,7 @@ TextEdit {
     selectionColor: panel.accent
     selectedTextColor: panel.accentInk
     font.family: panel.textFont
-    font.pixelSize: panel.px(14)
+    font.pixelSize: panel.px(Style.text.reading)
     onLinkActivated: url => panel.controller.openLink(url)
     onLinkHovered: url => panel.hoveredLink = url
     Keys.onPressed: event => {

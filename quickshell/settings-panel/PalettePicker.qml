@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "style/style.mjs" as Style
 
 // The palette styles as swatches of what each makes of the current wallpaper: background,
 // text and accent. Pointing at one shows it on the preview above.
@@ -49,7 +50,7 @@ GridLayout {
                         model: ["background", "foreground", "accent"]
                         delegate: Rectangle {
                             required property string modelData
-                            width: 24; height: 24; radius: 12
+                            width: 24; height: 24; radius: height / 2
                             color: tile.palette ? tile.palette[modelData] : picker.theme.raised
                             border.width: 2
                             border.color: tile.selected || tile.pointed ? picker.theme.hover : picker.theme.raised
@@ -59,7 +60,7 @@ GridLayout {
                 Text {
                     text: tile.text
                     color: picker.theme.foreground
-                    font.pixelSize: 13; font.weight: tile.selected ? Font.DemiBold : Font.Normal
+                    font.pixelSize: Style.text.body; font.weight: tile.selected ? Font.DemiBold : Font.Normal
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                 }
@@ -68,13 +69,13 @@ GridLayout {
                     Layout.rightMargin: 10
                     // md-check
                     text: picker.theme.glyph("f012c")
-                    font.family: picker.theme.iconFont; font.pixelSize: 15
+                    font.family: picker.theme.iconFont; font.pixelSize: Style.icon.row
                     color: picker.theme.accent
                     Accessible.ignored: true
                 }
             }
             background: Rectangle {
-                radius: 9
+                radius: Style.radius.control
                 color: tile.selected || tile.pointed ? picker.theme.hover : picker.theme.raised
                 border.width: tile.selected || tile.visualFocus ? 2 : 1
                 border.color: tile.selected ? picker.theme.accent : tile.visualFocus ? picker.theme.foreground : picker.theme.line

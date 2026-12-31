@@ -1,5 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "style"
+import "style/style.mjs" as Style
 
 // A dropdown of choices ({value, label, color?}) with a tick on `current`. It
 // floats over the sheet rather than pushing its rows apart; the sheet places it
@@ -28,11 +30,11 @@ Rectangle {
     readonly property real pad: card.px(5)
     readonly property real rowHeight: card.px(28)
     // As wide as the longest label (with its dot and tick), within maxWidth; longer labels elide.
-    FontMetrics { id: metrics; font.family: menu.card.c.monoFont; font.pixelSize: menu.card.px(13) }
+    FontMetrics { id: metrics; font.family: menu.card.c.monoFont; font.pixelSize: menu.card.px(Style.text.body) }
     readonly property real labelWidth: items.reduce((w, i) => Math.max(w, metrics.advanceWidth(i.label)), 0)
     width: Math.min(maxWidth, Math.max(card.px(180), labelWidth + card.px(9 + 17 + 8 + 14 + 9) + 2 * pad))
     height: Math.min(maxHeight, items.length * rowHeight + 2 * pad)
-    radius: card.px(12)
+    radius: card.px(Style.radius.group)
     z: 40
     color: Qt.rgba(card.c.background.r * 1.6, card.c.background.g * 1.6, card.c.background.b * 1.6, 0.98)
     border.width: 1
@@ -42,8 +44,8 @@ Rectangle {
     transformOrigin: above ? Item.BottomRight : Item.TopRight
     visible: opacity > 0
     enabled: open
-    Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-    Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+    Behavior on opacity { Fade {} }
+    Behavior on scale { Glide {} }
     onOpenChanged: if (open) {
         hi = Math.max(0, items.findIndex(i => i.value === current));
         list.positionViewAtIndex(hi, ListView.Contain);
@@ -74,7 +76,7 @@ Rectangle {
             objectName: "menuItem" + index
             width: ListView.view.width
             height: menu.rowHeight
-            radius: menu.card.px(7)
+            radius: menu.card.px(Style.radius.control)
             Accessible.role: Accessible.RadioButton
             Accessible.name: item.modelData.label
             Accessible.checkable: true
@@ -98,7 +100,7 @@ Rectangle {
                 text: item.modelData.label
                 color: menu.card.c.foreground
                 font.family: menu.card.c.monoFont
-                font.pixelSize: menu.card.px(13)
+                font.pixelSize: menu.card.px(Style.text.body)
             }
             Text {
                 id: tick
@@ -109,7 +111,7 @@ Rectangle {
                 text: "✓"
                 Accessible.ignored: true
                 color: menu.card.c.accent
-                font.pixelSize: menu.card.px(13)
+                font.pixelSize: menu.card.px(Style.text.body)
             }
             MouseArea {
                 anchors.fill: parent

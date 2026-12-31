@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "about.mjs" as About
+import "style/style.mjs" as Style
 
 ColumnLayout {
     id: page
@@ -47,13 +48,13 @@ ColumnLayout {
             Layout.fillWidth: true; spacing: 4
             Label {
                 text: page.displayName
-                color: page.theme.foreground; font.pixelSize: 18; font.bold: true
+                color: page.theme.foreground; font.pixelSize: Style.text.heading; font.bold: true
                 Layout.fillWidth: true; elide: Text.ElideRight
             }
             Label {
                 objectName: "about-session"
                 text: [(page.accountData.user && page.accountData.host ? page.accountData.user + "@" + page.accountData.host : page.accountData.user || page.accountData.host || ""), page.accountData.session || ""].filter(Boolean).join(" · ")
-                color: page.theme.dim; font.pixelSize: 13
+                color: page.theme.dim; font.pixelSize: Style.text.body
                 Layout.fillWidth: true; wrapMode: Text.Wrap
             }
         }
@@ -74,7 +75,7 @@ ColumnLayout {
             Label {
                 objectName: "aboutReading"
                 text: "Reading system information…"
-                color: page.theme.dim; font.pixelSize: 13
+                color: page.theme.dim; font.pixelSize: Style.text.body
                 Layout.fillWidth: true
             }
         }
@@ -99,19 +100,19 @@ ColumnLayout {
         Rectangle {
             objectName: info.modelData.id === "storage" ? "about-storage-bar" : ""
             visible: info.modelData.id === "storage"
-            implicitWidth: 120; implicitHeight: 5; radius: 2.5
+            implicitWidth: 120; implicitHeight: 5; radius: Style.radius.mark
             color: info.theme.tone(0.16)
             Rectangle {
                 height: parent.height
                 width: parent.width * Math.max(0, Math.min(1, info.modelData.fraction || 0))
-                radius: 2.5; color: info.theme.accent
+                radius: Style.radius.mark; color: info.theme.accent
             }
         }
         Label {
             objectName: "about-" + info.modelData.id + "-value"
             textFormat: Text.PlainText
             text: info.modelData.value
-            color: info.theme.dim; font.pixelSize: 13
+            color: info.theme.dim; font.pixelSize: Style.text.body
             horizontalAlignment: Text.AlignRight
             wrapMode: Text.Wrap
             Layout.maximumWidth: page.width * 0.65

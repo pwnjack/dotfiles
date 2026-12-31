@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "model.mjs" as Model
+import "style/style.mjs" as Style
 
 // The bar itself: a field, the sections, the list and a line of key hints.
 // It draws the controller's rows and reports keys and clicks back to it.
@@ -21,8 +22,8 @@ FocusScope {
     readonly property string monoFont: controller.monoFont
     readonly property string iconFont: "Symbols Nerd Font"
     function tone(alpha) { return Qt.rgba(foreground.r, foreground.g, foreground.b, alpha); }
-    readonly property color dim: tone(0.72)
-    readonly property color line: tone(0.1)
+    readonly property color dim: tone(Style.tone.dim)
+    readonly property color line: tone(Style.tone.line)
     readonly property color chosen: Qt.rgba(accent.r, accent.g, accent.b, 0.17)
 
     // The shortcuts overlay's scale: the same physical size on a 1440p panel.
@@ -46,10 +47,10 @@ FocusScope {
         height: Math.min(view.height * 0.7, view.px(560))
         x: Math.round((view.width - width) / 2)
         y: Math.round((view.height - height) * 0.4)
-        radius: view.px(20)
+        radius: view.px(Style.radius.panel)
         color: Qt.rgba(view.background.r, view.background.g, view.background.b, 0.93)
         border.width: 1
-        border.color: view.tone(0.16)
+        border.color: view.tone(Style.tone.outline)
         MouseArea { anchors.fill: parent } // a11y: not a control
 
         Item {
@@ -61,7 +62,7 @@ FocusScope {
                 anchors { left: parent.left; leftMargin: view.px(22); verticalCenter: parent.verticalCenter }
                 text: view.glyph("f0349")
                 font.family: view.iconFont
-                font.pixelSize: view.px(22)
+                font.pixelSize: view.px(Style.icon.large)
                 color: view.dim
                 Accessible.ignored: true
             }
@@ -74,7 +75,7 @@ FocusScope {
                 color: view.foreground
                 selectionColor: view.accent
                 selectedTextColor: view.accentInk
-                font.pixelSize: view.px(20)
+                font.pixelSize: view.px(Style.text.heading)
                 Accessible.role: Accessible.EditableText
                 Accessible.name: hint.text
                 onTextEdited: view.controller.setQuery(text)
@@ -97,7 +98,7 @@ FocusScope {
                 anchors { right: parent.right; rightMargin: view.px(22); verticalCenter: parent.verticalCenter }
                 text: "Searching…"
                 visible: view.controller.filesBusy && !!view.controller.query
-                font.pixelSize: view.px(12)
+                font.pixelSize: view.px(Style.text.small)
                 color: view.dim
             }
         }
@@ -116,7 +117,7 @@ FocusScope {
                     objectName: "tab-" + modelData.id
                     width: tabText.implicitWidth + view.px(24)
                     height: view.px(32)
-                    radius: view.px(10)
+                    radius: view.px(Style.radius.control)
                     color: on ? view.accent : tabArea.containsMouse ? view.tone(0.13) : view.tone(0.07)
                     function choose() { view.controller.setSection(tab.modelData.id); input.forceActiveFocus(); }
                     Accessible.role: Accessible.RadioButton
@@ -129,7 +130,7 @@ FocusScope {
                         anchors.centerIn: parent
                         textFormat: Text.PlainText
                         text: tab.modelData.title
-                        font.pixelSize: view.px(13)
+                        font.pixelSize: view.px(Style.text.body)
                         font.weight: Font.Medium
                         color: tab.on ? view.accentInk : view.foreground
                         Accessible.ignored: true
@@ -184,7 +185,7 @@ FocusScope {
                 wrapMode: Text.WrapAnywhere
                 elide: Text.ElideRight
                 font.family: view.monoFont
-                font.pixelSize: view.px(13)
+                font.pixelSize: view.px(Style.text.body)
                 color: view.foreground
             }
             Image {
@@ -212,7 +213,7 @@ FocusScope {
             text: view.controller.problem ? view.controller.problem : view.controller.filesBusy ? "Searching…"
                 : view.controller.section === "clipboard" && !view.controller.query ? "Nothing copied yet"
                 : view.controller.section === "files" && view.controller.query.trim().length === 1 ? "Type one more letter" : "Nothing found"
-            font.pixelSize: view.px(15)
+            font.pixelSize: view.px(Style.text.title)
             color: view.dim
         }
 
@@ -231,14 +232,14 @@ FocusScope {
                     : view.controller.confirming ? "Press Enter again to forget every entry"
                     : [footer.verbs.main && "Enter: " + footer.verbs.main, footer.verbs.other && "Ctrl Enter: " + footer.verbs.other,
                         footer.verbs.remove && "Shift Delete: " + footer.verbs.remove].filter(Boolean).join("    ")
-                font.pixelSize: view.px(12)
+                font.pixelSize: view.px(Style.text.small)
                 color: view.dim
             }
             Text {
                 id: tabHint
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 text: "Tab: next section"
-                font.pixelSize: view.px(12)
+                font.pixelSize: view.px(Style.text.small)
                 color: view.dim
             }
         }

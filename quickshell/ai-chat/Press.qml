@@ -1,4 +1,5 @@
 import QtQuick
+import "style/style.mjs" as Style
 
 // Every button of the sidebar: a glyph, a word, or both.
 Rectangle {
@@ -10,7 +11,7 @@ Rectangle {
     property bool primary: false
     property bool wide: false           // a filled row with its words on the left
     property int size: panel.px(32)
-    property int glyphSize: panel.px(17)
+    property int glyphSize: panel.px(Style.icon.row)
     readonly property color ink: primary ? panel.accentInk : wide || area.containsMouse || activeFocus ? panel.foreground : panel.dim
     signal clicked()
 
@@ -19,7 +20,7 @@ Rectangle {
     Accessible.onPressAction: if (enabled) clicked()
     implicitWidth: label ? row.implicitWidth + panel.px(16) : size
     implicitHeight: size
-    radius: panel.px(10)
+    radius: panel.px(Style.radius.control)
     opacity: enabled ? 1 : 0.35
     color: primary ? (area.containsMouse ? Qt.lighter(panel.accent, 1.08) : panel.accent)
         : area.containsMouse ? panel.tone(0.12) : wide ? panel.tone(0.06) : "transparent"
@@ -52,7 +53,7 @@ Rectangle {
             Accessible.ignored: true
             color: press.ink
             font.family: press.panel.textFont
-            font.pixelSize: press.panel.px(press.wide ? 13.5 : 12.5)
+            font.pixelSize: press.panel.px(Style.text.body)
         }
     }
     MouseArea {

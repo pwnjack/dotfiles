@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "style/style.mjs" as Style
 
 // The wallpapers as pictures: one click sets one, and the palette follows it. The first
 // ten; the carousel has all of them.
@@ -59,7 +60,7 @@ SettingsSection {
                     ToolTip.delay: 600
                     ToolTip.text: modelData.name
                     contentItem: Item {
-                        Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 8; color: picker.theme.raised }
+                        Rectangle { anchors.fill: parent; anchors.margins: 4; radius: Style.radius.control; color: picker.theme.raised }
                         Image {
                             anchors.fill: parent; anchors.margins: 4
                             source: tile.modelData.url
@@ -69,22 +70,22 @@ SettingsSection {
                             sourceSize.width: 320
                         }
                         // Rounds the picture's corners: a frame in the card's colour, over them.
-                        Rectangle { anchors.fill: parent; radius: 12; color: "transparent"; border.width: 4; border.color: picker.theme.plate }
+                        Rectangle { anchors.fill: parent; radius: Style.radius.group; color: "transparent"; border.width: 4; border.color: picker.theme.plate }
                         Rectangle {
-                            anchors.fill: parent; radius: 11; color: "transparent"
+                            anchors.fill: parent; radius: Style.radius.group; color: "transparent"
                             border.width: tile.selected || tile.visualFocus || tile.hovered ? 2 : 0
                             border.color: tile.selected ? picker.theme.accent : tile.visualFocus ? picker.theme.foreground : picker.theme.tone(0.3)
                         }
                         Rectangle {
                             visible: tile.selected
                             anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 9
-                            width: 20; height: 20; radius: 10
+                            width: 20; height: 20; radius: height / 2
                             color: picker.theme.accent
                             Text {
                                 anchors.centerIn: parent
                                 // md-check
                                 text: picker.theme.glyph("f012c")
-                                font.family: picker.theme.iconFont; font.pixelSize: 14
+                                font.family: picker.theme.iconFont; font.pixelSize: Style.icon.inline
                                 color: picker.theme.accentText
                                 Accessible.ignored: true
                             }

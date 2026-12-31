@@ -1,4 +1,6 @@
 import QtQuick
+import "style"
+import "style/style.mjs" as Style
 
 // Badge + title + subtitle. `check` draws the done state's check mark in.
 Row {
@@ -18,29 +20,29 @@ Row {
         id: badge
         width: header.card.px(40)
         height: width
-        radius: header.card.px(12)
+        radius: header.card.px(Style.radius.group)
         anchors.verticalCenter: parent.verticalCenter
         color: Qt.rgba(header.tint.r, header.tint.g, header.tint.b, header.badgeAlpha)
         Text {
             anchors.centerIn: parent
             visible: !header.check
             opacity: header.busy ? 0 : 1
-            Behavior on opacity { NumberAnimation { duration: 200 } }
+            Behavior on opacity { Fade {} }
             text: String.fromCodePoint(header.glyph)
             color: header.tint
             font.family: header.card.monoFont
-            font.pixelSize: header.card.px(20)
+            font.pixelSize: header.card.px(Style.icon.large)
         }
         Canvas {
             id: spinner
             objectName: "spinner"
             anchors.fill: parent
             opacity: header.busy && !header.check ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 200 } }
+            Behavior on opacity { Fade {} }
             RotationAnimator on rotation {
                 from: 0
                 to: 360
-                duration: 1000
+                duration: Style.time.turn
                 easing.type: Easing.Linear
                 loops: Animation.Infinite
                 // Spins through the fade-out instead of freezing mid-turn.
@@ -71,8 +73,8 @@ Row {
             onVisibleChanged: if (visible) { drawn = 0; draw.restart(); }
             SequentialAnimation {
                 id: draw
-                PauseAnimation { duration: 100 }
-                NumberAnimation { target: mark; property: "drawn"; from: 0; to: 1; duration: 450; easing.type: Easing.OutCubic }
+                PauseAnimation { duration: Style.time.quick }
+                Glide { target: mark; property: "drawn"; from: 0; to: 1 }
             }
             // The mockup's check: (4.5,10.5) -> (8,14) -> (15.5,6) in a 20-unit
             // box, centred in the badge at the badge glyph's size.
@@ -111,7 +113,7 @@ Row {
             text: header.title
             color: header.card.foreground
             font.family: header.card.monoFont
-            font.pixelSize: header.card.px(15)
+            font.pixelSize: header.card.px(Style.text.title)
             font.weight: Font.DemiBold
             wrapMode: Text.Wrap
         }
@@ -121,7 +123,7 @@ Row {
             text: header.subtitle
             color: header.card.dim
             font.family: header.card.monoFont
-            font.pixelSize: header.card.px(12.5)
+            font.pixelSize: header.card.px(Style.text.body)
             lineHeight: 1.15
             wrapMode: Text.Wrap
         }

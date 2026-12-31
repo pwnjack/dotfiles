@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "style/style.mjs" as Style
 
 // One result, with its group's heading above it when it is the first.
 Item {
@@ -24,7 +25,7 @@ Item {
         verticalAlignment: Text.AlignBottom
         bottomPadding: item.view.px(5)
         text: item.row.group
-        font.pixelSize: item.view.px(12)
+        font.pixelSize: item.view.px(Style.text.small)
         font.weight: Font.DemiBold
         color: item.view.accent
         Accessible.role: Accessible.Heading
@@ -34,7 +35,7 @@ Item {
         objectName: "row"
         anchors { left: parent.left; right: parent.right; top: heading.bottom }
         height: item.view.px(item.sum ? 78 : 46)
-        radius: item.view.px(12)
+        radius: item.view.px(Style.radius.group)
         color: item.on || item.sum ? item.view.chosen : "transparent"
         Accessible.role: Accessible.ListItem
         Accessible.name: item.sum ? item.row.detail + " " + item.row.title : item.row.title + (item.row.detail ? ", " + item.row.detail : "")
@@ -49,7 +50,7 @@ Item {
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
                 text: item.sum ? item.row.detail : ""
-                font.pixelSize: item.view.px(13)
+                font.pixelSize: item.view.px(Style.text.body)
                 color: item.view.dim
                 Accessible.ignored: true
             }
@@ -59,7 +60,7 @@ Item {
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
                 text: item.sum ? item.row.title : ""
-                font.pixelSize: item.view.px(27)
+                font.pixelSize: item.view.px(Style.text.display)
                 font.weight: Font.DemiBold
                 color: item.view.foreground
                 Accessible.ignored: true
@@ -85,7 +86,7 @@ Item {
                 visible: item.iconSource === ""
                 text: item.row.emoji || item.view.glyph(item.row.glyph || (item.row.kind === "window" ? "f05b1" : "f003b"))
                 font.family: item.row.emoji ? "Noto Color Emoji" : item.view.iconFont
-                font.pixelSize: item.view.px(item.row.emoji ? 22 : 20)
+                font.pixelSize: item.view.px(Style.icon.large)
                 color: item.view.dim
                 Accessible.ignored: true
             }
@@ -101,7 +102,7 @@ Item {
             maximumLineCount: 1
             textFormat: Text.PlainText
             text: item.confirming ? "Press Enter again to clear everything" : item.row.title
-            font.pixelSize: item.view.px(15)
+            font.pixelSize: item.view.px(Style.text.title)
             color: item.view.foreground
             Accessible.ignored: true
         }
@@ -113,7 +114,7 @@ Item {
             maximumLineCount: 1
             textFormat: Text.PlainText
             text: item.row.detail || ""
-            font.pixelSize: item.view.px(12)
+            font.pixelSize: item.view.px(Style.text.small)
             color: item.view.dim
             Accessible.ignored: true
         }
@@ -128,14 +129,14 @@ Item {
                     required property string modelData
                     width: capText.implicitWidth + item.view.px(12)
                     height: item.view.px(20)
-                    radius: item.view.px(5)
+                    radius: item.view.px(Style.radius.mark)
                     color: item.view.tone(0.1)
                     Text {
                         id: capText
                         anchors.centerIn: parent
                         text: cap.modelData
                         font.family: item.view.monoFont
-                        font.pixelSize: item.view.px(11)
+                        font.pixelSize: item.view.px(Style.text.small)
                         color: item.view.dim
                         Accessible.ignored: true
                     }

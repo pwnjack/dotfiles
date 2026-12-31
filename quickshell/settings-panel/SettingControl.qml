@@ -3,6 +3,8 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "pages.mjs" as Pages
+import "style"
+import "style/style.mjs" as Style
 
 // One catalog row: title and secondary line on the left, then the reset button, then
 // the control. Controls sit right-aligned at fixed widths, so they line up down a page
@@ -73,7 +75,7 @@ PanelRow {
         RowLayout {
             spacing: 10
             opacity: control.dimmed ? 0.42 : 1
-            Label { visible: !!control.row.ends; text: control.row.ends ? control.row.ends[0] : ""; color: control.theme.dim; font.pixelSize: 11 }
+            Label { visible: !!control.row.ends; text: control.row.ends ? control.row.ends[0] : ""; color: control.theme.dim; font.pixelSize: Style.text.small }
             Slider {
                 id: slider
                 objectName: "slider-" + control.row.id
@@ -93,14 +95,14 @@ PanelRow {
                 }
                 background: Rectangle {
                     x: slider.leftPadding; y: slider.topPadding + slider.availableHeight / 2 - height / 2
-                    width: slider.availableWidth; height: 4; radius: 2
+                    width: slider.availableWidth; height: 4; radius: height / 2
                     color: Qt.rgba(control.theme.foreground.r, control.theme.foreground.g, control.theme.foreground.b, 0.16)
-                    Rectangle { width: slider.visualPosition * parent.width; height: parent.height; radius: 2; color: control.theme.accent }
+                    Rectangle { width: slider.visualPosition * parent.width; height: parent.height; radius: height / 2; color: control.theme.accent }
                 }
                 handle: Rectangle {
                     x: slider.leftPadding + slider.visualPosition * (slider.availableWidth - width)
                     y: slider.topPadding + slider.availableHeight / 2 - height / 2
-                    width: 16; height: 16; radius: 8
+                    width: 16; height: 16; radius: height / 2
                     color: control.theme.foreground
                     border.width: slider.visualFocus ? 2 : 0
                     border.color: control.theme.accent
@@ -108,21 +110,21 @@ PanelRow {
                     Rectangle {
                         anchors.centerIn: parent
                         z: -1
-                        width: 28; height: 28; radius: 14
+                        width: 28; height: 28; radius: height / 2
                         color: control.theme.accent
                         opacity: slider.pressed ? 0.3 : slider.hovered ? 0.18 : 0
-                        Behavior on opacity { NumberAnimation { duration: 100 } }
+                        Behavior on opacity { Quick {} }
                     }
                 }
             }
-            Label { visible: !!control.row.ends; text: control.row.ends ? control.row.ends[1] : ""; color: control.theme.dim; font.pixelSize: 11 }
+            Label { visible: !!control.row.ends; text: control.row.ends ? control.row.ends[1] : ""; color: control.theme.dim; font.pixelSize: Style.text.small }
             Label {
                 objectName: "value-" + control.row.id
                 visible: !control.row.ends
                 text: control.ready ? control.formatted(slider.stored) : "…"
                 color: control.theme.foreground
                 horizontalAlignment: Text.AlignRight
-                font.pixelSize: 12
+                font.pixelSize: Style.text.small
                 font.features: { "tnum": 1 }
                 Layout.preferredWidth: 52
             }

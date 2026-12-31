@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "sheet.mjs" as Sheet
+import "style/style.mjs" as Style
 
 // One section of the sheet: an accent heading over label/keycap rows.
 Column {
@@ -18,7 +19,7 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             text: block.section.name
             font.capitalization: Font.AllUppercase
-            font.pixelSize: block.theme.px(12)
+            font.pixelSize: block.theme.px(Style.text.small)
             font.weight: Font.DemiBold
             font.letterSpacing: 0.6 * block.theme.uiScale
             color: block.theme.accent
@@ -27,7 +28,7 @@ Column {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             text: block.section.rows.length
-            font.pixelSize: block.theme.px(11)
+            font.pixelSize: block.theme.px(Style.text.small)
             color: block.theme.dim
         }
         Rectangle {
@@ -62,7 +63,7 @@ Column {
                 text: Sheet.highlight(row.modelData.label, block.query, block.theme.accent)
                 textFormat: Text.StyledText
                 elide: Text.ElideRight
-                font.pixelSize: block.theme.px(13)
+                font.pixelSize: block.theme.px(Style.text.body)
                 color: block.theme.foreground
             }
             Row {

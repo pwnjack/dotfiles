@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "style/style.mjs" as Style
 
 // One message: a question on the right with its pictures, or a reply across
 // the whole width with who wrote it.
@@ -29,7 +30,7 @@ Column {
         anchors.right: parent.right
         width: Math.min(message.width * 0.88, question.implicitWidth + message.panel.px(28))
         height: question.implicitHeight + message.panel.px(18)
-        radius: message.panel.px(15)
+        radius: message.panel.px(Style.radius.group)
         bottomRightRadius: message.panel.px(4)
         color: message.panel.accentTone(0.17)
         TextEdit {
@@ -46,7 +47,7 @@ Column {
             selectionColor: message.panel.accent
             selectedTextColor: message.panel.accentInk
             font.family: message.panel.textFont
-            font.pixelSize: message.panel.px(14)
+            font.pixelSize: message.panel.px(Style.text.reading)
             Keys.onPressed: event => {
                 if (event.matches(StandardKey.Copy)) { message.panel.controller.copy(message.panel.plain(selectedText)); event.accepted = true; }
             }
@@ -65,12 +66,12 @@ Column {
         textFormat: Text.PlainText
         color: message.entry.text ? message.panel.accent : message.panel.dim
         font.family: message.panel.textFont
-        font.pixelSize: message.panel.px(message.entry.text ? 11 : 14)
+        font.pixelSize: message.panel.px(message.entry.text ? Style.text.small : Style.text.reading)
         SequentialAnimation on opacity {
             running: message.live
             loops: Animation.Infinite
-            NumberAnimation { to: 0.3; duration: 600; easing.type: Easing.InOutSine }
-            NumberAnimation { to: 1; duration: 600; easing.type: Easing.InOutSine }
+            NumberAnimation { to: 0.3; duration: Style.time.pulse; easing.type: Easing.InOutSine }
+            NumberAnimation { to: 1; duration: Style.time.pulse; easing.type: Easing.InOutSine }
         }
     }
     Item {
@@ -89,7 +90,7 @@ Column {
             elide: Text.ElideRight
             color: message.panel.dim
             font.family: message.panel.textFont
-            font.pixelSize: message.panel.px(12)
+            font.pixelSize: message.panel.px(Style.text.small)
         }
         Row {
             id: actions

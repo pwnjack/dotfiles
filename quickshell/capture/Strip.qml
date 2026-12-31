@@ -1,6 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "model.mjs" as Model
+import "style"
+import "style/style.mjs" as Style
 
 // The capture strip (docs/internals/capture-bar.md): a segmented mode pill centred above
 // one row of controls. Every control shows its current value; the controller
@@ -17,7 +19,7 @@ FocusScope {
     readonly property color accent: controller.accent
     readonly property color accentInk: controller.accentInk
     readonly property string monoFont: controller.monoFont
-    readonly property color hairline: Qt.rgba(foreground.r, foreground.g, foreground.b, 0.16)
+    readonly property color hairline: Qt.rgba(foreground.r, foreground.g, foreground.b, Style.tone.line)
     readonly property color surface: Qt.rgba(background.r, background.g, background.b, 0.94)
     // Fixed red: the bar's documented alert exception, so the Record tab, the
     // Record button and the Waybar timer are one colour.
@@ -58,13 +60,13 @@ FocusScope {
     }
     ParallelAnimation {
         id: enter
-        NumberAnimation { target: strip; property: "fade"; to: 1; duration: 180; easing.type: Easing.OutCubic }
-        NumberAnimation { target: strip; property: "lift"; to: 1; duration: 220; easing.type: Easing.OutCubic }
+        Fade { target: strip; property: "fade"; to: 1 }
+        Glide { target: strip; property: "lift"; to: 1 }
     }
     ParallelAnimation {
         id: leave
-        NumberAnimation { target: strip; property: "fade"; to: 0; duration: 140; easing.type: Easing.InCubic }
-        NumberAnimation { target: strip; property: "lift"; to: 0; duration: 140; easing.type: Easing.InCubic }
+        Quick { target: strip; property: "fade"; to: 0 }
+        Quick { target: strip; property: "lift"; to: 0 }
         onFinished: strip.gone()
     }
 
@@ -95,7 +97,7 @@ FocusScope {
         anchors.horizontalCenter: parent.horizontalCenter
         width: tabRow.implicitWidth + strip.px(6)
         height: tabRow.implicitHeight + strip.px(6)
-        radius: strip.px(11)
+        radius: strip.px(Style.radius.group)
         color: strip.surface
         border.width: 1
         border.color: strip.hairline
@@ -118,7 +120,7 @@ FocusScope {
                     objectName: "tab-" + modelData.mode
                     width: tabContent.implicitWidth + strip.px(28)
                     height: tabContent.implicitHeight + strip.px(10)
-                    radius: strip.px(8)
+                    radius: strip.px(Style.radius.control)
                     color: active ? (modelData.mode === "record" ? strip.red : strip.accent) : "transparent"
                     Accessible.role: Accessible.RadioButton
                     Accessible.name: modelData.label
@@ -136,7 +138,7 @@ FocusScope {
                             Accessible.ignored: true
                             color: tab.ink
                             font.family: strip.monoFont
-                            font.pixelSize: strip.px(14)
+                            font.pixelSize: strip.px(Style.icon.inline)
                         }
                         Text {
                             objectName: "label"
@@ -146,7 +148,7 @@ FocusScope {
                             color: tab.ink
                             elide: Text.ElideRight
                             font.family: strip.monoFont
-                            font.pixelSize: strip.px(12.5)
+                            font.pixelSize: strip.px(Style.text.body)
                             font.weight: tab.active ? Font.DemiBold : Font.Normal
                         }
                     }
@@ -179,7 +181,7 @@ FocusScope {
         y: tabs.height + strip.px(8)
         width: row.implicitWidth + 2 * strip.px(8)
         height: strip.px(62) + 2 * strip.px(8)
-        radius: strip.px(14)
+        radius: strip.px(Style.radius.group)
         color: strip.surface
         border.width: 1
         border.color: strip.hairline
@@ -207,7 +209,7 @@ FocusScope {
                             required property string modelData
                             strip: strip
                             objectName: "target-" + modelData
-                            baseWidth: 62
+                            baseWidth: 66
                             glyph: strip.targets[modelData].glyph
                             label: strip.targets[modelData].label
                             tip: strip.targets[modelData].tip
@@ -248,7 +250,7 @@ FocusScope {
                         StripButton {
                             id: annotate
                             visible: strip.mode === "screenshot"
-                            strip: strip; objectName: "screenshot-annotate"; glyph: 0xF03EB; baseWidth: 60
+                            strip: strip; objectName: "screenshot-annotate"; glyph: 0xF03EB; baseWidth: 66
                             label: "Annotate"; on: strip.current.annotate
                             tip: "Open the shot in swappy to mark it up"
                             onClicked: strip.controller.toggleOption("annotate")
@@ -281,15 +283,15 @@ FocusScope {
                 readonly property color ink: red ? strip.redInk : strip.accentInk
                 width: strip.px(32) + glyphMetrics.advanceWidth + strip.px(8) + widest.advanceWidth
                 height: strip.px(62)
-                radius: strip.px(9)
+                radius: strip.px(Style.radius.control)
                 color: (red ? strip.red : strip.accent)
                 Accessible.role: Accessible.Button
                 Accessible.name: strip.act.label
                 Accessible.onPressAction: if (enabled) strip.controller.run()
                 scale: actionMouse.pressed ? 0.97 : 1
-                Behavior on scale { NumberAnimation { duration: 100 } }
+                Behavior on scale { Quick {} }
                 TextMetrics { id: widest; font: actionLabel.font; text: Model.WIDEST_ACTION_LABEL }
-                TextMetrics { id: glyphMetrics; font.family: strip.monoFont; font.pixelSize: strip.px(16); text: String.fromCodePoint(0xF044A) }
+                TextMetrics { id: glyphMetrics; font.family: strip.monoFont; font.pixelSize: strip.px(Style.icon.row); text: String.fromCodePoint(0xF044A) }
                 Row {
                     anchors.centerIn: parent
                     spacing: strip.px(8)
@@ -299,7 +301,7 @@ FocusScope {
                         Accessible.ignored: true
                         color: actionButton.ink
                         font.family: strip.monoFont
-                        font.pixelSize: strip.px(16)
+                        font.pixelSize: strip.px(Style.icon.row)
                     }
                     Text {
                         id: actionLabel
@@ -311,7 +313,7 @@ FocusScope {
                         Accessible.ignored: true
                         color: actionButton.ink
                         font.family: strip.monoFont
-                        font.pixelSize: strip.px(13)
+                        font.pixelSize: strip.px(Style.text.body)
                         font.weight: Font.DemiBold
                     }
                 }

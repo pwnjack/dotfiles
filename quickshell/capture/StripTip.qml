@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import "style/style.mjs" as Style
 
 // The strip's tooltip, shared by its tabs, controls and action button.
 ToolTip {
@@ -12,11 +13,11 @@ ToolTip {
         text: tip.text
         color: tip.strip.foreground
         font.family: tip.strip.monoFont
-        font.pixelSize: tip.strip.px(12)
+        font.pixelSize: tip.strip.px(Style.text.small)
     }
     background: Rectangle {
         color: tip.strip.background
-        radius: tip.strip.px(6)
+        radius: tip.strip.px(Style.radius.control)
         border.color: tip.strip.hairline
     }
 }

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
+import "style/style.mjs" as Style
 
 // One playing stream on Apps: icon (or two initials), name, the route label
 // that opens the route menu, volume and mute. The row is keyed by stream: the
@@ -48,7 +49,7 @@ Item {
         width: row.popover.px(22)
         height: width
         y: row.popover.px(4)
-        radius: row.popover.px(6)
+        radius: row.popover.px(Style.radius.control)
         color: Qt.rgba(row.popover.foreground.r, row.popover.foreground.g, row.popover.foreground.b, 0.1)
         Image {
             id: icon
@@ -67,7 +68,7 @@ Item {
             text: row.app.initials
             color: row.popover.dim
             font.family: row.popover.monoFont
-            font.pixelSize: row.popover.px(10.5)
+            font.pixelSize: row.popover.px(Style.text.small)
         }
     }
 
@@ -83,7 +84,7 @@ Item {
         text: row.app.name
         color: row.popover.foreground
         font.family: row.popover.monoFont
-        font.pixelSize: row.popover.px(12.5)
+        font.pixelSize: row.popover.px(Style.text.body)
     }
 
     Rectangle {
@@ -93,7 +94,7 @@ Item {
         anchors.verticalCenter: name.verticalCenter
         width: routeRow.implicitWidth + row.popover.px(10)
         height: routeRow.implicitHeight + row.popover.px(4)
-        radius: row.popover.px(6)
+        radius: row.popover.px(Style.radius.control)
         color: routeArea.containsMouse || menu.visible
             ? Qt.rgba(row.popover.foreground.r, row.popover.foreground.g, row.popover.foreground.b, 0.08) : "transparent"
         border.width: activeFocus ? 2 : 0
@@ -114,7 +115,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: tagText.implicitWidth + row.popover.px(8)
                 height: tagText.implicitHeight
-                radius: row.popover.px(5)
+                radius: row.popover.px(Style.radius.mark)
                 color: "transparent"
                 border.width: 1
                 border.color: Qt.rgba(row.popover.accent.r, row.popover.accent.g, row.popover.accent.b, 0.5)
@@ -124,7 +125,7 @@ Item {
                     text: row.app.tag
                     color: row.popover.accent
                     font.family: row.popover.monoFont
-                    font.pixelSize: row.popover.px(10)
+                    font.pixelSize: row.popover.px(Style.text.small)
                 }
             }
             Text {
@@ -138,7 +139,7 @@ Item {
                 font.italic: row.app.pending
                 color: menu.visible ? row.popover.accent : row.popover.dim
                 font.family: row.popover.monoFont
-                font.pixelSize: row.popover.px(11)
+                font.pixelSize: row.popover.px(Style.text.small)
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
@@ -147,7 +148,7 @@ Item {
                 Accessible.ignored: true
                 color: row.popover.dim
                 font.family: row.popover.iconFont
-                font.pixelSize: row.popover.px(11)
+                font.pixelSize: row.popover.px(Style.icon.small)
             }
         }
         MouseArea {
@@ -172,7 +173,7 @@ Item {
         Accessible.onPressAction: if (enabled) row.controller.setMuted(row.app.key, !row.app.muted)
         color: muteArea.containsMouse ? row.popover.foreground : row.popover.dim
         font.family: row.popover.iconFont
-        font.pixelSize: row.popover.px(13)
+        font.pixelSize: row.popover.px(Style.icon.inline)
         MouseArea {
             id: muteArea
             anchors.fill: parent
@@ -224,7 +225,7 @@ Item {
         }
         Component.onDestruction: if (row.popover.openMenu === menu) row.popover.openMenu = null
         background: Rectangle {
-            radius: row.popover.px(10)
+            radius: row.popover.px(Style.radius.control)
             color: Qt.rgba(row.popover.background.r, row.popover.background.g, row.popover.background.b, 0.96)
             border.width: 1
             border.color: Qt.rgba(row.popover.foreground.r, row.popover.foreground.g, row.popover.foreground.b, 0.18)
@@ -244,7 +245,7 @@ Item {
                     readonly property bool checked: choice.checked
                     width: menu.availableWidth
                     height: entryText.implicitHeight + row.popover.px(10)
-                    radius: row.popover.px(7)
+                    radius: row.popover.px(Style.radius.control)
                     color: checked ? Qt.rgba(row.popover.accent.r, row.popover.accent.g, row.popover.accent.b, 0.22)
                          : entryArea.containsMouse || activeFocus
                             ? Qt.rgba(row.popover.foreground.r, row.popover.foreground.g, row.popover.foreground.b, 0.08)
@@ -271,7 +272,7 @@ Item {
                         text: entry.text
                         color: row.popover.foreground
                         font.family: row.popover.monoFont
-                        font.pixelSize: row.popover.px(12)
+                        font.pixelSize: row.popover.px(Style.text.small)
                     }
                     MouseArea {
                         id: entryArea

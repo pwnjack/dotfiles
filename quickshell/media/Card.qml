@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import "model.mjs" as Model
+import "style/style.mjs" as Style
 
 // The media card. One translucent frame, the weather card's, whose height
 // follows what there is to show: the track, then the seek row when the
@@ -16,8 +17,8 @@ FocusScope {
     readonly property color background: controller.background
     readonly property color foreground: controller.foreground
     readonly property color accent: controller.accent
-    readonly property color dim: Qt.rgba(foreground.r, foreground.g, foreground.b, 0.62)
-    readonly property color hairline: Qt.rgba(foreground.r, foreground.g, foreground.b, 0.12)
+    readonly property color dim: Qt.rgba(foreground.r, foreground.g, foreground.b, Style.tone.dim)
+    readonly property color hairline: Qt.rgba(foreground.r, foreground.g, foreground.b, Style.tone.line)
     readonly property string monoFont: controller.monoFont
     readonly property var info: Model.view({ player: controller.player, position: controller.position })
     // Apart from `info`: the chips follow the players alone, so choosing one
@@ -48,7 +49,7 @@ FocusScope {
         Accessible.onPressAction: if (enabled) clicked()
         width: size
         height: size
-        radius: card.px(10)
+        radius: card.px(Style.radius.control)
         opacity: enabled ? 1 : 0.35
         color: Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, area.containsMouse ? 0.12 : 0.06)
         border.width: activeFocus ? 2 : 0
@@ -77,10 +78,10 @@ FocusScope {
         id: frame
         width: parent.width
         height: content.implicitHeight + card.px(36)
-        radius: card.px(18)
+        radius: card.px(Style.radius.panel)
         color: Qt.rgba(card.background.r, card.background.g, card.background.b, 0.68)
         border.width: 1
-        border.color: Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, 0.22)
+        border.color: Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, Style.tone.outline)
         clip: true
 
         // Clicks inside the card never reach the close-on-outside-click area.
@@ -104,7 +105,7 @@ FocusScope {
                     Rectangle {
                         anchors.fill: parent
                         visible: !shown.visible
-                        radius: card.px(8)
+                        radius: card.px(Style.radius.control)
                         color: Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, 0.06)
                         Text {
                             objectName: "placeholder"
@@ -114,7 +115,7 @@ FocusScope {
                             Accessible.ignored: true
                             color: card.dim
                             font.family: card.monoFont
-                            font.pixelSize: card.px(34)
+                            font.pixelSize: card.px(Style.icon.hero)
                         }
                     }
                     Image {
@@ -131,7 +132,7 @@ FocusScope {
                     Rectangle {
                         id: mask
                         anchors.fill: parent
-                        radius: card.px(8)
+                        radius: card.px(Style.radius.control)
                         color: "white"
                         layer.enabled: true
                         visible: false
@@ -162,7 +163,7 @@ FocusScope {
                         textFormat: Text.PlainText
                         color: card.foreground
                         font.family: card.monoFont
-                        font.pixelSize: card.px(15)
+                        font.pixelSize: card.px(Style.text.title)
                         font.weight: Font.DemiBold
                         wrapMode: Text.Wrap
                         maximumLineCount: 2
@@ -176,7 +177,7 @@ FocusScope {
                         textFormat: Text.PlainText
                         color: card.dim
                         font.family: card.monoFont
-                        font.pixelSize: card.px(13)
+                        font.pixelSize: card.px(Style.text.body)
                         elide: Text.ElideRight
                     }
                     Text {
@@ -187,7 +188,7 @@ FocusScope {
                         textFormat: Text.PlainText
                         color: card.dim
                         font.family: card.monoFont
-                        font.pixelSize: card.px(12)
+                        font.pixelSize: card.px(Style.text.small)
                         elide: Text.ElideRight
                     }
                 }
@@ -222,7 +223,7 @@ FocusScope {
                     text: seekRow.held >= 0 ? Model.time(Model.seek(seekRow.held, card.info.seconds)) : card.info.elapsed
                     color: card.dim
                     font.family: card.monoFont
-                    font.pixelSize: card.px(11)
+                    font.pixelSize: card.px(Style.text.small)
                 }
                 Text {
                     id: total
@@ -232,7 +233,7 @@ FocusScope {
                     text: card.info.length
                     color: card.dim
                     font.family: card.monoFont
-                    font.pixelSize: card.px(11)
+                    font.pixelSize: card.px(Style.text.small)
                 }
                 Rectangle {
                     id: track
@@ -332,7 +333,7 @@ FocusScope {
                         readonly property bool current: modelData.player === card.controller.player
                         width: Math.min(chipRow.width, label.implicitWidth + card.px(20))
                         height: card.px(26)
-                        radius: card.px(8)
+                        radius: card.px(Style.radius.control)
                         color: chip.current ? Qt.rgba(card.accent.r, card.accent.g, card.accent.b, 0.22)
                             : Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, hover.containsMouse ? 0.12 : 0.06)
                         border.width: activeFocus ? 2 : 0
@@ -356,7 +357,7 @@ FocusScope {
                             elide: Text.ElideRight
                             color: chip.current ? card.accent : card.dim
                             font.family: card.monoFont
-                            font.pixelSize: card.px(12)
+                            font.pixelSize: card.px(Style.text.small)
                         }
                         MouseArea {
                             id: hover

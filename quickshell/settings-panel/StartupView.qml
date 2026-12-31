@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "style/style.mjs" as Style
 
 // The XDG autostart set that uwsm's systemd generator launches at login, and
 // Hyprland's own session (read-only, parsed from autostart.lua).
@@ -20,13 +21,13 @@ ColumnLayout {
     onModelChanged: confirming = ""
     Timer { id: confirmTimer; interval: page.confirmMs; onTriggered: page.confirming = "" }
 
-    Label { visible: !page.model; text: "Reading startup apps…"; color: page.theme.dim; font.pixelSize: 13 }
+    Label { visible: !page.model; text: "Reading startup apps…"; color: page.theme.dim; font.pixelSize: Style.text.body }
     Label {
         objectName: "startupError"
         visible: !!page.model && !!page.model.error
         textFormat: Text.PlainText
         text: page.model && page.model.error ? "Could not read startup apps: " + page.model.error : ""
-        color: page.theme.warn; font.pixelSize: 13; wrapMode: Text.Wrap; Layout.fillWidth: true
+        color: page.theme.warn; font.pixelSize: Style.text.body; wrapMode: Text.Wrap; Layout.fillWidth: true
     }
 
     SettingsSection {
@@ -123,7 +124,7 @@ ColumnLayout {
                     objectName: "session-" + command.index
                     textFormat: Text.PlainText
                     text: command.modelData
-                    color: page.theme.foreground; font.family: "monospace"; font.pixelSize: 12
+                    color: page.theme.foreground; font.family: "monospace"; font.pixelSize: Style.text.small
                     elide: Text.ElideRight; Layout.fillWidth: true
                 }
             }

@@ -1,4 +1,6 @@
 import QtQuick
+import "style"
+import "style/style.mjs" as Style
 
 // A volume track and its percentage. While pressed, and for a moment after a
 // commit, it shows its own value: PipeWire echoes volumes late, and an echo
@@ -88,7 +90,7 @@ Item {
         border.width: slider.activeFocus ? 2 : 0
         border.color: slider.popover.accent
         scale: slider.pressed ? 1.15 : 1
-        Behavior on scale { NumberAnimation { duration: 100 } }
+        Behavior on scale { Quick {} }
     }
     Text {
         id: percent
@@ -101,7 +103,7 @@ Item {
         Accessible.ignored: true
         color: slider.popover.dim
         font.family: slider.popover.monoFont
-        font.pixelSize: slider.popover.px(12)
+        font.pixelSize: slider.popover.px(Style.text.small)
         font.features: ({ "tnum": 1 })
     }
     MouseArea {

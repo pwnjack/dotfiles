@@ -1,6 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "model.mjs" as Model
+import "style"
+import "style/style.mjs" as Style
 
 // ① What is pending. Package names stay behind the disclosure, which is
 // collapsed every time the card opens (shell.qml resets `expanded`).
@@ -53,7 +55,7 @@ Column {
             Accessible.onPressAction: if (enabled) view.controller.toggleList()
             Rectangle {
                 anchors.fill: parent
-                radius: view.card.px(10)
+                radius: view.card.px(Style.radius.control)
                 color: disclosure.containsMouse ? Qt.rgba(view.card.foreground.r, view.card.foreground.g, view.card.foreground.b, 0.07) : "transparent"
             }
             Row {
@@ -67,9 +69,9 @@ Column {
                     Accessible.ignored: true
                     color: view.card.dim
                     font.family: view.card.monoFont
-                    font.pixelSize: view.card.px(13)
+                    font.pixelSize: view.card.px(Style.icon.inline)
                     rotation: view.controller.expanded ? 90 : 0
-                    Behavior on rotation { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+                    Behavior on rotation { Glide {} }
                 }
                 Text {
                     id: disclosureLabel
@@ -78,7 +80,7 @@ Column {
                     text: (view.controller.expanded ? "Hide" : "Show") + " packages"
                     color: view.card.foreground
                     font.family: view.card.monoFont
-                    font.pixelSize: view.card.px(12.5)
+                    font.pixelSize: view.card.px(Style.text.body)
                 }
             }
             Text {
@@ -88,7 +90,7 @@ Column {
                 text: view.info.repo
                 color: view.card.dim
                 font.family: view.card.monoFont
-                font.pixelSize: view.card.px(12.5)
+                font.pixelSize: view.card.px(Style.text.body)
                 font.features: ({ "tnum": 1 })
             }
             MouseArea {
@@ -105,7 +107,7 @@ Column {
             width: parent.width
             clip: true
             height: view.controller.expanded ? view.listHeight : 0
-            Behavior on height { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+            Behavior on height { Glide {} }
             Rectangle { width: parent.width; height: 1; color: view.card.hairline }
             // Full height from the start, so the rows exist before the
             // first frame of the reveal instead of being built during it.
@@ -136,7 +138,7 @@ Column {
                             elide: Text.ElideRight
                             color: view.card.foreground
                             font.family: view.card.monoFont
-                            font.pixelSize: view.card.px(12)
+                            font.pixelSize: view.card.px(Style.text.small)
                         }
                         // The mockup's tag on a package that replaces the running kernel.
                         Rectangle {
@@ -145,7 +147,7 @@ Column {
                             anchors.verticalCenter: parent.verticalCenter
                             width: tagText.implicitWidth + view.card.px(8)
                             height: tagText.implicitHeight
-                            radius: view.card.px(5)
+                            radius: view.card.px(Style.radius.mark)
                             color: "transparent"
                             border.width: 1
                             border.color: Qt.rgba(view.card.accent.r, view.card.accent.g, view.card.accent.b, 0.5)
@@ -155,7 +157,7 @@ Column {
                                 text: "restart"
                                 color: view.card.accent
                                 font.family: view.card.monoFont
-                                font.pixelSize: view.card.px(10)
+                                font.pixelSize: view.card.px(Style.text.small)
                                 font.letterSpacing: 0.6
                             }
                         }
@@ -169,7 +171,7 @@ Column {
                         text: Model.versionMarkup(row.modelData.old, row.modelData.new, String(view.card.accent))
                         color: view.card.dim
                         font.family: view.card.monoFont
-                        font.pixelSize: view.card.px(12)
+                        font.pixelSize: view.card.px(Style.text.small)
                         font.features: ({ "tnum": 1 })
                     }
                 }
@@ -193,7 +195,7 @@ Column {
             text: view.info.note
             color: view.card.dim
             font.family: view.card.monoFont
-            font.pixelSize: view.card.px(12.5)
+            font.pixelSize: view.card.px(Style.text.body)
         }
         Text {
             id: terminalLink
@@ -204,7 +206,7 @@ Column {
             text: "Update in terminal"
             color: view.card.accent
             font.family: view.card.monoFont
-            font.pixelSize: view.card.px(12.5)
+            font.pixelSize: view.card.px(Style.text.body)
             font.underline: true
             Accessible.role: Accessible.Link
             Accessible.name: text
@@ -234,7 +236,7 @@ Column {
                 text: String.fromCodePoint(0xf0150)   // clock-outline
                 color: view.card.dim
                 font.family: view.card.monoFont
-                font.pixelSize: view.card.px(12)
+                font.pixelSize: view.card.px(Style.icon.small)
             }
             Text {
                 id: checked
@@ -245,7 +247,7 @@ Column {
                 text: view.controller.planError ? "" : Model.checkedLine(view.controller.plan, view.controller.clock, view.controller.refreshing)
                 color: view.card.dim
                 font.family: view.card.monoFont
-                font.pixelSize: view.card.px(12)
+                font.pixelSize: view.card.px(Style.text.small)
             }
         }
         Row {

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "style/style.mjs" as Style
 
 // Wireless peripherals from scripts/devices/devices.sh — the same reader the Waybar
 // battery module and the low-battery toast use. shell.qml re-reads it every 10 s
@@ -28,7 +29,7 @@ SettingsSection {
     PanelRow {
         visible: !page.model
         theme: page.theme
-        Label { text: "Reading devices…"; color: page.theme.dim; font.pixelSize: 13 }
+        Label { text: "Reading devices…"; color: page.theme.dim; font.pixelSize: Style.text.body }
     }
     PanelRow {
         visible: !!page.model && !page.ready
@@ -37,13 +38,13 @@ SettingsSection {
             objectName: "devicesError"
             textFormat: Text.PlainText
             text: page.model && page.model.error ? "Could not read devices: " + page.model.error : ""
-            color: page.theme.warn; font.pixelSize: 13; wrapMode: Text.Wrap; Layout.fillWidth: true
+            color: page.theme.warn; font.pixelSize: Style.text.body; wrapMode: Text.Wrap; Layout.fillWidth: true
         }
     }
     PanelRow {
         visible: page.ready && !page.model.length
         theme: page.theme
-        Label { objectName: "noDevices"; text: "No wireless devices found."; color: page.theme.dim; font.pixelSize: 13 }
+        Label { objectName: "noDevices"; text: "No wireless devices found."; color: page.theme.dim; font.pixelSize: Style.text.body }
     }
     Repeater {
         model: page.ready ? page.model : []
@@ -66,7 +67,7 @@ SettingsSection {
                 objectName: "device-" + device.modelData.id + "-value"
                 text: page.value(device.modelData)
                 color: device.alerting ? page.theme.warn : page.known(device.modelData) ? page.theme.foreground : page.theme.dim
-                font.pixelSize: 13; font.weight: device.alerting ? Font.DemiBold : Font.Normal
+                font.pixelSize: Style.text.body; font.weight: device.alerting ? Font.DemiBold : Font.Normal
                 opacity: device.modelData.state === "asleep" ? 0.6 : 1
             }
         }

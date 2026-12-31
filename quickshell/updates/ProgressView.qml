@@ -1,6 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "model.mjs" as Model
+import "style"
+import "style/style.mjs" as Style
 
 // ② The run. The bar follows card.shown (eased in Card.qml); the status line
 // crossfades only when the phase key changes and updates in place otherwise.
@@ -54,7 +56,7 @@ Column {
                 NumberAnimation on phase {
                     from: 0
                     to: 1
-                    duration: 1600
+                    duration: 2 * Style.time.turn
                     loops: Animation.Infinite
                     running: sheen.visible
                 }
@@ -100,10 +102,10 @@ Column {
                 id: swap
                 property Item enter: b
                 property Item leave: a
-                NumberAnimation { target: swap.enter; property: "opacity"; from: 0; to: 1; duration: 220; easing.type: Easing.OutQuad }
-                NumberAnimation { target: swap.enter; property: "y"; from: view.card.px(5); to: 0; duration: 220; easing.type: Easing.OutQuad }
-                NumberAnimation { target: swap.leave; property: "opacity"; to: 0; duration: 220; easing.type: Easing.OutQuad }
-                NumberAnimation { target: swap.leave; property: "y"; to: -view.card.px(5); duration: 220; easing.type: Easing.OutQuad }
+                Fade { target: swap.enter; property: "opacity"; from: 0; to: 1 }
+                Glide { target: swap.enter; property: "y"; from: view.card.px(5); to: 0 }
+                Quick { target: swap.leave; property: "opacity"; to: 0 }
+                Glide { target: swap.leave; property: "y"; to: -view.card.px(5) }
             }
             Text {
                 id: a
@@ -112,7 +114,7 @@ Column {
                 elide: Text.ElideRight
                 color: view.card.dim
                 font.family: view.card.monoFont
-                font.pixelSize: view.card.px(12.5)
+                font.pixelSize: view.card.px(Style.text.body)
             }
             Text {
                 id: b
@@ -122,7 +124,7 @@ Column {
                 elide: Text.ElideRight
                 color: view.card.dim
                 font.family: view.card.monoFont
-                font.pixelSize: view.card.px(12.5)
+                font.pixelSize: view.card.px(Style.text.body)
             }
         }
         Text {
@@ -131,7 +133,7 @@ Column {
             text: Math.floor(view.card.shown * 100) + "%"
             color: view.card.foreground
             font.family: view.card.monoFont
-            font.pixelSize: view.card.px(12.5)
+            font.pixelSize: view.card.px(Style.text.body)
             font.features: ({ "tnum": 1 })
         }
     }
