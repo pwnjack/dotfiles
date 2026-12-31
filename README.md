@@ -45,8 +45,10 @@ Each wallpaper re-themes the whole desktop: bar, borders and terminals.
 | ![Synthwave](screenshots/synthwave-1.webp) | ![Synthwave, terminals](screenshots/synthwave-2.webp) |
 | ![Lakeside knight](screenshots/lake-1.webp) | ![Lakeside knight, terminals](screenshots/lake-2.webp) |
 
-What opens on top of it: the calendar card, the settings panel, the shortcuts
-overlay and the wallpaper carousel.
+What opens on top of it: the search bar, then the calendar card, the settings
+panel, the shortcuts overlay and the wallpaper carousel.
+
+![Search bar](screenshots/search.webp)
 
 | | |
 |---|---|
