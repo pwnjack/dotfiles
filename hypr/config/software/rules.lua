@@ -134,8 +134,11 @@ layer("blur-settings-panel", "^(settings-panel)$", { blur = true, ignore_alpha =
 for _, name in ipairs({
     "wallpaper-carousel", "keybinds-overlay", "updates-popover", "capture-bar",
     "calendar-card", "media-popover", "sound-popover", "weather-popover",
+    "search-bar",
 }) do
     layer("blur-" .. name, "^(" .. name .. ")$", { blur = true, ignore_alpha = 0.1, xray = false })
 end
 -- No close animation: the strip must be gone from the screen before its capture starts.
 layer("noanim-capture-bar", "^(capture-bar)$", { no_anim = true })
+-- Nor for the search bar: the action it runs may be a screenshot.
+layer("noanim-search-bar", "^(search-bar)$", { no_anim = true })

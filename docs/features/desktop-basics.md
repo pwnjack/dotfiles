@@ -21,12 +21,7 @@ a lowercase hex value and sends a notification.
 
 ## Clipboard history
 
-`Super + C` opens the clipboard history in Rofi: pick an entry to copy it
-again, or **Clear history**. The same from a terminal:
-
-```bash
-~/.config/rofi/clipboard.sh
-```
+`Super + C` opens the [search bar](search.md) on what you copied.
 
 ## Idle lock
 
