@@ -58,7 +58,9 @@ Apps' Launcher & updates section.
   step (Night light): dragging cannot land on ten minutes across two hours. It
   stays a slider to the backend, so any value in range is legal and one set by
   hand joins the list. `"control": "segments"` draws a select with two or three
-  fixed `items` side by side. `placeholder` is a text row's empty hint.
+  fixed `items` side by side, `"control": "palette"` draws one as colour tiles
+  (`PalettePicker.qml`, under its row), and `"control": "app"` a command text row
+  as a list of installed apps (`AppPicker.qml`). `placeholder` is a text row's empty hint.
   `pages.mjs` turns the catalogue into sidebar entries and drawn
   sections, and its `validateCatalog` enforces every rule above.
   `test/catalog.mjs` runs that check on the real file and freezes the set of
@@ -66,7 +68,7 @@ Apps' Launcher & updates section.
   `visibleRows` binding, which the QML tests stub. Search matches section
   titles too, and lists pages by title or category `keywords` first
   (`matchPages`), because a page with its own view has no rows to find, and a title made plainer keeps its old wording in `keywords`.
-  `backend.js` ignores all of these keys.
+  `backend.js` ignores all of these keys but `choices` and `apps`.
 - A category with `"placement": "footer"` (only `about`) has no sidebar entry;
   the account card pinned under the list opens it. The card shows the avatar
   (`~/.face`, else AccountsService's icon file; files only, no D-Bus, so the
@@ -170,6 +172,46 @@ Apps' Launcher & updates section.
 - `gjs` is an explicit dependency of the backend: `settings-panel.sh` refuses
   to start without `qs`, `gjs` and `flock`.
 
+## Desktop preview
+
+`DesktopPreview.qml` sits above the scrolling rows on Appearance, Bar and
+Windows. `preview.mjs` turns setting values into a scene and window rectangles;
+the QML only draws them, on a desktop 900 px wide so small gaps stay visible.
+Its values are the last read with `SettingsView.live` on top: `SettingControl`
+emits `previewed` while a slider is held and on every change, and the next read
+replaces everything but the slider still in hand. It is a `Canvas`, since
+rounded see-through windows need clipping. A Canvas scales pictures without
+smoothing and loads each at full size, so the wallpaper itself is an `Image`,
+and the blur is the picture drawn a few pixels wide, then averaged back up on a
+second canvas, painted only when the wallpaper or the blur changes.
+
+`scripts/settings/look.sh` reads what these pages draw and nothing else reads
+it: the wallpapers and the one showing (`carousel-state.sh`), a preview of
+every palette style, and the palette in use. It runs beside the settings
+backend, not through `panel-request.sh`, so it never holds the write lock; it
+runs when one of the pages is first shown, and after a write that changes the
+wallpaper or a `theme-*` option. Its `theme` replaces the colours the launcher
+exported, so an open panel turns with the desktop. The previews come from
+`generate-palette.sh --previews`, which reads the image once for its source
+colour and asks matugen for each scheme from that: about 0.3 s for all nine, and
+`test-generate.sh` checks that one equals the palette it stands for.
+
+A wallpaper tile sends `{"op": "wallpaper", "path": …}`, which runs
+`carousel-apply.sh`: one apply path, whoever asks. Browse… opens the carousel
+and closes the panel, because both take the whole screen.
+
+## Default Apps
+
+The five app rows are text, since their option files hold a command, with
+`"choices": "commands"` and `apps` (desktop categories, and `terminal` for
+`Terminal=true` or not). The `commands` enumerator lists the visible desktop
+entries of that kind by the command the option would hold: the program's name
+when it is on the `PATH`, the whole line for a wrapper such as flatpak, or a
+program named like the app when the entry points outside the `PATH`. The list is a
+suggestion and `check: command` still decides. A command in use that is no
+listed app is listed as itself. Icons are icon-theme names, looked up by
+`iconSource` in `shell.qml`; an app without one gets a glyph.
+
 ## Displays
 
 Per-machine display rules live outside the repo in
@@ -188,6 +230,20 @@ field there); choose another main display first. While Hyprland loads its config
 `hl.monitor()` does not raise for a value it rejects (transform 9, a mode it
 cannot parse): it records a config error and skips that one rule, so such a
 hand edit shows in Hyprland's error banner instead.
+
+The map (`DisplayMap.qml`) never stores a coordinate. Positions stay Hyprland's
+`auto-*` and `auto-center-*` keywords, which do not go stale when a mode or a
+scale changes. `arrange()` in `displays.mjs` is Hyprland's own placement
+(`src/state/MonitorPositionController.cpp`, checked against 0.57.2), so the map
+can draw the layout any keyword gives. A drop is compared with every layout that
+changing one display's keyword can make, in units of screen size, and the
+nearest is staged. The display changed is not always the one dragged: Hyprland
+places displays in turn, so the first cannot be right of anything, and the other
+one goes left of it instead. That order is not in `hyprctl`'s contract, so
+`placed()` tries the possible ones and keeps the one that explains where the
+displays are now. A display edited by hand is drawn where it is and never
+changed. With nothing staged the map shows what Hyprland reports. One output is
+applied at a time, so a second drop replaces the first.
 
 Edits are staged on each card and one Apply sends them together. Apply arms
 `systemd-run --user --collect --unit=settings-display-revert --on-active=20

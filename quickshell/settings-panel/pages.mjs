@@ -109,6 +109,17 @@ export function dependencyOff(row, values) {
     return !!row.dependsOn && values[row.dependsOn]?.value === false
 }
 
+// The controls a row can ask for by name, and what each needs from the row.
+const CONTROLS = {
+    segments: { needs: "segments need a select with two or three fixed items",
+        fits: row => row.kind === "select" && Array.isArray(row.items) && row.items.length >= 2 && row.items.length <= 3 },
+    // One tile a choice, each drawn in its own colours (PalettePicker).
+    palette: { needs: "palette needs a select with fixed items", fits: row => row.kind === "select" && Array.isArray(row.items) },
+    // The installed apps, or a typed command (AppPicker).
+    app: { needs: "app needs a command text row with choices \"commands\" and apps.categories",
+        fits: row => row.kind === "text" && row.check === "command" && row.choices === "commands"
+            && Array.isArray(row.apps?.categories) && row.apps.categories.length > 0 },
+}
 export function validateCatalog(catalog) {
     const errors = []
     const categories = catalog.categories || []
@@ -154,9 +165,8 @@ export function validateCatalog(catalog) {
         if (row.stops !== undefined && !(row.kind === "slider" && Array.isArray(row.stops) && row.stops.length > 1 &&
                 row.stops.every(stop => stop >= row.min && stop <= row.max)))
             errors.push(`${row.id}: stops must be values inside a slider's range`)
-        if (row.control !== undefined && !(row.control === "segments" && row.kind === "select" && Array.isArray(row.items) &&
-                row.items.length >= 2 && row.items.length <= 3))
-            errors.push(`${row.id}: segments need a select with two or three fixed items`)
+        if (row.control !== undefined && !Object.hasOwn(CONTROLS, row.control)) errors.push(`${row.id}: unknown control ${row.control}`)
+        else if (row.control !== undefined && !CONTROLS[row.control].fits(row)) errors.push(`${row.id}: ${CONTROLS[row.control].needs}`)
         if (row.dependsOn !== undefined) {
             const target = byId.get(row.dependsOn)
             if (!target || target.kind !== "toggle" || target.category !== row.category)

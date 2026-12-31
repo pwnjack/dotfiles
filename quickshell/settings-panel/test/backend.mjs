@@ -194,7 +194,7 @@ globalThis.settingsMocks = {
         },
         getenv: name => mockEnv[name] ?? null,
         get_user_runtime_dir: () => '/run/user/1000',
-        find_program_in_path: name => (aboutCommandsMissing && name === 'lspci') || name === 'missing-app' || name === 'arch-update' ? null : name,
+        find_program_in_path: name => (aboutCommandsMissing && name === 'lspci') || name === 'missing-app' || name === 'zen-bin' || name === 'arch-update' ? null : name,
         SpawnFlags: {SEARCH_PATH:1,STDOUT_TO_DEV_NULL:2,STDERR_TO_DEV_NULL:4},
         spawn_async: (...args) => {
             events.push(['spawn',args[1]])
@@ -208,8 +208,8 @@ globalThis.settingsMocks = {
     Gio: {
         Credentials: class { get_unix_user() { return 1000 } },
         AppInfo: {
-            get_all: () => appInfos.map(([id, name, show, fields]) => ({get_id: () => id, get_name: () => name, should_show: () => show, get_filename: () => '/usr/share/applications/' + id, get_string: key => fields[key] ?? null})),
-            get_all_for_type: type => (appsForType[type] || []).map(([id,name]) => ({get_id: () => id, get_name: () => name})) },
+            get_all: () => appInfos.map(([id, name, show, fields]) => ({get_id: () => id, get_name: () => name, should_show: () => show, get_filename: () => '/usr/share/applications/' + id, get_string: key => fields[key] ?? null, get_commandline: () => fields.Exec ?? null, get_icon: () => fields.Icon ? {to_string: () => fields.Icon} : null})),
+            get_all_for_type: type => (appsForType[type] || []).map(([id,name]) => ({get_id: () => id, get_name: () => name, get_icon: () => ({to_string: () => id.replace('.desktop','')})})) },
         content_type_is_a: (mime, parent) => mime === parent || (mime === 'text/markdown' && parent === 'text/plain') || (parent === 'application/octet-stream' && !mime.startsWith('inode/')),
         FileCreateFlags:{NONE:0},
         FileQueryInfoFlags:{NONE:0,NOFOLLOW_SYMLINKS:1},
@@ -1758,3 +1758,36 @@ await dispatch({op:'set',id:'calendar.declined',value:true})
 assert.equal(files.get(base+'/options/calendar-declined'),'enabled\n','the declined switch writes what cal.sh reads')
 assert.equal(events.filter(e => e[0] === 'bash' && String(e[1]).endsWith('/scripts/calendar/sync.sh') && e[2] === '--render').length,3,'one render per save')
 console.log('ok: calendar defaults save and re-render')
+
+// Default Apps: the installed apps of a row's kind, by the command its option file would hold.
+appInfos.push(
+    ['private.desktop', 'Firefox Private', true, {Exec: 'firefox --private-window', Categories: 'WebBrowser;'}],
+    ['zen.desktop', 'Zen Browser', true, {Exec: '/opt/zen/zen-bin %u', Icon: 'zen', Categories: 'Network;WebBrowser;'}],
+    ['org.chromium.desktop', 'Chromium', true, {Exec: '/usr/bin/flatpak run --file-forwarding org.chromium @@u %U @@', Categories: 'WebBrowser;'}],
+    ['firefox2.desktop', 'Firefox', true, {Exec: '/usr/lib/firefox/firefox --name x %u', Icon: 'firefox', Categories: 'WebBrowser;'}],
+    ['gone.desktop', 'Gone', true, {Exec: 'missing-app', Categories: 'WebBrowser;'}],
+    ['odd.desktop', 'Odd', true, {Exec: 'sh -c "rm $HOME"', Categories: 'WebBrowser;'}],
+    ['tray.desktop', 'Hidden browser', false, {Exec: 'tray', Categories: 'WebBrowser;'}],
+    ['nvim.desktop', 'Neovim', true, {Exec: 'nvim %F', Terminal: 'true', Categories: 'Utility;TextEditor;'}],
+    ['zed.desktop', 'Zed', true, {Exec: 'zeditor %U', Categories: 'TextEditor;IDE;'}])
+files.set(base+'/options/browser','zen-browser\n'); files.set(base+'/options/editor','nvim\n'); files.set(base+'/options/codeeditor','missing-app\n')
+result = await dispatch({op:'read',ids:['apps.browser','apps.editor','apps.codeeditor']})
+assert.deepEqual(result.values['apps.browser'].choices,[
+    {label:'Chromium',value:'/usr/bin/flatpak run --file-forwarding org.chromium',icon:''},
+    {label:'Firefox',value:'firefox',icon:'firefox'},
+    {label:'Zen Browser',value:'zen-browser',icon:'zen'}],'one entry a command, found by name when it lives outside the PATH')
+assert.equal(result.values['apps.browser'].value,'zen-browser')
+assert.deepEqual(result.values['apps.editor'].choices.map(c=>c.value),['nvim'],'the terminal editor offers terminal apps only')
+assert.deepEqual(result.values['apps.codeeditor'].choices.map(c=>c.value),['zeditor'],'and the code editor the others')
+assert.equal(result.values['apps.codeeditor'].value,'missing-app','a command that is no installed app is still reported')
+await dispatch({op:'set',id:'apps.browser',value:'my-browser --flag'})
+assert.equal(files.get(base+'/options/browser'),'my-browser --flag\n','the list only suggests: any command can be typed')
+console.log('ok: app rows list the installed apps by the command that starts them')
+
+events=[]
+await dispatch({op:'wallpaper',path:'/pictures/a b.png'})
+assert.deepEqual(events.filter(e=>e[0]==='bash'),[['bash',base+'/scripts/hyprland/carousel-apply.sh','/pictures/a b.png']],'the carousel applies it, once, as one argument')
+for (const path of ['relative.png','/a\nb.png',undefined,7]) await assert.rejects(dispatch({op:'wallpaper',path}),/Invalid wallpaper/)
+await dispatch({op:'action',id:'wallpapers'})
+assert.deepEqual(events.filter(e=>e[0]==='spawn').at(-1)[1],['bash',base+'/scripts/hyprland/wallpaper-carousel.sh'])
+console.log('ok: a wallpaper goes through the carousel, and Browse opens it')

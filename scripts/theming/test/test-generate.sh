@@ -261,6 +261,28 @@ else
     fail 'relative output receives both palette files'
 fi
 
+# --previews: one palette a scheme, from one read of the image, and nothing published.
+cp -R "$XDG_CONFIG_HOME/options" "$tmp/options.before"
+printf '0.5\n' > "$XDG_CONFIG_HOME/options/theme-contrast"
+rm -rf "$XDG_CACHE_HOME/wal"
+run_generate --previews "$tmp/image with spaces.png"
+assert_eq "$rc" 0 'previews succeed'
+assert_eq "$(jq -r 'length' "$tmp/stdout")" 9 'previews cover every scheme'
+assert_eq "$(jq -c '."scheme-vibrant" | keys' "$tmp/stdout")" '["accent","accentText","background","foreground"]' 'a preview is the four colours a tile draws'
+assert_eq "$(jq -r '[.[][]] | all(test("^#[0-9a-f]{6}$"))' "$tmp/stdout")" true 'previews are plain colours'
+assert_eq "$(grep -cx image "$MATUGEN_ARGS")" 1 'previews read the image once'
+assert_eq "$(grep -cx color "$MATUGEN_ARGS")" 9 'then ask for one palette a scheme'
+assert_eq "$(tr '\n' ' ' < "$MATUGEN_ARGS" | grep -o 'color hex #42909a [^#]*--contrast 0.5' | wc -l)" 9 'at the chosen contrast, from the source colour'
+if [ -e "$XDG_CACHE_HOME/wal" ]; then fail 'previews publish nothing'; else pass 'previews publish nothing'; fi
+export BAD_JSON=1
+run_generate --previews "$tmp/image with spaces.png"
+assert_eq "$rc" 1 'previews fail on unusable matugen output'
+unset BAD_JSON
+run_generate --previews "$tmp/image with spaces.png" "$tmp/out"
+assert_eq "$rc" 1 'previews take no output directory'
+rm -r "$XDG_CONFIG_HOME/options"
+mv "$tmp/options.before" "$XDG_CONFIG_HOME/options"
+
 if [ -n "$real_matugen" ] && [ -n "$real_magick" ]; then
     ln -sf "$real_matugen" "$tmp/bin/matugen"
     "$real_magick" -size 64x64 xc:'#808080' "$tmp/grey.png"
@@ -276,6 +298,13 @@ if [ -n "$real_matugen" ] && [ -n "$real_magick" ]; then
     else
         fail 'grey wallpaper fallback' "$(cat "$tmp/stderr")"
     fi
+    # The previews start from the source colour: they must be what the image itself gives.
+    "$real_magick" -size 64x64 gradient:'#3b3566'-'#e58fa2' "$tmp/dusk.png"
+    printf 'scheme-expressive\n' > "$XDG_CONFIG_HOME/options/theme-scheme"
+    run_generate "$tmp/dusk.png" "$tmp/dusk"
+    applied="$(head -n1 "$tmp/dusk/colors") $(sed -n 's/^primary=//p' "$tmp/dusk/roles")"
+    run_generate --previews "$tmp/dusk.png"
+    assert_eq "$(jq -r '."scheme-expressive" | "\(.background) \(.accent)"' "$tmp/stdout")" "$applied" 'a preview matches the palette it stands for'
 else
     echo '  skip: real grey wallpaper fallback (needs matugen and magick)'
 fi

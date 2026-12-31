@@ -14,6 +14,9 @@ ComboBox {
     property string key: ""
     property bool commitOnArrows: true
     property bool dimmed: !enabled
+    // For choices with an `icon` (an app): turns an icon name into a picture's URL, "" when the theme has none.
+    property var iconSource: null
+    readonly property bool pictured: choices.some(item => item.icon !== undefined)
     readonly property bool open: popup.visible
     signal picked(var value)
     objectName: "select-" + key
@@ -24,7 +27,7 @@ ComboBox {
     rightPadding: 0
     // At least as wide as a text field, so a page's controls share their left edge, and wider
     // for a label that needs it. Measured once per choices change, not per frame.
-    implicitWidth: Math.max(200, Math.min(260, Math.ceil(widest) + 42))
+    implicitWidth: Math.max(200, Math.min(260, Math.ceil(widest) + 42 + (pictured ? 26 : 0)))
     readonly property real widest: {
         let width = metrics.advanceWidth(String(combo.displayText));
         for (const item of combo.choices) width = Math.max(width, metrics.advanceWidth(String(item.label)));
@@ -63,15 +66,27 @@ ComboBox {
     palette.text: combo.theme.foreground
     palette.highlight: combo.theme.accent
     palette.highlightedText: combo.theme.accentText
-    contentItem: Text {
-        textFormat: Text.PlainText
-        text: combo.displayText
-        color: combo.theme.foreground
-        font.pixelSize: 13
-        verticalAlignment: Text.AlignVCenter
-        elide: Text.ElideRight
-        leftPadding: 10
-        rightPadding: 26
+    contentItem: RowLayout {
+        spacing: 8
+        ChoiceIcon {
+            Layout.leftMargin: 9
+            visible: combo.pictured
+            theme: combo.theme
+            choice: combo.choices.find(item => String(item.value) === String(combo.value)) || ({})
+            source: combo.iconSource
+        }
+        Text {
+            textFormat: Text.PlainText
+            text: combo.displayText
+            color: combo.theme.foreground
+            font.pixelSize: 13
+            verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
+            leftPadding: combo.pictured ? 0 : 10
+            rightPadding: 26
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+        }
     }
     indicator: Text {
         x: combo.width - width - 8
@@ -95,6 +110,13 @@ ComboBox {
         leftPadding: 7; rightPadding: 8; topPadding: 0; bottomPadding: 0
         contentItem: RowLayout {
             spacing: 8
+            ChoiceIcon {
+                visible: combo.pictured
+                theme: combo.theme
+                choice: choice.modelData
+                source: combo.iconSource
+                lit: choice.highlighted
+            }
             Text {
                 textFormat: Text.PlainText
                 text: choice.modelData.label
@@ -173,5 +195,31 @@ ComboBox {
         color: combo.down || combo.open ? combo.theme.pressed : combo.hovered ? combo.theme.hover : combo.theme.raised
         border.width: combo.visualFocus ? 2 : 1
         border.color: combo.visualFocus ? combo.theme.accent : combo.theme.line
+    }
+    // An app's icon, or a glyph when it has none, in the same 18 px.
+    component ChoiceIcon: Item {
+        id: mark
+        required property var theme
+        property var choice: ({})
+        property var source: null
+        property bool lit: false
+        readonly property string url: choice.icon && source ? source(choice.icon) : ""
+        implicitWidth: 18; implicitHeight: 18
+        Image {
+            anchors.fill: parent
+            visible: !!mark.url
+            source: mark.url
+            sourceSize: Qt.size(36, 36)
+            asynchronous: true
+        }
+        Text {
+            anchors.centerIn: parent
+            visible: !mark.url
+            // md-application_outline
+            text: mark.theme.glyph(mark.choice.glyph || "f0614")
+            font.family: mark.theme.iconFont; font.pixelSize: 16
+            color: mark.lit ? mark.theme.accentText : mark.theme.accent
+            Accessible.ignored: true
+        }
     }
 }

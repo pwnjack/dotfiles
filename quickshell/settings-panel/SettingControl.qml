@@ -20,6 +20,10 @@ PanelRow {
     // Faded only when it cannot be used, not for the moment a save takes.
     readonly property bool dimmed: !ready || dependencyOff || controller.authPending || !!controller.pendingDisplay
     readonly property string clock: controller.values["region.clock"]?.value || ""
+    // What the row would become, while a slider is held and until the change is read back:
+    // the desktop preview shows it at once.
+    signal previewed(var value)
+    function commit(value) { control.previewed(value); control.controller.change(control.row.id, value); }
     function formatted(value) { return Pages.formatValue(row, value, clock); }
     RowLabel {
         theme: control.theme
@@ -51,15 +55,17 @@ PanelRow {
         dimmed: control.dimmed
         checked: control.settingState.value === true
         Accessible.name: control.row.title
-        onToggled: control.controller.change(control.row.id, checked)
+        onToggled: control.commit(checked)
     }
     Loader {
-        active: control.row.kind !== "toggle"
+        // A palette's tiles need the whole width, so SettingsView puts them under this row.
+        active: control.row.kind !== "toggle" && control.row.control !== "palette"
         visible: active
         enabled: control.editable
         readonly property bool dragged: control.row.kind === "slider" && !Pages.isPicked(control.row)
         Layout.preferredWidth: dragged ? 290 : item ? item.implicitWidth : 0
         sourceComponent: dragged ? sliderComponent : Pages.isPicked(control.row) ? stopsComponent
+            : control.row.control === "app" ? appComponent
             : control.row.control === "segments" ? segmentsComponent : control.row.kind === "select" ? selectComponent : textComponent
     }
     Component {
@@ -79,11 +85,11 @@ PanelRow {
                 value: control.ready ? Pages.mirror(control.row, Number(control.settingState.value)) : from
                 readonly property real stored: Pages.mirror(control.row, value)
                 Accessible.name: control.row.title
-                onMoved: { if (!pressed) control.controller.change(control.row.id, Number(stored.toFixed(4))); }
+                onMoved: { control.previewed(stored); if (!pressed) control.commit(Number(stored.toFixed(4))); }
                 onPressedChanged: {
                     control.controller.interacting = pressed ? control.row.id : "";
                     if (!pressed && control.ready && Math.abs(stored - Number(control.settingState.value)) > 0.00001)
-                        control.controller.change(control.row.id, Number(stored.toFixed(4)));
+                        control.commit(Number(stored.toFixed(4)));
                 }
                 background: Rectangle {
                     x: slider.leftPadding; y: slider.topPadding + slider.availableHeight / 2 - height / 2
@@ -130,9 +136,25 @@ PanelRow {
             choices: control.row.items || control.settingState.choices || []
             value: control.settingState.value
             commitOnArrows: !control.row.auth
+            iconSource: name => control.controller.iconSource(name)
             dimmed: control.dimmed
             Accessible.name: control.row.title
-            onPicked: value => control.controller.change(control.row.id, value)
+            onPicked: value => control.commit(value)
+            onOpenChanged: control.controller.interacting = open ? control.row.id : ""
+        }
+    }
+    Component {
+        id: appComponent
+        AppPicker {
+            theme: control.theme
+            key: control.row.id
+            label: control.row.title
+            choices: control.settingState.choices || []
+            value: control.ready ? String(control.settingState.value) : ""
+            placeholder: control.row.placeholder || ""
+            dimmed: control.dimmed
+            iconSource: name => control.controller.iconSource(name)
+            onPicked: value => control.commit(value)
             onOpenChanged: control.controller.interacting = open ? control.row.id : ""
         }
     }
@@ -146,7 +168,7 @@ PanelRow {
             value: control.settingState.value
             source: control.settingState
             dimmed: control.dimmed
-            onPicked: value => control.controller.change(control.row.id, value)
+            onPicked: value => control.commit(value)
         }
     }
     Component {
@@ -159,7 +181,7 @@ PanelRow {
             commitOnArrows: false
             dimmed: control.dimmed
             Accessible.name: control.row.title
-            onPicked: value => control.controller.change(control.row.id, value)
+            onPicked: value => control.commit(value)
             onOpenChanged: control.controller.interacting = open ? control.row.id : ""
         }
     }

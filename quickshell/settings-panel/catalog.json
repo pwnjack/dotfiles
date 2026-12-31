@@ -7,13 +7,13 @@
       "title": "Appearance",
       "sections": [
         {
-          "id": "themes",
-          "title": "Themes"
-        },
-        {
           "id": "palette",
           "title": "Palette",
           "footer": "Drawn from the wallpaper, and applied to the whole desktop."
+        },
+        {
+          "id": "themes",
+          "title": "Themes"
         },
         {
           "id": "fonts",
@@ -27,7 +27,8 @@
           "id": "desktop-clock",
           "title": "Desktop clock"
         }
-      ]
+      ],
+      "keywords": ["wallpaper", "background", "picture"]
     },
     {
       "id": "bar",
@@ -153,7 +154,7 @@
           "footer": "Super+Shift+D turns it on or off at any time."
         }
       ],
-      "keywords": ["monitor", "screen", "resolution", "refresh rate", "scale", "rotation", "main display", "position"]
+      "keywords": ["monitor", "screen", "resolution", "refresh rate", "scale", "rotation", "main display", "position", "arrange"]
     },
     {
       "id": "sound",
@@ -440,7 +441,8 @@
         }
       ],
       "default": "scheme-tonal-spot",
-      "keywords": ["colour", "colors", "matugen", "wallpaper", "theme", "palette", "scheme"]
+      "keywords": ["colour", "colors", "matugen", "wallpaper", "theme", "palette", "scheme"],
+      "control": "palette"
     },
     {
       "category": "appearance",
@@ -2036,7 +2038,10 @@
       "key": "browser",
       "kind": "text",
       "check": "command",
-      "reload": true
+      "reload": true,
+      "control": "app",
+      "choices": "commands",
+      "apps": { "categories": ["WebBrowser"] }
     },
     {
       "category": "apps",
@@ -2048,7 +2053,10 @@
       "key": "terminal",
       "kind": "text",
       "check": "command",
-      "reload": true
+      "reload": true,
+      "control": "app",
+      "choices": "commands",
+      "apps": { "categories": ["TerminalEmulator"] }
     },
     {
       "category": "apps",
@@ -2061,7 +2069,10 @@
       "kind": "text",
       "check": "command",
       "reload": true,
-      "keywords": ["tui"]
+      "keywords": ["tui"],
+      "control": "app",
+      "choices": "commands",
+      "apps": { "categories": ["TextEditor"], "terminal": true }
     },
     {
       "category": "apps",
@@ -2073,7 +2084,10 @@
       "key": "codeeditor",
       "kind": "text",
       "check": "command",
-      "reload": true
+      "reload": true,
+      "control": "app",
+      "choices": "commands",
+      "apps": { "categories": ["TextEditor", "IDE"], "terminal": false }
     },
     {
       "category": "apps",
@@ -2085,7 +2099,10 @@
       "key": "filemanager",
       "kind": "text",
       "check": "command",
-      "reload": true
+      "reload": true,
+      "control": "app",
+      "choices": "commands",
+      "apps": { "categories": ["FileManager"], "terminal": false }
     },
     {
       "category": "apps",

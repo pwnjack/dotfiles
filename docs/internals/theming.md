@@ -23,6 +23,9 @@ To generate from an image manually, then update the components:
 ~/.config/scripts/theming/apply-wal.sh
 ```
 
+`--previews <image>` publishes nothing and prints every scheme's four main colours as JSON,
+for the settings panel's palette tiles.
+
 The generator accepts an optional output directory after the image. It runs
 matugen from a scratch directory with `--dry-run --json hex -q`, using
 `matugen/config.toml`, dark mode, the chosen options and the fallback seed

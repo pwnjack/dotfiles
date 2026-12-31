@@ -42,6 +42,25 @@ FocusScope {
     readonly property string customPage: !searching && Pages.CUSTOM_PAGES.includes(controller.category) ? controller.category : ""
     readonly property var foundPages: searching ? Pages.matchPages(controller.catalog.categories, controller.query) : []
     readonly property var sections: Pages.pageSections(controller.catalog.categories, controller.visibleRows, searching)
+    // ── The desktop preview ──
+    // Read by look.sh: wallpapers, palettes. null until then, and the preview draws the panel's own colours.
+    readonly property var look: controller.look || null
+    readonly property bool previewing: !searching && ["appearance", "windows", "bar"].includes(controller.category)
+    // Edits not read back yet: a slider being held, or a change still being saved.
+    property var live: ({})
+    function preview(id, value) { live = Object.assign({}, live, {[id]: value}); }
+    readonly property var previewValues: {
+        const values = {};
+        for (const id of Object.keys(controller.values)) values[id] = controller.values[id].value;
+        return Object.assign(values, live);
+    }
+    property var offeredPalette: null
+    // ── Displays ──
+    property string chosenDisplay: ""
+    readonly property string selectedDisplay: {
+        const names = (controller.monitors || []).map(monitor => monitor.name);
+        return names.includes(chosenDisplay) ? chosenDisplay : names.includes(controller.mainMonitor) ? controller.mainMonitor : names[0] || "";
+    }
     // A section whose catalog entry has titleFrom names the current default device: "Output · Speakers".
     // controller.sound is absent until the sound state loads, and the plain title stands in until then.
     function sectionTitle(section) {
@@ -80,7 +99,12 @@ FocusScope {
             if (view.controller.busy) view.justSaved = false;
             else if (!view.controller.problem) { view.justSaved = true; savedTimer.restart(); }
         }
-        function onCategoryChanged() { scroll.contentItem.contentY = 0; pageFade.restart(); }
+        // What was read back replaces the edits, except the one still in hand.
+        function onValuesChanged() {
+            const held = view.controller.interacting;
+            view.live = held && view.live[held] !== undefined ? {[held]: view.live[held]} : {};
+        }
+        function onCategoryChanged() { view.offeredPalette = null; scroll.contentItem.contentY = 0; pageFade.restart(); }
     }
     Timer { id: savedTimer; interval: 1500; onTriggered: view.justSaved = false }
     // Escape steps back: out of a search first, then out of the panel.
@@ -417,6 +441,20 @@ FocusScope {
                         }
                     }
                 }
+                // Stays put while the rows scroll, so the result of each is always in sight.
+                DesktopPreview {
+                    objectName: "desktopPreview"
+                    visible: view.previewing
+                    opacity: view.controller.loaded ? 1 : 0
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 28; Layout.rightMargin: 28; Layout.topMargin: 16; Layout.bottomMargin: 2
+                    Layout.preferredHeight: Math.min(270, Math.round(panel.height * 0.36))
+                    theme: view
+                    values: view.previewValues
+                    showcase: view.controller.category === "appearance"
+                    wallpaper: view.look ? view.look.current.url : ""
+                    palette: view.offeredPalette
+                }
                 ScrollView {
                     id: scroll
                     objectName: "settingsScroll"
@@ -441,8 +479,20 @@ FocusScope {
                         width: scroll.availableWidth - 56
                         spacing: 22
                         NumberAnimation { id: pageFade; target: content; property: "opacity"; from: 0; to: 1; duration: 150 }
+                        DisplayMap {
+                            visible: view.customPage === "monitors" && view.controller.monitors.length > 0
+                            theme: view
+                            controller: view.controller
+                            selected: view.selectedDisplay
+                            onChosen: name => view.chosenDisplay = name
+                        }
+                        WallpaperPicker {
+                            visible: !view.searching && view.controller.category === "appearance"
+                            theme: view
+                            controller: view.controller
+                        }
                         Repeater {
-                            model: view.customPage === "monitors" ? view.controller.monitors : []
+                            model: view.customPage === "monitors" ? view.controller.monitors.filter(monitor => monitor.name === view.selectedDisplay) : []
                             delegate: DisplayCard {
                                 required property var modelData
                                 Layout.fillWidth: true
@@ -518,14 +568,37 @@ FocusScope {
                                 onTriggered: action => view.controller.action(action)
                                 Repeater {
                                     model: group.modelData.rows
-                                    delegate: SettingControl {
+                                    delegate: ColumnLayout {
+                                        id: rowItem
                                         required property var modelData
                                         required property int index
-                                        divider: index > 0
-                                        row: modelData
-                                        theme: view
-                                        settingState: view.controller.values[modelData.id] || ({})
-                                        controller: view.controller
+                                        Layout.fillWidth: true
+                                        spacing: 0
+                                        SettingControl {
+                                            id: rowControl
+                                            divider: rowItem.index > 0
+                                            row: rowItem.modelData
+                                            theme: view
+                                            settingState: view.controller.values[rowItem.modelData.id] || ({})
+                                            controller: view.controller
+                                            onPreviewed: value => view.preview(rowItem.modelData.id, value)
+                                        }
+                                        Loader {
+                                            active: rowItem.modelData.control === "palette"
+                                            visible: active
+                                            Layout.fillWidth: true
+                                            Layout.leftMargin: 14; Layout.rightMargin: 14; Layout.bottomMargin: active ? 14 : 0
+                                            sourceComponent: PalettePicker {
+                                                theme: view
+                                                row: rowItem.modelData
+                                                value: view.previewValues[rowItem.modelData.id]
+                                                palettes: view.look ? view.look.palettes : ({})
+                                                enabled: rowControl.editable
+                                                dimmed: rowControl.dimmed
+                                                onPicked: value => rowControl.commit(value)
+                                                onOffered: palette => view.offeredPalette = palette
+                                            }
+                                        }
                                     }
                                 }
                             }

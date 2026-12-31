@@ -4,7 +4,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "displays.mjs" as Displays
 
-// One output as one group of rows. Edits are staged here and applied together:
+// The display picked on the map, as one group of rows; its place is the map's. Edits are staged here and applied together:
 // one Apply, one countdown.
 SettingsSection {
     id: card
@@ -13,9 +13,10 @@ SettingsSection {
     readonly property var saved: monitor.saved || (monitor.disabled ? {disabled: true} : Displays.AUTOMATIC)
     // Staged edits live on the controller: a refresh recreates every card.
     readonly property var staged: controller.stagedDisplays[monitor.name] || ({})
-    readonly property var config: Object.assign({}, saved.disabled ? Displays.AUTOMATIC : saved, {disabled: !!saved.disabled}, staged)
+    readonly property var config: Displays.configOf(monitor, staged)
     readonly property var scales: Displays.scaleChoices(...Displays.modeSize(config.mode, monitor))
-    readonly property bool changed: Object.keys(staged).some(key => staged[key] !== (key === "disabled" ? !!saved.disabled : saved[key]))
+    // A staged place alone is the map's to apply; Apply here sends it along with the rest.
+    readonly property bool changed: Object.keys(staged).some(key => key !== "position" && staged[key] !== (key === "disabled" ? !!saved.disabled : saved[key]))
     readonly property bool isMain: controller.mainMonitor === monitor.name
     // Faded while it cannot be changed; a save in flight only pauses it.
     readonly property bool dimmed: monitor.handEdited || !!controller.pendingDisplay || !!config.disabled
@@ -30,18 +31,13 @@ SettingsSection {
         if (!Object.keys(next).length) return unstage();
         controller.stagedDisplays = Object.assign({}, controller.stagedDisplays, {[monitor.name]: next});
     }
-    function unstage() {
-        const rest = Object.assign({}, controller.stagedDisplays);
-        delete rest[monitor.name];
-        controller.stagedDisplays = rest;
-    }
+    function unstage() { controller.stagedDisplays = Displays.without(controller.stagedDisplays, monitor.name); }
     // An open dropdown keeps display refreshes from recreating this card under it.
     function interact(open) { controller.interacting = open ? "display:" + monitor.name : ""; }
     function apply() {
-        const c = config;
+        const request = Displays.applyRequest(monitor, staged);
         unstage();
-        controller.submit(c.disabled ? {op: "displayApply", output: monitor.name, disabled: true}
-            : {op: "displayApply", output: monitor.name, mode: c.mode, position: c.position, scale: c.scale, transform: c.transform});
+        controller.submit(request);
     }
     title: (monitor.model || "Display") + " · " + monitor.name
     PanelRow {
@@ -87,12 +83,6 @@ SettingsSection {
         enabled: !card.locked && !card.config.disabled
         RowLabel { theme: card.theme; title: "Scale" }
         PanelCombo { theme: card.theme; dimmed: card.dimmed; key: card.monitor.name + "-scale"; choices: card.scales; value: card.config.scale; onOpenChanged: card.interact(open); onPicked: value => card.stage("scale", value) }
-    }
-    PanelRow {
-        theme: card.theme; divider: true
-        enabled: !card.locked && !card.config.disabled
-        RowLabel { theme: card.theme; title: "Position" }
-        PanelCombo { theme: card.theme; dimmed: card.dimmed; key: card.monitor.name + "-position"; choices: card.monitor.choices.positions; value: card.config.position; onOpenChanged: card.interact(open); onPicked: value => card.stage("position", value) }
     }
     PanelRow {
         theme: card.theme; divider: true

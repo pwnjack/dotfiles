@@ -29,6 +29,8 @@ Item {
         property var calendar: null
         property var sound: null
         property string soundError: ""
+        property var look: null
+        function iconSource(name) { return ""; }
         property color background: "#05090c"
         property color foreground: "#cfddde"
         property color accent: "#6097a1"
@@ -859,6 +861,134 @@ Item {
             compare(controller.calls.length,1);
             compare(JSON.stringify(controller.calls[0]),JSON.stringify({op:"displayApply",output:"DP-1",mode:"2560x1440@120.00",position:"auto",scale:1.25,transform:0}));
         }
+        function hdmi(extra) {
+            return pg279q(Object.assign({name:"HDMI-A-1",model:"U2720Q",width:1920,height:1080,x:2560,y:0,availableModes:["1920x1080@60.00Hz"]}, extra || {}));
+        }
+        function test_map_drag_snaps_and_applies_once() {
+            controller.monitors = [pg279q({x:0,y:0}), hdmi()]; controller.select("monitors"); wait(20);
+            compare(findChild(view,"arrangement").text,"PG279Q is left of U2720Q");
+            const tile = findChild(view,"displayTile-HDMI-A-1"), area = findChild(view,"displayArea");
+            const from = tile.mapToItem(area, tile.width / 2, tile.height / 2);
+            mousePress(area, from.x, from.y);
+            for (const x of [20, 200, 400]) mouseMove(area, from.x - x, from.y);
+            verify(findChild(view,"dropGhost").visible);
+            compare(controller.interacting,"display:map","a refresh cannot recreate the tile in hand");
+            mouseRelease(area, from.x - 400, from.y);
+            compare(controller.interacting,"");
+            compare(JSON.stringify(controller.stagedDisplays),JSON.stringify({"HDMI-A-1":{position:"auto-left"}}));
+            compare(controller.calls.length,0,"nothing moves before Apply");
+            verify(findChild(view,"displayTile-HDMI-A-1").x < findChild(view,"displayTile-DP-1").x);
+            verify(findChild(view,"applyDisplay-HDMI-A-1") !== null,"the display moved is the one shown below");
+            mouseClick(findChild(view,"applyArrangement"));
+            compare(JSON.stringify(controller.calls),JSON.stringify([{op:"displayApply",output:"HDMI-A-1",mode:"highres@highrr",position:"auto-left",scale:1,transform:0}]));
+            compare(JSON.stringify(controller.stagedDisplays),"{}");
+        }
+        function test_map_moves_with_the_keyboard_and_undoes() {
+            controller.monitors = [pg279q({x:0,y:0}), hdmi()]; controller.select("monitors"); wait(20);
+            findChild(view,"displayTile-HDMI-A-1").forceActiveFocus();
+            keyClick(Qt.Key_Up);
+            compare(controller.stagedDisplays["HDMI-A-1"].position,"auto-center-up");
+            compare(findChild(view,"arrangement").text,"Not applied yet");
+            mouseClick(findChild(view,"undoArrangement"));
+            compare(JSON.stringify(controller.stagedDisplays),"{}");
+            // Tapping a display shows its settings; one that is off can still be picked.
+            controller.monitors = [pg279q({x:0,y:0}), hdmi({disabled:true})]; wait(20);
+            mouseClick(findChild(view,"displayTile-HDMI-A-1"));
+            verify(findChild(view,"enableDisplay-HDMI-A-1") !== null);
+            compare(findChild(view,"enableDisplay-DP-1"),null);
+            keyClick(Qt.Key_Left);
+            compare(JSON.stringify(controller.stagedDisplays),"{}","one display has nowhere to go");
+        }
+        function test_map_waits_while_a_change_is_pending() {
+            controller.monitors = [pg279q({x:0,y:0}), hdmi()]; controller.select("monitors");
+            controller.pendingDisplay = {output:"DP-1",deadline:Date.now() + 60000}; wait(20);
+            findChild(view,"displayTile-HDMI-A-1").forceActiveFocus();
+            keyClick(Qt.Key_Left);
+            compare(JSON.stringify(controller.stagedDisplays),"{}");
+            controller.pendingDisplay = null;
+        }
+        function test_preview_follows_a_slider_before_it_is_saved() {
+            controller.select("appearance"); wait(20);
+            const preview = findChild(view,"desktopPreview"), slider = findChild(view,"slider-size");
+            verify(preview.visible);
+            const scroll = findChild(view,"settingsScroll").contentItem;
+            scroll.contentY = slider.mapToItem(scroll.contentItem, 0, 0).y - 40; wait(20);
+            compare(preview.values.size,4);
+            mousePress(slider, slider.width / 2, slider.height / 2);
+            verify(preview.values.size > 4, "while held");
+            compare(controller.calls.length,0);
+            const held = preview.values.size;
+            controller.values = Object.assign({}, controller.values); wait(10);
+            compare(preview.values.size,held,"a refresh does not take it back mid-drag");
+            mouseRelease(slider, slider.width / 2, slider.height / 2);
+            compare(controller.calls.length,1);
+            compare(preview.values.size,held,"nor does the moment before it is read back");
+            controller.values = Object.assign({}, controller.values); wait(10);
+            compare(preview.values.size,4,"what was read wins");
+            controller.select("input"); wait(20);
+            verify(!preview.visible);
+        }
+        function test_wallpaper_tiles_apply_once() {
+            controller.look = {wallpapers:Array.from({length:12},(_, i) => ({path:"/w/" + i + ".png",url:"",name:i + ".png"})),current:{path:"/w/11.png",url:""},palettes:{},error:""};
+            controller.select("appearance"); wait(20);
+            const first = findChild(view,"wallpaper-0"), second = findChild(view,"wallpaper-1");
+            compare(first.modelData.path,"/w/11.png","the one in use is shown even past the first ten");
+            verify(first.selected);
+            compare(findChild(view,"wallpaper-10"),null);
+            compare(findChild(view,"wallpaperCount").text,"12 pictures, in the carousel");
+            mouseClick(first);
+            compare(controller.calls.length,0,"the one in use is not applied again");
+            mouseClick(second);
+            compare(JSON.stringify(controller.calls),JSON.stringify([{op:"wallpaper",path:"/w/0.png"}]));
+            verify(second.selected && !first.selected,"marked at once");
+            controller.look = Object.assign({}, controller.look); wait(20);
+            verify(findChild(view,"wallpaper-0").selected,"a change that did not happen gives the mark back");
+            controller.look = null;
+        }
+        function test_palette_tiles_offer_and_pick() {
+            const saved = controller.catalog, values = controller.values;
+            controller.catalog = {categories:saved.categories,rows:saved.rows.concat([{id:"scheme",category:"appearance",title:"Style",description:"",kind:"select",control:"palette",items:[{label:"Calm",value:"calm"},{label:"Loud",value:"loud"}]}])};
+            controller.values = Object.assign({}, values, {scheme:{value:"calm"}});
+            const loud = {background:"#101010",foreground:"#fefefe",accent:"#ff0000",accentText:"#000000"};
+            controller.look = {wallpapers:[],current:{path:"",url:""},palettes:{loud:loud},error:""};
+            controller.select("appearance"); wait(20);
+            const tile = findChild(view,"palette-loud"), scroll = findChild(view,"settingsScroll").contentItem;
+            compare(findChild(view,"select-scheme"),null,"tiles replace the dropdown");
+            verify(findChild(view,"palette-calm").selected);
+            scroll.contentY = tile.mapToItem(scroll.contentItem, 0, 0).y - 40; wait(20);
+            mouseMove(tile, 10, 10); wait(20);
+            compare(findChild(view,"desktopPreview").colours.accent,"#ff0000","pointing at one shows it");
+            mouseClick(tile);
+            compare(JSON.stringify(controller.calls),JSON.stringify([{id:"scheme",value:"loud"}]));
+            verify(findChild(view,"palette-loud").selected);
+            mouseMove(view, 2, 2);
+            controller.catalog = saved; controller.values = values; controller.look = null; wait(20);
+        }
+        function test_app_picker_lists_apps_and_takes_a_command() {
+            const saved = controller.catalog, values = controller.values;
+            controller.catalog = {categories:saved.categories,rows:saved.rows.concat([{id:"browser",category:"input",title:"Browser",description:"",kind:"text",control:"app"}])};
+            controller.values = Object.assign({}, values, {browser:{value:"my-browser",choices:[{label:"Firefox",value:"firefox",icon:"firefox"}]}});
+            controller.select("input"); wait(20);
+            const combo = findChild(view,"select-browser"), scroll = findChild(view,"settingsScroll").contentItem;
+            scroll.contentY = Math.max(0, scroll.contentHeight - scroll.height); wait(20);
+            compare(combo.displayText,"my-browser","a command that is no app is still shown");
+            compare(combo.choices.map(c => c.label),["Firefox","my-browser","Other command…"]);
+            mouseClick(combo); tryCompare(combo.popup,"visible",true);
+            keyClick(Qt.Key_Home); keyClick(Qt.Key_Return); tryCompare(combo.popup,"visible",false);
+            compare(JSON.stringify(controller.calls),JSON.stringify([{id:"browser",value:"firefox"}]));
+            mouseClick(combo); tryCompare(combo.popup,"visible",true);
+            keyClick(Qt.Key_End); keyClick(Qt.Key_Return); wait(20);
+            const entry = findChild(view,"entry-browser");
+            verify(entry.visible && entry.activeFocus && !combo.visible);
+            compare(controller.calls.length,1,"Other command… writes nothing itself");
+            keyClick(Qt.Key_Escape);
+            verify(combo.visible && !controller.closed,"Escape goes back to the list, not out of the panel");
+            mouseClick(combo); tryCompare(combo.popup,"visible",true);
+            keyClick(Qt.Key_End); keyClick(Qt.Key_Return); wait(20);
+            entry.text = "librewolf --new-window"; keyClick(Qt.Key_Return);
+            compare(controller.calls[1].value,"librewolf --new-window");
+            controller.catalog = saved; controller.values = values; wait(20);
+        }
         function test_hand_edited_display_is_locked() {
             controller.monitors = [pg279q({handEdited:true})]; controller.select("monitors"); wait(20);
             verify(!findChild(view,"applyDisplay-DP-1").enabled);
@@ -1205,6 +1335,7 @@ Item {
             const early = findChild(view,"section-appearance/early"), late = findChild(view,"section-appearance/late");
             verify(early && late);
             verify(early.y < late.y, "declared order, not row order");
+            findChild(view,"settingsScroll").contentItem.contentY = late.y; wait(20);
             mouseClick(findChild(late,"sectionAction-waybar"));
             compare(controller.calls[controller.calls.length - 1], {action:"waybar"});
             controller.query = "blur"; wait(20);
