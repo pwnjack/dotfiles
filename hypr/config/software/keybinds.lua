@@ -19,7 +19,7 @@ return function(apps)
     hl.bind("SUPER + SHIFT + E", hl.dsp.exec_cmd("~/.config/scripts/hyprland/calendar-card.sh new")) -- New calendar event
     hl.bind("SUPER + G", hl.dsp.exec_cmd(apps.codeeditor)) -- Code editor ($codeeditor)
     hl.bind("SUPER + K", hl.dsp.exec_cmd("gnome-calculator")) -- Calculator
-    hl.bind("SUPER + A", hl.dsp.exec_cmd("~/.config/scripts/hyprland/launch-chatbox.sh")) -- AI assistant sidebar
+    hl.bind("SUPER + A", hl.dsp.exec_cmd("~/.config/scripts/hyprland/ai-chat.sh")) -- AI assistant sidebar
 
     -- ## Window Management
     hl.bind("SUPER + Q", hl.dsp.window.close()) -- Close window

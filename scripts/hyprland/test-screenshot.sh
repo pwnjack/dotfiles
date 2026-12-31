@@ -62,7 +62,7 @@ cat > "$TMP/bin/hyprctl" <<'EOF'
 case "$*" in
     'monitors -j') echo '[{"name":"TEST-2","focused":false},{"name":"TEST-1","focused":true}]' ;;
     '-j monitors') echo '[{"activeWorkspace":{"address":"1","id":1,"type":"normal"}},{"activeWorkspace":{"address":"3","id":3,"type":"normal"}}]' ;;
-    '-j clients') echo '[{"title":"one","workspace":{"address":"1","id":1,"type":"normal"}},{"title":"sidebar","workspace":{"address":"special:aichat","type":"special"}},{"title":"two","workspace":{"address":"2","id":2,"type":"normal"}},{"title":"three","workspace":{"address":"3","id":3,"type":"normal"}}]' ;;
+    '-j clients') echo '[{"title":"one","workspace":{"address":"1","id":1,"type":"normal"}},{"title":"scratch","workspace":{"address":"special:scratch","type":"special"}},{"title":"two","workspace":{"address":"2","id":2,"type":"normal"}},{"title":"three","workspace":{"address":"3","id":3,"type":"normal"}}]' ;;
 esac
 EOF
 chmod +x "$TMP/bin/"*
@@ -136,10 +136,13 @@ freeze false
 shot screen --text
 assert_contains "$(cat "$EVENTS")" "hyprshot -m output -m TEST-1 --raw" "text works on a screen"
 
+assert_eq "$(shot region --stdout)" "PNG" "stdout writes the raw PNG and nothing else"
+assert_eq "$(cat "$EVENTS")" "hyprshot -m region --raw" "stdout writes no file"
+
 shot region
 case "$(cat "$EVENTS")" in sleep*) fail "no delay by default" ;; *) pass "no delay by default" ;; esac
 
-for bad in "bogus" "output" "region --delay x" "region --frobnicate" "region --text --annotate" "region --annotate --text"; do
+for bad in "bogus" "output" "region --delay x" "region --frobnicate" "region --text --annotate" "region --annotate --text" "region --stdout --text"; do
     # shellcheck disable=SC2086
     shot $bad 2>/dev/null; rc=$?
     assert_eq "$rc" 2 "usage error: $bad"

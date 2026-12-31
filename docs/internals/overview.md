@@ -34,8 +34,9 @@ notes behind each piece. Files ending in `.in` are templates rendered into
 ## Idle efficiency
 
 The settings panel, wallpaper carousel, keybindings overlay, capture bar,
-calendar card, media card, sound popover, update card and weather card are launched on
-demand and exit when closed, so none keeps a UI runtime resident. The search
+calendar card, media card, sound popover, update card, weather card and AI
+sidebar are launched on demand and exit when closed (the sidebar once a reply
+that is still arriving is saved), so none keeps a UI runtime resident. The search
 bar is the exception: it waits hidden, using memory but no processor time
 ([why](search-bar.md#it-stays-running)). The desktop
 clock's eww daemon runs only while the clock is on, and the time costs no
