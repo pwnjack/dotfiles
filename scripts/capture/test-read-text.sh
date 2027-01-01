@@ -59,6 +59,8 @@ assert_eq "$(leftovers)" 0 "empty input leaves no temp file"
 ZBAR_OUT='https://example.com/a?b=1&c=2' NOTIFY_CHOICE=open run
 assert_eq "$RC" 0 "a QR code exits 0"
 assert_eq "$(clip)" "https://example.com/a?b=1&c=2" "the URL is copied, with no trailing newline"
+# A toast with Open comes from a background shell, after the script has ended.
+wait_for test -s "$FAKE_LOG/notify" || true
 assert_contains "$(toasts)" "Code copied" "the code toast"
 assert_contains "$(toasts)" "-a|Capture|" "toasts come from Capture"
 assert_contains "$(toasts)" "-A|open=Open" "a URL toast offers Open"
