@@ -19,12 +19,14 @@ export HOME="$tmp" XDG_CONFIG_HOME="$tmp/config" XDG_CACHE_HOME="$tmp/cache" XDG
 mkdir -p "$RUNNING"
 
 stub() { printf '#!/bin/bash\n%s\n' "$2" > "$1"; chmod +x "$1"; }
-# qs answers IPC only while "running"; --no-duplicate makes it run unless broken.
+# qs answers IPC only while "running"; --no-duplicate makes it run unless broken,
+# and that one lives until it is stopped, as the real one does.
 stub "$tmp/bin/qs" 'shift 2
 [[ $* == *ping ]] || echo "qs $* uptime=${POWER_UPTIME-} ask=${POWER_ASK-}" >> "$LOG"
 case "$*" in
     ipc*) [ -e "$RUNNING/qs" ] ;;
-    *) [ ! -e "$RUNNING/broken" ] && : > "$RUNNING/qs" ;;
+    *) [ ! -e "$RUNNING/broken" ] || exit 1; : > "$RUNNING/qs"
+        while [ -e "$RUNNING/qs" ]; do command -p sleep 0.05; done ;;
 esac'
 stub "$tmp/bin/uptime" 'echo up 1 minute'
 stub "$tmp/bin/notify-send" 'echo notify >> "$LOG"'
@@ -45,8 +47,9 @@ assert_not_contains "$(cat "$LOG")" "rofi-menu" "and not Rofi"
 menu
 assert_eq "$(grep -c . "$LOG")" 1 "a second press is one call"
 assert_contains "$(cat "$LOG")" "ipc call power toggle" "which closes it"
-rm "$RUNNING/qs"; menu logout
+rm "$RUNNING/qs"; while [ -e "/proc/$(<"$tmp/cache/power-menu/pid")" ]; do command -p sleep 0.05; done; menu logout
 assert_contains "$(cat "$LOG")" "ask=logout" "Super+Shift+Q opens it on the question"
+assert_not_contains "$(cat "$LOG")" "ipc call" "and one that has closed is not asked first"
 menu reboot; assert_eq "$?" 2 "and no other word is taken"
 rm "$RUNNING/qs"; : > "$RUNNING/broken"
 menu

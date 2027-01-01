@@ -2,7 +2,7 @@
 
 The time in large bold type with the date beneath it, at the bottom right of the wallpaper, in the palette foreground at 0.8 opacity.
 
-- `quickshell/desktop-clock/shell.qml` is a small process of its own on the `bottom` layer: over the wallpaper, under every window, with an empty input region so clicks reach what is behind it. It wakes once a minute. The processor draws it (`QT_QUICK_BACKEND=software`): a graphics context took about 120 MB more for two lines of text.
+- `quickshell/desktop-clock/shell.qml` is a small process of its own on the `bottom` layer: over the wallpaper, under every window, with an empty input region so clicks reach what is behind it. It wakes once a minute. The processor draws it (`QT_QUICK_BACKEND=software`): a graphics context took about 120 MB more for two lines of text. `MALLOC_CONF` keeps the rest small, as for the [search bar](search-bar.md#it-stays-running).
 - `scripts/desktop-clock/desktop-clock.sh` is the only thing that starts or stops it: `start` at login (from `startup.sh`), `apply` after the panel changed the switch, `hide` and `show` while the lock screen draws the clock itself. It does nothing without Quickshell.
 - It follows its files by itself, so a changed font, format, monitor or palette needs no restart: `options/desktop-clock-font`, `options/clock` (`12h`, else 24 h), `options/mainmonitor` (a connector; empty or unplugged means Hyprland's monitor 0) and `~/.cache/wal/search.json` for the colour.
 

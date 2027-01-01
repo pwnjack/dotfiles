@@ -30,12 +30,17 @@ anything to the first frame.
 So `autostart.lua` starts it with `resident.sh`: no window, no timers, and no
 processor time while hidden (0 ticks over 5 s). The window exists only while the
 bar is open, and closing drops the query, the results and the clipboard text.
-The cost is memory: about 100 MB for this bar and the
-[workspace overview](workspace-overview.md) together. Most of a hidden one is
+The cost is memory: about 50 MB for this bar and the
+[workspace overview](workspace-overview.md) together. It was 117 MB until
+`resident.sh` set `MALLOC_CONF` (`qs_lean` in `scripts/lib/qs-launch.sh`): Arch
+gives every program 2 MB memory pages, and Quickshell's allocator, jemalloc,
+left most of each one empty. A test outside Arch may not show this, since the
+kernel there often has `/sys/kernel/mm/transparent_hugepage/enabled` on
+`madvise`. `SearchRoot.qml` starts programs without the variable. Most of a hidden one is
 Quickshell itself, so both live in one process, `quickshell/resident`, with the
 [volume display](volume-display.md) beside them: apart
-they took 75 MB more. An opening leaves 80 MB or more behind that Qt does not
-give back, so 20 s after the last window closed the process asks
+they took more. An opening leaves memory behind that Qt does not give back (11 MB
+with software rendering, 80 MB or more measured with a graphics context before `MALLOC_CONF`), so 20 s after the last window closed the process asks
 `resident.sh renew` for a fresh one. That takes a quarter of a second of
 processor time; a press meanwhile waits for the new one. A press
 is one IPC call, made before the launcher loads anything else. A bar that

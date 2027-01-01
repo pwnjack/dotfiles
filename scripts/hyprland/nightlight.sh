@@ -51,47 +51,40 @@ live_temp() {
 
 # Temperature the active profile calls for, i.e. what the schedule wants now.
 scheduled_temp() {
-    hs profile | sed -n 's/^Temperature:[[:space:]]*\([0-9]\+\)$/\1/p'
+    local line
+    while IFS= read -r line; do
+        if [[ $line =~ ^Temperature:[[:space:]]*([0-9]+)$ ]]; then echo "${BASH_REMATCH[1]}"; fi
+    done < <(hs profile)
 }
 
-# Every temperature named by a profile, ascending. A profile line is a literal
-# or a hyprlang variable ("temperature = $night_temp"), resolved from its own
-# "$name = N" line; a value ends at whitespace or a hyprlang "#" comment.
-config_temps() {
-    [ -r "$CONFIG" ] || return 0
-    awk '
-        function value(line,   v) {
-            sub(/^[^=]*=[ \t]*/, "", line)
-            sub(/[ \t].*$/, "", line)
-            v = line
-            sub(/#.*$/, "", v)
-            return v
-        }
-        /^[ \t]*\$[A-Za-z_][A-Za-z0-9_]*[ \t]*=/ {
-            name = $0; sub(/^[ \t]*\$/, "", name); sub(/[ \t]*=.*$/, "", name)
-            vars[name] = value($0)
-        }
-        /^[ \t]*temperature[ \t]*=/ { temps[++n] = value($0) }
-        END {
-            for (i = 1; i <= n; i++) {
-                t = temps[i]
-                if (t ~ /^\$/) t = vars[substr(t, 2)]
-                if (t ~ /^[0-9]+$/) print t
-            }
-        }' "$CONFIG" | sort -n
+# config_range -- LOW and HIGH = the lowest and highest temperature a profile
+# names, or the defaults. A profile line is a literal or a hyprlang variable
+# ("temperature = $night_temp"), resolved from its own "$name = N" line, which
+# may come after it; a value ends at whitespace or a hyprlang "#" comment.
+# Read by the shell itself: the bar asks every minute.
+config_range() {
+    local line t var='^[[:space:]]*\$([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*=[[:space:]]*([^[:space:]#]*)'
+    local temp='^[[:space:]]*temperature[[:space:]]*=[[:space:]]*([^[:space:]#]*)'
+    local -A vars=()
+    local -a temps=()
+    LOW='' HIGH=''
+    if [ -r "$CONFIG" ]; then
+        while IFS= read -r line || [ -n "$line" ]; do
+            if [[ $line =~ $var ]]; then vars[${BASH_REMATCH[1]}]=${BASH_REMATCH[2]}
+            elif [[ $line =~ $temp ]]; then temps+=("${BASH_REMATCH[1]}"); fi
+        done < "$CONFIG"
+    fi
+    for t in "${temps[@]}"; do
+        [[ $t != '$'?* ]] || t=${vars[${t#'$'}]-}
+        [[ $t =~ ^[0-9]+$ ]] || continue
+        t=$((10#$t))
+        if [ -z "$LOW" ] || ((t < LOW)); then LOW=$t; fi
+        if [ -z "$HIGH" ] || ((t > HIGH)); then HIGH=$t; fi
+    done
+    LOW=${LOW:-$DEFAULT_WARM} HIGH=${HIGH:-$DEFAULT_NEUTRAL}
 }
-
-warm_temp() {
-    local t
-    t=$(config_temps | head -n1)
-    echo "${t:-$DEFAULT_WARM}"
-}
-
-neutral_temp() {
-    local t
-    t=$(config_temps | tail -n1)
-    echo "${t:-$DEFAULT_NEUTRAL}"
-}
+warm_temp() { config_range; echo "$LOW"; }
+neutral_temp() { config_range; echo "$HIGH"; }
 
 # Nudge the waybar module so the icon updates now instead of on the next poll.
 # Best effort: no running Waybar is not a failure of the change itself.

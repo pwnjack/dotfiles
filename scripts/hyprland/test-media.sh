@@ -66,7 +66,9 @@ cat > "$TMP/bin/qs" <<'EOF'
 #!/bin/bash
 case " $* " in
     *" ipc call "*) [ -e "$QS_STATE/started" ] ;;
-    *) printf '%s\n' "${MEDIA_PLAYER-unset}" >> "$QS_STATE/started" ;;
+    # The started one lives until it is stopped, as the real one does.
+    *) printf '%s\n' "${MEDIA_PLAYER-unset}" >> "$QS_STATE/started"
+        while [ -e "$QS_STATE/started" ]; do sleep 0.05; done ;;
 esac
 EOF
 printf '%s\n' '#!/bin/bash' 'echo "{\"x\": 100, \"y\": 5}"' > "$TMP/bin/hyprctl"

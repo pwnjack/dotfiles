@@ -72,6 +72,21 @@ assert_json_contains "$out" .tooltip "@home" "and stays in the tooltip"
 out=$(run "Berlin, Germany\\n@52.52,13.41\\nSunny")
 assert_json_field "$out" 'has("location")' false "coordinates anywhere but the last line are left alone"
 
+# --- a reading that repeats ---------------------------------------------------
+
+# lines -- how many lines the wrapper prints for the readings in $TMP/reading,
+# less the "stopped" one that ends it.
+lines() {
+    PATH="$TMP/bin:$PATH" XDG_CACHE_HOME="$TMP/cache" XDG_CONFIG_HOME="$TMP/config" \
+        bash "$WRAPPER" 2>/dev/null | grep -c Berlin
+}
+run Berlin >/dev/null; rm -rf "$TMP/cache"; mkdir -p "$TMP/cache"
+reading=$(<"$TMP/reading")
+printf '%s\n' "$reading" "$reading" "${reading/8.5/9.5}" "$reading" > "$TMP/reading"
+assert_eq "$(lines)" 3 "the same reading again is not printed again, a changed one is"
+rm -rf "$TMP/cache"; mkdir -p "$TMP/cache"
+assert_eq "$(WEATHER_KEEP=0 lines)" 4 "but it is renewed once it is old, so the cache stays fresh"
+
 # --- the service's configuration ----------------------------------------------
 
 assert_eq "$(sed -n 1p "$TMP/args")" "-config" "the service is started with -config"
