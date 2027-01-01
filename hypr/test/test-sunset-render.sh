@@ -6,7 +6,8 @@ set -euo pipefail
 root="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
 source "$root/scripts/lib/assert.sh"
 command -v hyprsunset >/dev/null || { echo "  skip: hyprsunset render (not installed)"; exit 0; }
-[ "$(date +%H:%M)" != 23:59 ] || { echo "  not run: hyprsunset render (the day boundary is now)"; exit 0; }
+# The clock hyprsunset reads is the system's: it ignores TZ.
+[ "$(env -u TZ date +%H:%M)" != 23:59 ] || { echo "  not run: hyprsunset render (the day boundary is now)"; exit 0; }
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/cfg/hypr" "$tmp/run"
@@ -19,7 +20,7 @@ process.stdout.write(O.layout("hyprvars", text, O.effective(O.parse("hyprvars", 
 ' "$root/defaults/hypr/hyprsunset.conf" > "$tmp/cfg/hypr/hyprsunset.conf"
 sandbox() {
     env -u HYPRLAND_INSTANCE_SIGNATURE -u XDG_STATE_HOME XDG_CONFIG_HOME="$tmp/cfg" HOME="$tmp" \
-        XDG_RUNTIME_DIR="$tmp/run" WAYLAND_DISPLAY=nope timeout 2 hyprsunset --verbose 2>&1 || true
+        XDG_RUNTIME_DIR="$tmp/run" WAYLAND_DISPLAY=nope timeout 30 hyprsunset --verbose 2>&1 || true
 }
 out=$(sandbox)
 assert_contains "$out" "Loaded 2 profiles" "both profiles parse through variables"
@@ -29,7 +30,7 @@ assert_not_contains "$out" "exceeded max iteration" "no variable expands into it
 
 # The defaults alone, no overrides: the 07:00 / 20:00 schedule decides.
 cp "$root/defaults/hypr/hyprsunset.conf" "$tmp/cfg/hypr/hyprsunset.conf"
-now=$(date +%H:%M)
+now=$(env -u TZ date +%H:%M)
 if [ "$now" = 07:00 ] || [ "$now" = 20:00 ]; then
     echo "  not run: default schedule (a boundary is now)"
 else

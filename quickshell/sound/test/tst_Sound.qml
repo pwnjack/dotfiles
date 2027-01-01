@@ -105,7 +105,7 @@ Item {
             settle();
             tryCompare(findChild(popover, "picker"), "shownFraction", 0);
             // A commit from the previous test is held until echoed or for 1 s.
-            tryVerify(() => !findChild(popover, "outputSlider").holding && !findChild(popover, "inputSlider").holding, 1500);
+            tryVerify(() => !findChild(popover, "outputSlider").holding && !findChild(popover, "inputSlider").holding, 10000);
         }
         function cleanup() {
             if (popover.openMenu) popover.openMenu.close();
@@ -117,6 +117,9 @@ Item {
         function settle() {
             renderFrame(popover);
             wait(400);
+            // A busy machine draws the glides late: go on once the height holds.
+            let height, still = 0;
+            while (still < 3) { height = popover.height; renderFrame(popover); wait(20); still = popover.height === height ? still + 1 : 0; }
         }
         function appRow(key) {
             const rows = findChild(popover, "appRows");
@@ -289,7 +292,7 @@ Item {
             // Released, it shows the commit until the controller reports one,
             // then follows the controller again.
             compare(slider.level, dragged);
-            tryCompare(slider, "level", 0.9, 1500);
+            tryCompare(slider, "level", 0.9, 10000);
             // The app rows were updated in place, not rebuilt.
             controller.tab = "apps";
             settle();

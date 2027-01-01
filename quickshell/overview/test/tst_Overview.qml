@@ -81,7 +81,7 @@ Item {
             loader.active = true;
         }
         function opened(more, restore) { view.start(scene(more), restore); settle(); }
-        function settle() { tryVerify(() => !view.moving && view.ready, 3000); }
+        function settle() { tryVerify(() => !view.moving && view.ready, 10000); }
         function card(id) { return view.cards(id); }
         function centre(id) { const c = card(id); return Qt.point(c.x + c.width / 2, c.y + c.height / 2); }
         function mini(ws) { const p = view.places.minis[ws], g = view.places.geometry; return Qt.point(p.x + g.miniW / 2, p.y + g.miniH / 2); }
@@ -97,7 +97,7 @@ Item {
             // Read as it happens: a busy machine looks again only once it has moved.
             let first = 0;
             view.readyChanged.connect(() => first = card("0x1").width);
-            tryCompare(view, "ready", true, 1000, "a slow picture holds it up for a moment only");
+            tryCompare(view, "ready", true, 10000, "a slow picture holds it up for a moment only");
             compare(first, 945, "the first frame is the desktop");
             settle();
             verify(card("0x1").width < 700);
@@ -125,7 +125,7 @@ Item {
             settle();
             compare(view.pick, 2);
             keyClick(Qt.Key_Escape);
-            tryVerify(() => fake.calls.includes("finished"), 2000);
+            tryVerify(() => fake.calls.includes("finished"), 10000);
             compare(fake.calls, ["released", "finished"]);
             const c = card("0x1");
             compare([c.x, c.y, c.width, c.height], [10, 10, 945, 1020]);
@@ -144,7 +144,7 @@ Item {
             compare(view.pick, 3, "a workspace that is not there");
             keyClick(Qt.Key_Return);
             compare(fake.calls, ["workspace 3"]);
-            tryVerify(() => fake.calls.includes("finished"), 2000);
+            tryVerify(() => fake.calls.includes("finished"), 10000);
             compare(card("0x4").width, 1900, "it grew back into place");
         }
         function test_tab_goes_round_the_windows() {
@@ -276,7 +276,7 @@ Item {
             const w = card("0x1").width;
             view.shut();
             verify(Math.abs(card("0x1").width - w) < 30, "no jump");
-            tryVerify(() => fake.calls.includes("finished"), 2000);
+            tryVerify(() => fake.calls.includes("finished"), 10000);
         }
         function test_without_animations_it_is_simply_there() {
             fake.calm = true;

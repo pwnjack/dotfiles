@@ -223,7 +223,7 @@ unset PUBLISH_LOG
 (
     exec 8>"$XDG_CACHE_HOME/wal/wallpaper.lock"
     flock 8
-    timeout 2 bash "$generator" "$tmp/image with spaces.png" "$XDG_CACHE_HOME/wal/next"
+    timeout 30 bash "$generator" "$tmp/image with spaces.png" "$XDG_CACHE_HOME/wal/next"
 ) > "$tmp/stdout" 2> "$tmp/stderr"
 assert_eq "$?" 0 'explicit staging output does not acquire the held default lock'
 mkdir -p "$tmp/blocked/roles"

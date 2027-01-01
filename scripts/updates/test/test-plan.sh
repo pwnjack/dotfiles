@@ -117,7 +117,7 @@ out=$(run)
 assert_json_field "$out" '.bytes' 100 "a non-numeric size line is skipped"
 
 stub checkupdates 'exit 0'
-( flock 9; sleep 4 ) 9>"$TMP/db.lock" &
+( flock 9; exec sleep 60 ) 9>"$TMP/db.lock" &
 holder=$!
 until ! flock -n "$TMP/db.lock" true 2>/dev/null; do sleep 0.1; done
 LOCK_T=1 fails "lock held" "still running"

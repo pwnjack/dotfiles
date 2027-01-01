@@ -65,12 +65,9 @@ assert_running_case() {
 }
 
 assert_absent_case() {
-    local script="$1" label="$2" attempt
+    local script="$1" label="$2"
     run_script "$script" 1
-    for ((attempt = 0; attempt < 100; attempt++)); do
-        [ ! -e "$TMP/waybar.log" ] || break
-        sleep 0.01
-    done
+    wait_for test -e "$TMP/waybar.log"
     # Started under respawn.sh, so a crash brings the bar back.
     if [ -e "$TMP/waybar.log" ] && [ -e "$TMP/state/bar.css" ] && [ -e "$TMP/state/clock.jsonc" ] &&
        [ -e "$TMP/cache/wal/colors-waybar.css" ] && grep -q '/hyprland/respawn.sh waybar$' "$TMP/waybar.log"; then

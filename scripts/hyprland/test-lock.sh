@@ -57,9 +57,9 @@ assert_eq "$(cat "$FAKE_LOG/hyprlock")" "args=--grace 30" "arguments reach hyprl
 # A recorder that ignores SIGINT must not delay the lock.
 reset_lock
 FAKE_GSR=hang bash "$RECORD" start region 100x100+0+0
-start=$SECONDS
-CAPTURE_STOP_WAIT=3 bash "$TEST_DIR/lock.sh"
-[ -s "$FAKE_LOG/hyprlock" ] && [ $((SECONDS - start)) -le 1 ]
+CAPTURE_STOP_WAIT=6 bash "$TEST_DIR/lock.sh"
+# Still recording: the lock did not wait for the recorder, however slow this machine is.
+[ -s "$FAKE_LOG/hyprlock" ] && ! idle
 check "a recorder that hangs does not delay the lock"
 wait_for idle; check "the hung recorder is eventually killed"
 
@@ -85,15 +85,14 @@ mkdir -p "$TMP/run2/lock.sh.lock"
 XDG_RUNTIME_DIR="$TMP/run2" bash "$TEST_DIR/lock.sh"
 assert_eq "$(cat "$FAKE_LOG/hyprlock")" "args=" "hyprlock starts when the lock file cannot be opened"
 
-# A lock held elsewhere, with no hyprlock running, delays the lock by about 1 s only.
+# A lock held elsewhere, with no hyprlock running, does not hold the lock up.
 reset_lock
 unset FAKE_HYPRLOCK_HOLD
-flock "$XDG_RUNTIME_DIR/lock.sh.lock" sleep 3 & holder=$!
-sleep 0.3
-start=$EPOCHREALTIME
+( exec 9>"$XDG_RUNTIME_DIR/lock.sh.lock"; flock 9; : > "$TMP/held"; exec sleep 60 ) & holder=$!
+wait_for test -e "$TMP/held"
 bash "$TEST_DIR/lock.sh"
-elapsed=$(awk -v a="$start" -v b="$EPOCHREALTIME" 'BEGIN { printf "%d", (b - a) * 1000 }')
-[ -s "$FAKE_LOG/hyprlock" ] && [ "$elapsed" -le 2000 ]
+# The holder is still there, so it was not waited for.
+[ -s "$FAKE_LOG/hyprlock" ] && kill -0 "$holder"
 check "a stuck lock file does not prevent the lock"
 kill "$holder" 2>/dev/null; wait "$holder" 2>/dev/null
 

@@ -138,9 +138,9 @@ echo '{"status":"done","progress":1}' > "$TMP/state/state.json"
 UPDATES_FOLD="$TMP/fold-slow" UPDATES_HELPER="$TMP/helper" UPDATES_STATE_DIR="$TMP/state" \
     UPDATES_MODULES_DIR="$TMP/modules" bash "$RUNNER" &
 first=$!
-sleep 0.3
-gone=$(ls "$TMP/state/state.json" 2>/dev/null)
-assert_eq "$gone" "" "the old state.json is gone while the new run starts"
+cleared() { [ ! -e "$TMP/state/state.json" ]; }
+wait_for cleared
+check "the old state.json is gone while the new run starts"
 wait "$first"
 assert_json_field "$(state)" .status "done" "and the new run publishes its own"
 

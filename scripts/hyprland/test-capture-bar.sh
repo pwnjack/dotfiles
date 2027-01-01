@@ -53,6 +53,9 @@ launch screenshot
 assert_contains "$(cat "$LOG")" "ipc call capture toggle screenshot" "screenshot while recording opens the strip"
 
 rm -f "$LOG.recording"
+# A number no process can have: when the stand-in's own is free again is up to
+# the machine, which may keep an ended process listed for a while.
+echo 99999999 > "$TMP/cache/capture-bar/pid"
 launch record
 assert_contains "$(cat "$LOG")" "--no-duplicate mode=record" "starts the strip on the Record tab"
 

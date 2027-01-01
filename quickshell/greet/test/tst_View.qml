@@ -94,19 +94,26 @@ Item {
             press(off);
             compare(fake.calls, ["power off"]);
         }
+        // The crossing is over: nothing about the clock has changed for a while, however late frames come.
+        function rest(clock) {
+            wait(Style.time.cross + 100);
+            const now = () => [clock.x, clock.y, clock.width, clock.scale, clock.opacity].join();
+            let last, still = 0;
+            while (still < 5) { last = now(); wait(50); still = now() === last ? still + 1 : 0; }
+        }
         function test_clock_lands_on_the_desktop_clock() {
             const clock = clockItem();
             fuzzyCompare(clock.x + clock.width / 2, 960, 1);
             for (const twelve of [false, true]) {
                 fake.twelve = twelve;
                 view.stage = "clear";
-                wait(Style.time.cross + 100);
+                rest(clock);
                 fuzzyCompare(clock.size * clock.scale, Style.text.desktop, 0.01);
                 fuzzyCompare(clock.x + clock.width / 2 + clock.width * clock.scale / 2, 1800, 1);
                 fuzzyCompare(clock.y + clock.height / 2, 885, 1);
                 fuzzyCompare(clock.opacity, 0.8, 0.01);
                 view.stage = "open";
-                wait(Style.time.cross + 100);
+                rest(clock);
             }
         }
         function test_no_desktop_clock() {
@@ -129,7 +136,7 @@ Item {
             fake.refusedAgain();
             const box = find("send").parent;
             tryVerify(() => box.transform[0].x !== 0);
-            tryVerify(() => box.transform[0].x === 0, 2000);
+            tryVerify(() => box.transform[0].x === 0, 10000);
         }
     }
 }

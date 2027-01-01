@@ -196,22 +196,22 @@ fixture
 iface eno1 physical
 route4 eno1 00000000 00000000
 printf '  eno1: 100 0 0 0 0 0 0 0 200 0 0 0 0 0 0 0\n' > "$NET_PROC/dev"
-first=$(NET_SYSFS=$NET_SYSFS NET_PROC=$NET_PROC NET_INTERVAL=0.1 timeout 2 bash "$TEST_DIR/network.sh" | head -n 1)
+first=$(NET_SYSFS=$NET_SYSFS NET_PROC=$NET_PROC NET_INTERVAL=0.1 NET_BEAT=4 timeout 30 bash "$TEST_DIR/network.sh" | head -n 1)
 assert_json_field "$first" .class active "the executed script emits a first line"
 fixture
-first=$(NET_SYSFS=$NET_SYSFS NET_PROC=$NET_PROC NET_INTERVAL=0.1 timeout 2 bash "$TEST_DIR/network.sh" | head -n 1)
+first=$(NET_SYSFS=$NET_SYSFS NET_PROC=$NET_PROC NET_INTERVAL=0.1 NET_BEAT=4 timeout 30 bash "$TEST_DIR/network.sh" | head -n 1)
 assert_json_field "$first" .class offline "the executed script reports offline with no route"
 
 # Offline is stable, so after the first line nothing is written and a closed
 # stdout would go unnoticed: the parent's exit is what must stop the loop.
-# The parent lingers so the child records it as $PPID before it disappears.
-bash -c 'NET_INTERVAL=0.1 bash "$1" > /dev/null & echo $!; sleep 0.3' _ "$TEST_DIR/network.sh" > "$TMP/pid"
+# The parent leaves at the first line: by then the child has recorded it as $PPID.
+bash -c 'NET_INTERVAL=0.1 bash "$1" > "$2" & echo $!; until [ -s "$2" ]; do sleep 0.05; done' _ "$TEST_DIR/network.sh" "$TMP/line" > "$TMP/pid"
 child=$(<"$TMP/pid")
 # It has exited once it is gone or a zombie: who reaps an orphan, and when, is
 # up to the machine (a container's init can take a second).
 exited() { local state=Z; read -r _ _ state _ < "/proc/$child/stat"; [ "$state" = Z ]; } 2>/dev/null
 alive=gone
-WAIT_FOR_TRIES=40 wait_for exited || { alive=running; kill "$child"; }
+wait_for exited || { alive=running; kill "$child"; }
 assert_eq "$alive" gone "the loop exits once its parent is gone, even with nothing to write"
 
 # The reader closes while this shell -- the parent -- lives on. Offline never
@@ -221,11 +221,7 @@ child=$!
 read -r -u "$reader" _
 exec {reader}<&-
 alive=gone
-for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
-    kill -0 "$child" 2>/dev/null || break
-    sleep 0.1
-done
-kill -0 "$child" 2>/dev/null && { alive=running; kill "$child"; }
+wait_for exited || { alive=running; kill "$child"; }
 assert_eq "$alive" gone "the loop exits once its reader closes, even with an unchanged line"
 
 test_summary test-network

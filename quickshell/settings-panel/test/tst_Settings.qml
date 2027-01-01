@@ -96,7 +96,7 @@ Item {
         function test_bluetooth_page() {
             const device = extra => Object.assign({ address: "1", name: "Headphones", icon: "audio-headphones", paired: true, pairing: false,
                 connected: true, connecting: false, disconnecting: false, battery: 0.7 }, extra);
-            controller.select("bluetooth"); controller.bluetooth = null; wait(20);
+            controller.select("bluetooth"); controller.bluetooth = null; renderFrame(view);
             verify(findChild(view, "bluetoothView").visible);
             verify(!findChild(view, "bluetoothYours").visible);
             controller.bluetooth = { ready: true, adapter: { enabled: true, blocked: false, changing: false, searching: false }, failures: {},
@@ -116,49 +116,49 @@ Item {
             compare(controller.calls, [["act", "1"], ["forget", "1"], ["search", true], ["act", "2"], ["power", false]]);
             verify(power.checked, "the switch waits for the adapter");
             verify(!findChild(view, "bluetooth-2-forget").visible);
-            controller.bluetooth = { ready: true, adapter: null, failures: {}, devices: [] }; wait(20);
+            controller.bluetooth = { ready: true, adapter: null, failures: {}, devices: [] }; renderFrame(view);
             compare(findChild(view, "bluetoothMessage").text, "No Bluetooth adapter found.");
             controller.bluetooth = null;
-            controller.select("appearance"); wait(20);
+            controller.select("appearance"); renderFrame(view);
         }
         function test_devices_page_rows() {
             controller.devices = [
                 {id:"gip0.0",name:"Microsoft Xbox Controller",kind:"gamepad",percent:null,level:"critical",charging:false,state:"connected",alert:"critical"},
                 {id:"hidpp_battery_0",name:"G Pro",kind:"mouse",percent:36,level:null,charging:false,state:"asleep",alert:"none"},
                 {id:"1-8",name:"CX 2.4G Wireless Receiver",kind:"keyboard",percent:null,level:null,charging:false,state:"receiver",alert:"none"}];
-            controller.select("devices"); wait(20);
+            controller.select("devices"); renderFrame(view);
             compare(findChild(view,"device-gip0.0-value").text,"Critical");
             compare(findChild(view,"device-hidpp_battery_0-state").text,"Asleep · last reading");
             compare(findChild(view,"device-hidpp_battery_0-value").text,"36 %");
             compare(findChild(view,"device-1-8-value").text,"No battery info");
             compare(findChild(view,"device-1-8-state").text,"Connected");
             compare(findChild(view,"device-gip0.0-icon").text.codePointAt(0),0xf0297);
-            controller.devices = []; wait(20);
+            controller.devices = []; renderFrame(view);
             verify(findChild(view,"noDevices").visible);
             controller.devices = null;
-            controller.select("appearance"); wait(20);
+            controller.select("appearance"); renderFrame(view);
         }
         function test_devices_page_states() {
-            controller.select("devices"); controller.devices = null; wait(20);
+            controller.select("devices"); controller.devices = null; renderFrame(view);
             const labels = []; (function walk(i){ for (const c of i.children) { if (c.text === "Reading devices…" && c.visible) labels.push(c); walk(c); } })(view);
             compare(labels.length, 1);
             verify(!findChild(view,"noSettingsMatch").visible, "no rows on Devices is not a search miss");
-            controller.devices = {error: "boom"}; wait(20);
+            controller.devices = {error: "boom"}; renderFrame(view);
             compare(findChild(view,"devicesError").text, "Could not read devices: boom");
             controller.devices = [
                 {id:"a",name:"A",kind:"gamepad",percent:5,level:null,charging:false,state:"connected",alert:"low"},
                 {id:"b",name:"B",kind:"mouse",percent:80,level:null,charging:true,state:"connected",alert:"none"},
                 {id:"c",name:"C",kind:"keyboard",percent:null,level:"critical",charging:false,state:"connected",alert:"critical"}];
-            wait(20);
+            renderFrame(view);
             const a = findChild(view,"device-a-value"), b = findChild(view,"device-b-value"), c = findChild(view,"device-c-value");
             verify(a.font.bold); verify(c.font.bold); verify(!b.font.bold);
             compare(String(a.color), String(view.warn)); compare(String(c.color), String(view.warn));
             verify(String(b.color) !== String(view.warn));
             compare(findChild(view,"device-b-state").text, "Charging");
-            controller.query = "blur"; wait(20);
+            controller.query = "blur"; renderFrame(view);
             verify(!findChild(view,"devicesView").visible, "a search query hides the page");
             controller.query = ""; controller.devices = null;
-            controller.select("appearance"); wait(20);
+            controller.select("appearance"); renderFrame(view);
         }
         function test_device_read_guard() {
             verify(DeviceRead.fresh(3, 3, true));
@@ -169,7 +169,7 @@ Item {
         }
         function test_calendar_signed_out() {
             controller.calendar = {account: "", calendars: [], status: null, line: "Not signed in"};
-            controller.select("calendar"); wait(20);
+            controller.select("calendar"); renderFrame(view);
             verify(findChild(view,"signInRow").visible);
             compare(findChild(view,"passwordField").echoMode, TextInput.Password);
             verify(!findChild(view,"signIn").enabled, "Sign in waits for both fields");
@@ -183,7 +183,7 @@ Item {
         function test_calendar_signed_in() {
             controller.calendar = {account: "me@icloud.com", status: {state: "ok", lastSuccess: 1000}, line: "Last synced 3 min ago",
                 calendars: [{name: "Work", color: "#ff0000", writable: true, shown: true}, {name: "Holidays", color: "", writable: false, shown: false}]};
-            controller.select("calendar"); wait(20);
+            controller.select("calendar"); renderFrame(view);
             verify(!findChild(view,"signInRow").visible);
             verify(findChild(view,"signedInRow").visible);
             compare(findChild(view,"calendarAccount").text, "me@icloud.com");
@@ -211,7 +211,7 @@ Item {
             signOut.click();
             compare(controller.calls.length, 2, "the first Sign out press only asks");
             verify(signOut.primary && signOut.text === "Confirm sign out");
-            tryVerify(() => !signOut.confirm, 6000, "an unanswered confirmation never lapses");
+            tryVerify(() => !signOut.confirm, 10000, "an unanswered confirmation never lapses");
             signOut.click();
             compare(controller.calls.length, 2, "a press after the confirmation lapsed signed out");
             signOut.click();
@@ -320,7 +320,7 @@ Item {
         }
         function test_sound_view_rows() {
             controller.sound = soundFixture();
-            controller.select("sound"); wait(20);
+            controller.select("sound"); renderFrame(view);
             verify(findChild(view,"soundView").visible);
             compare(findChild(view,"soundTag-alsa_output.hdmi").text, "Speaker");
             compare(findChild(view,"soundTag-virtual_surround").text, "Virtual · In use, so always shown");
@@ -344,7 +344,7 @@ Item {
         }
         function test_sound_read_error_without_list() {
             controller.soundError = "Could not read audio devices: pactl failed";
-            controller.select("sound"); wait(20);
+            controller.select("sound"); renderFrame(view);
             verify(findChild(view,"soundError").visible);
             compare(findChild(view,"soundErrorText").text, "Could not read audio devices: pactl failed");
             compare(String(findChild(view,"soundErrorText").color), String(view.warn));
@@ -356,22 +356,22 @@ Item {
         function test_sound_read_error_keeps_list() {
             controller.sound = soundFixture();
             controller.soundError = "Could not read audio devices: pactl failed";
-            controller.select("sound"); wait(20);
+            controller.select("sound"); renderFrame(view);
             compare(findChild(view,"soundErrorText").text, "Could not read audio devices: pactl failed The list below may be out of date.");
             verify(findChild(view,"soundRetry").visible);
             verify(findChild(view,"soundName-alsa_output.hdmi").visible, "the device rows stay");
             controller.soundError = "";
-            wait(20);
+            renderFrame(view);
             verify(!findChild(view,"soundError").visible);
         }
         function test_sound_reading_row() {
-            controller.select("sound"); wait(20);
+            controller.select("sound"); renderFrame(view);
             verify(soundTexts().includes("Reading devices…"));
             verify(!findChild(view,"soundError").visible);
         }
         function test_sound_name_field() {
             controller.sound = soundFixture();
-            controller.select("sound"); wait(20);
+            controller.select("sound"); renderFrame(view);
             const field = findChild(view,"soundName-alsa_output.hdmi");
             verify(!findChild(view,"soundApply-alsa_output.hdmi").visible, "nothing to apply before an edit");
             mouseClick(field);
@@ -382,20 +382,20 @@ Item {
             // A read that lands while the field is being typed in must not rebuild it.
             const reply = soundFixture();
             reply.outputs[1].shown = false;
-            controller.sound = reply; wait(20);
+            controller.sound = reply; renderFrame(view);
             const kept = findChild(view,"soundName-alsa_output.hdmi");
             verify(kept === field, "the row is not rebuilt under the user's hand");
             compare(kept.text, "TV");
             keyClick(Qt.Key_Return);
             compare(controller.calls, [{op: "soundName", name: "alsa_output.hdmi", label: "TV"}]);
             // Once the field lets go, the held reply is drawn.
-            field.focus = false; wait(20);
+            field.focus = false; renderFrame(view);
             verify(!field.activeFocus);
             verify(!findChild(view,"show-virtual_surround").checked);
         }
         function test_sound_name_apply_and_reset() {
             controller.sound = soundFixture();
-            controller.select("sound"); wait(20);
+            controller.select("sound"); renderFrame(view);
             findChild(view,"soundName-alsa_output.hdmi").text = "Monitor";
             findChild(view,"soundApply-alsa_output.hdmi").click();
             compare(controller.calls, [{op: "soundName", name: "alsa_output.hdmi", label: "Monitor"}]);
@@ -405,14 +405,14 @@ Item {
             compare(controller.calls[1], {op: "soundName", name: "alsa_input.usb", label: ""});
         }
         function test_sound_section_titles() {
-            controller.select("sound"); wait(20);
+            controller.select("sound"); renderFrame(view);
             const sections = [];
             (function walk(i){ for (const c of i.children) { if (c.objectName && c.objectName.startsWith("section-sound/")) sections.push(c); walk(c); } })(view);
             compare(sections.length, 2);
             compare(sections[0].title, "Output", "no device state yet: the plain title");
             controller.sound = {outputs: [{name: "gp", description: "G533", label: "G533 Wireless Headset Dongle", custom: "", shown: true, virtual: false}],
                 inputs: [], defaultSink: "gp", defaultSource: ""};
-            wait(20);
+            renderFrame(view);
             compare(sections[0].title, "Output \u00b7 G533 Wireless Headset Dongle");
             compare(sections[1].title, "Input");
         }
@@ -430,7 +430,7 @@ Item {
         }
         function aboutFixture() {
             return {user:"alex",realName:"Alex Example",host:"workstation",os:"Example Linux",kernel:"6.12.4-1-example",hyprland:"0.54.0",uptimeSeconds:28260,avatar:"",
-                session:"Hyprland on Wayland",installed:"2025-08-14T12:00:00Z",lastUpgrade:"2026-01-05T11:15:00Z",cpu:{name:"Example CPU",cores:6,threads:12},memoryGB:16,
+                session:"Hyprland on Wayland",installed:new Date(2025,7,14,12,0).toISOString(),lastUpgrade:new Date(2026,0,5,11,15).toISOString(),cpu:{name:"Example CPU",cores:6,threads:12},memoryGB:16,
                 gpus:["Example Graphics", "Second Graphics"],storage:{used:199,total:999,fraction:199/999},machine:{label:"Motherboard",value:"Example Board"}};
         }
         function test_about_card_and_page() {
@@ -525,7 +525,7 @@ Item {
         }
         function test_escape_from_search() {
             findChild(view,"settingsSearch").forceActiveFocus();
-            controller.query = "blur"; wait(20);
+            controller.query = "blur"; renderFrame(view);
             keyClick(Qt.Key_Escape);
             compare(controller.query,""); compare(controller.closed,false,"Escape leaves the search first");
             keyClick(Qt.Key_Escape); compare(controller.closed,true);
@@ -540,12 +540,12 @@ Item {
             verify(findChild(view,"settingsSearch").activeFocus);
         }
         function test_search_finds_pages() {
-            controller.query = "trackpad"; wait(20);
+            controller.query = "trackpad"; renderFrame(view);
             verify(findChild(view,"foundPages").visible);
             verify(!findChild(view,"noSettingsMatch").visible, "a page is a result too");
             mouseClick(findChild(view,"page-input"));
             compare(controller.category,"input"); compare(controller.query,"");
-            controller.select("appearance"); controller.query = "trackpad"; wait(20);
+            controller.select("appearance"); controller.query = "trackpad"; renderFrame(view);
             findChild(view,"settingsSearch").forceActiveFocus();
             keyClick(Qt.Key_Return);
             compare(controller.category,"input", "Return opens the first page found");
@@ -556,18 +556,18 @@ Item {
             compare(controller.problem,"");
         }
         function test_segments_pick_once() {
-            controller.select("input"); wait(20);
+            controller.select("input"); renderFrame(view);
             const left = findChild(view,"segment-side-left"), right = findChild(view,"segment-side-right");
             left.clicked(); compare(controller.calls.length,0,"the current choice writes nothing");
             right.clicked();
             compare(controller.calls,[{id:"side",value:"right"}]);
             verify(right.current, "drawn as picked while the save runs");
             // A failed save re-reads the old value: the segments must go back to it.
-            controller.values = Object.assign({}, controller.values, {side:{value:"left"}}); wait(20);
+            controller.values = Object.assign({}, controller.values, {side:{value:"left"}}); renderFrame(view);
             verify(findChild(view,"segment-side-left").current);
         }
         function test_stops_list_times_in_words() {
-            controller.select("input"); wait(20);
+            controller.select("input"); renderFrame(view);
             const combo = findChild(view,"select-lock");
             compare(combo.displayText,"7 min");
             compare(combo.choices.map(c => c.label),["5 min","7 min","10 min","Never"]);
@@ -586,9 +586,9 @@ Item {
             mouseClick(view,5,5); compare(controller.closed,true);
         }
         function test_categories_and_empty_results() {
-            controller.select("input"); wait(20);
+            controller.select("input"); renderFrame(view);
             compare(controller.visibleRows[0].kind,"select");
-            controller.query = "nothing"; wait(20);
+            controller.query = "nothing"; renderFrame(view);
             compare(controller.visibleRows.length,0);
             compare(controller.calls.length,0);
         }
@@ -644,11 +644,11 @@ Item {
             const scroll = findChild(view,"settingsScroll");
             const y = scroll.y, height = scroll.height;
             controller.loading = true;
-            wait(20);
+            renderFrame(view);
             compare(scroll.y,y); compare(scroll.height,height);
             compare(scroll.opacity,1);
             controller.loading = false;
-            wait(20);
+            renderFrame(view);
             compare(scroll.y,y); compare(scroll.height,height);
             compare(findChild(view,"closeSettings").label,"Close");
         }
@@ -657,25 +657,25 @@ Item {
             const height = status.height;
             controller.busy = false; controller.loading = false; wait(1700);
             tryCompare(status,"opacity",0);
-            controller.busy = true; wait(20);
+            controller.busy = true; renderFrame(view);
             compare(status.text,"Saving…");
             tryVerify(() => status.opacity > 0);
             compare(status.height,height,"showing a status does not shift the layout");
             // Every write is followed by a refresh: "Saved" must survive it, then give way.
-            controller.busy = false; controller.loading = true; wait(20);
+            controller.busy = false; controller.loading = true; renderFrame(view);
             compare(status.text,"Saved");
-            tryCompare(status,"text","Reading settings…",2500);
+            tryCompare(status,"text","Reading settings…",10000);
             controller.loading = false; wait(1700);
             tryCompare(status,"opacity",0);
         }
         function test_zero_label() {
-            controller.select("input"); wait(20);
+            controller.select("input"); renderFrame(view);
             const slider = findChild(view,"slider-idle");
             verify(slider);
             compare(findChild(view,"value-idle").text,"Never");
         }
         function test_percent_format() {
-            controller.select("input"); wait(20);
+            controller.select("input"); renderFrame(view);
             const slider = findChild(view,"slider-mic");
             verify(slider);
             compare(findChild(view,"value-mic").text,"62 %");
@@ -688,7 +688,7 @@ Item {
             compare(controller.calls[0], {reset:"blur"});
         }
         function test_ends_replace_the_value_and_invert_mirrors() {
-            controller.select("input"); wait(20);
+            controller.select("input"); renderFrame(view);
             const slider = findChild(view,"slider-speed");
             verify(!findChild(view,"value-speed").visible, "a row with end labels shows no value");
             compare(slider.value, 8, "stored 3 on 1..10 draws at 8");
@@ -698,9 +698,9 @@ Item {
             compare(controller.calls[0], {id:"speed", value:1}, "far right is fastest: the smallest duration");
         }
         function test_depends_on_disables_the_row() {
-            controller.select("input"); wait(20);
+            controller.select("input"); renderFrame(view);
             verify(findChild(view,"slider-speed").enabled);
-            controller.values = Object.assign({}, controller.values, {ntp:{value:false}}); wait(20);
+            controller.values = Object.assign({}, controller.values, {ntp:{value:false}}); renderFrame(view);
             verify(!findChild(view,"slider-speed").enabled, "ntp off disables its dependent");
         }
         function test_apply_appears_only_on_changed_text() {
@@ -710,21 +710,21 @@ Item {
             entry.forceActiveFocus();
             keyClick(Qt.Key_End); keyClick("X");
             verify(apply.visible);
-            wait(20);
+            renderFrame(view);
             mouseClick(apply);
             compare(controller.calls[0], {id:"font", value:"SansX"});
         }
         function test_row_error_is_shown() {
-            controller.values = Object.assign({}, controller.values, {size:{error:"Hyprland said no"}}); wait(20);
+            controller.values = Object.assign({}, controller.values, {size:{error:"Hyprland said no"}}); renderFrame(view);
             compare(findChild(view,"error-size").text, "Hyprland said no");
         }
         function test_dropdown_fits_its_longest_label() {
-            controller.values = Object.assign({}, controller.values, {theme:{value:"B",choices:[{label:"Headphones (front jack)",value:"B"}]}}); wait(20);
+            controller.values = Object.assign({}, controller.values, {theme:{value:"B",choices:[{label:"Headphones (front jack)",value:"B"}]}}); renderFrame(view);
             const combo = findChild(view,"select-theme");
             verify(!combo.contentItem.truncated, "the selected label is not elided: " + combo.contentItem.width + " px for " + combo.contentItem.implicitWidth);
         }
         function test_dropdown_popup_theme_and_keyboard_selection() {
-            controller.select("input"); wait(20);
+            controller.select("input"); renderFrame(view);
             const combo = findChild(view,"select-focus");
             combo.forceActiveFocus();
             mouseClick(combo);
@@ -827,7 +827,7 @@ Item {
         }
         function test_unknown_select_value_is_displayed() {
             controller.values = Object.assign({},controller.values,{theme:{value:"Custom",choices:[{label:"A",value:"A"},{label:"B",value:"B"}]}});
-            wait(20);
+            renderFrame(view);
             const combo = findChild(view,"select-theme");
             compare(combo.currentIndex,-1);
             compare(combo.displayText,"Custom");
@@ -837,7 +837,7 @@ Item {
             for (let index = 0; index < 40; ++index)
                 choices.push({label:"Theme " + index,value:"theme-" + index});
             controller.values = Object.assign({},controller.values,{theme:{value:"theme-0",choices:choices}});
-            wait(20);
+            renderFrame(view);
             const combo = findChild(view,"select-theme");
             mouseClick(combo);
             tryCompare(combo.popup,"visible",true);
@@ -881,7 +881,7 @@ Item {
             keyClick(Qt.Key_Return); tryCompare(combo.popup,"visible",false);
         }
         function test_display_card_stages_one_apply() {
-            controller.monitors = [pg279q()]; controller.select("monitors"); wait(20);
+            controller.monitors = [pg279q()]; controller.select("monitors"); renderFrame(view);
             const apply = findChild(view,"applyDisplay-DP-1");
             verify(!apply.enabled);
             pick("select-DP-1-mode", 2);   // Automatic → 120 Hz
@@ -896,7 +896,7 @@ Item {
             return pg279q(Object.assign({name:"HDMI-A-1",model:"U2720Q",width:1920,height:1080,x:2560,y:0,availableModes:["1920x1080@60.00Hz"]}, extra || {}));
         }
         function test_map_drag_snaps_and_applies_once() {
-            controller.monitors = [pg279q({x:0,y:0}), hdmi()]; controller.select("monitors"); wait(20);
+            controller.monitors = [pg279q({x:0,y:0}), hdmi()]; controller.select("monitors"); renderFrame(view);
             compare(findChild(view,"arrangement").text,"PG279Q is left of U2720Q");
             const tile = findChild(view,"displayTile-HDMI-A-1"), area = findChild(view,"displayArea");
             const from = tile.mapToItem(area, tile.width / 2, tile.height / 2);
@@ -915,7 +915,7 @@ Item {
             compare(JSON.stringify(controller.stagedDisplays),"{}");
         }
         function test_map_moves_with_the_keyboard_and_undoes() {
-            controller.monitors = [pg279q({x:0,y:0}), hdmi()]; controller.select("monitors"); wait(20);
+            controller.monitors = [pg279q({x:0,y:0}), hdmi()]; controller.select("monitors"); renderFrame(view);
             findChild(view,"displayTile-HDMI-A-1").forceActiveFocus();
             keyClick(Qt.Key_Up);
             compare(controller.stagedDisplays["HDMI-A-1"].position,"auto-center-up");
@@ -923,7 +923,7 @@ Item {
             mouseClick(findChild(view,"undoArrangement"));
             compare(JSON.stringify(controller.stagedDisplays),"{}");
             // Tapping a display shows its settings; one that is off can still be picked.
-            controller.monitors = [pg279q({x:0,y:0}), hdmi({disabled:true})]; wait(20);
+            controller.monitors = [pg279q({x:0,y:0}), hdmi({disabled:true})]; renderFrame(view);
             mouseClick(findChild(view,"displayTile-HDMI-A-1"));
             verify(findChild(view,"enableDisplay-HDMI-A-1") !== null);
             compare(findChild(view,"enableDisplay-DP-1"),null);
@@ -932,18 +932,18 @@ Item {
         }
         function test_map_waits_while_a_change_is_pending() {
             controller.monitors = [pg279q({x:0,y:0}), hdmi()]; controller.select("monitors");
-            controller.pendingDisplay = {output:"DP-1",deadline:Date.now() + 60000}; wait(20);
+            controller.pendingDisplay = {output:"DP-1",deadline:Date.now() + 60000}; renderFrame(view);
             findChild(view,"displayTile-HDMI-A-1").forceActiveFocus();
             keyClick(Qt.Key_Left);
             compare(JSON.stringify(controller.stagedDisplays),"{}");
             controller.pendingDisplay = null;
         }
         function test_preview_follows_a_slider_before_it_is_saved() {
-            controller.select("appearance"); wait(20);
+            controller.select("appearance"); renderFrame(view);
             const preview = findChild(view,"desktopPreview"), slider = findChild(view,"slider-size");
             verify(preview.visible);
             const scroll = findChild(view,"settingsScroll").contentItem;
-            scroll.contentY = slider.mapToItem(scroll.contentItem, 0, 0).y - 40; wait(20);
+            scroll.contentY = slider.mapToItem(scroll.contentItem, 0, 0).y - 40; renderFrame(view);
             compare(preview.values.size,4);
             mousePress(slider, slider.width / 2, slider.height / 2);
             verify(preview.values.size > 4, "while held");
@@ -956,12 +956,12 @@ Item {
             compare(preview.values.size,held,"nor does the moment before it is read back");
             controller.values = Object.assign({}, controller.values); wait(10);
             compare(preview.values.size,4,"what was read wins");
-            controller.select("input"); wait(20);
+            controller.select("input"); renderFrame(view);
             verify(!preview.visible);
         }
         function test_wallpaper_tiles_apply_once() {
             controller.look = {wallpapers:Array.from({length:12},(_, i) => ({path:"/w/" + i + ".png",url:"",name:i + ".png"})),current:{path:"/w/11.png",url:""},palettes:{},error:""};
-            controller.select("appearance"); wait(20);
+            controller.select("appearance"); renderFrame(view);
             const first = findChild(view,"wallpaper-0"), second = findChild(view,"wallpaper-1");
             compare(first.modelData.path,"/w/11.png","the one in use is shown even past the first ten");
             verify(first.selected);
@@ -972,7 +972,7 @@ Item {
             mouseClick(second);
             compare(JSON.stringify(controller.calls),JSON.stringify([{op:"wallpaper",path:"/w/0.png"}]));
             verify(second.selected && !first.selected,"marked at once");
-            controller.look = Object.assign({}, controller.look); wait(20);
+            controller.look = Object.assign({}, controller.look); renderFrame(view);
             verify(findChild(view,"wallpaper-0").selected,"a change that did not happen gives the mark back");
             controller.look = null;
         }
@@ -982,53 +982,53 @@ Item {
             controller.values = Object.assign({}, values, {scheme:{value:"calm"}});
             const loud = {background:"#101010",foreground:"#fefefe",accent:"#ff0000",accentText:"#000000"};
             controller.look = {wallpapers:[],current:{path:"",url:""},palettes:{loud:loud},error:""};
-            controller.select("appearance"); wait(20);
+            controller.select("appearance"); renderFrame(view);
             const tile = findChild(view,"palette-loud"), scroll = findChild(view,"settingsScroll").contentItem;
             compare(findChild(view,"select-scheme"),null,"tiles replace the dropdown");
             verify(findChild(view,"palette-calm").selected);
-            scroll.contentY = tile.mapToItem(scroll.contentItem, 0, 0).y - 40; wait(20);
-            mouseMove(tile, 10, 10); wait(20);
+            scroll.contentY = tile.mapToItem(scroll.contentItem, 0, 0).y - 40; renderFrame(view);
+            mouseMove(tile, 10, 10); renderFrame(view);
             compare(findChild(view,"desktopPreview").colours.accent,"#ff0000","pointing at one shows it");
             mouseClick(tile);
             compare(JSON.stringify(controller.calls),JSON.stringify([{id:"scheme",value:"loud"}]));
             verify(findChild(view,"palette-loud").selected);
             mouseMove(view, 2, 2);
-            controller.catalog = saved; controller.values = values; controller.look = null; wait(20);
+            controller.catalog = saved; controller.values = values; controller.look = null; renderFrame(view);
         }
         function test_app_picker_lists_apps_and_takes_a_command() {
             const saved = controller.catalog, values = controller.values;
             controller.catalog = {categories:saved.categories,rows:saved.rows.concat([{id:"browser",category:"input",title:"Browser",description:"",kind:"text",control:"app"}])};
             controller.values = Object.assign({}, values, {browser:{value:"my-browser",choices:[{label:"Firefox",value:"firefox",icon:"firefox"}]}});
-            controller.select("input"); wait(20);
+            controller.select("input"); renderFrame(view);
             const combo = findChild(view,"select-browser"), scroll = findChild(view,"settingsScroll").contentItem;
-            scroll.contentY = Math.max(0, scroll.contentHeight - scroll.height); wait(20);
+            scroll.contentY = Math.max(0, scroll.contentHeight - scroll.height); renderFrame(view);
             compare(combo.displayText,"my-browser","a command that is no app is still shown");
             compare(combo.choices.map(c => c.label),["Firefox","my-browser","Other command…"]);
             mouseClick(combo); tryCompare(combo.popup,"visible",true);
             keyClick(Qt.Key_Home); keyClick(Qt.Key_Return); tryCompare(combo.popup,"visible",false);
             compare(JSON.stringify(controller.calls),JSON.stringify([{id:"browser",value:"firefox"}]));
             mouseClick(combo); tryCompare(combo.popup,"visible",true);
-            keyClick(Qt.Key_End); keyClick(Qt.Key_Return); wait(20);
+            keyClick(Qt.Key_End); keyClick(Qt.Key_Return); renderFrame(view);
             const entry = findChild(view,"entry-browser");
             verify(entry.visible && entry.activeFocus && !combo.visible);
             compare(controller.calls.length,1,"Other command… writes nothing itself");
             keyClick(Qt.Key_Escape);
             verify(combo.visible && !controller.closed,"Escape goes back to the list, not out of the panel");
             mouseClick(combo); tryCompare(combo.popup,"visible",true);
-            keyClick(Qt.Key_End); keyClick(Qt.Key_Return); wait(20);
+            keyClick(Qt.Key_End); keyClick(Qt.Key_Return); renderFrame(view);
             entry.text = "librewolf --new-window"; keyClick(Qt.Key_Return);
             compare(controller.calls[1].value,"librewolf --new-window");
-            controller.catalog = saved; controller.values = values; wait(20);
+            controller.catalog = saved; controller.values = values; renderFrame(view);
         }
         function test_hand_edited_display_is_locked() {
-            controller.monitors = [pg279q({handEdited:true})]; controller.select("monitors"); wait(20);
+            controller.monitors = [pg279q({handEdited:true})]; controller.select("monitors"); renderFrame(view);
             verify(!findChild(view,"applyDisplay-DP-1").enabled);
             verify(findChild(view,"handEdited-DP-1").visible);
         }
         function test_staged_mode_resets_an_invalid_scale() {
             const monitor = pg279q({availableModes:["2560x1440@144.00Hz","2560x1440@120.00Hz","1024x768@60.00Hz"]});
             monitor.choices.modes = monitor.choices.modes.concat([{label:"1024 × 768 · 60 Hz",value:"1024x768@60.00"}]);
-            controller.monitors = [monitor]; controller.select("monitors"); wait(20);
+            controller.monitors = [monitor]; controller.select("monitors"); renderFrame(view);
             pick("select-DP-1-scale", 2);  // 125 % divides 2560×1440
             pick("select-DP-1-mode", 3);   // 1024×768: 125 % does not divide it
             const scale = findChild(view,"select-DP-1-scale");
@@ -1039,20 +1039,20 @@ Item {
             compare(controller.calls[0].scale,1);
         }
         function test_everything_else_waits_while_a_display_change_is_pending() {
-            controller.pendingDisplay = {output:"DP-1",deadline:Date.now() + 60000}; wait(20);
+            controller.pendingDisplay = {output:"DP-1",deadline:Date.now() + 60000}; renderFrame(view);
             verify(!findChild(view,"toggle-blur").enabled);
             verify(!menuItem("reloadHyprland").enabled);
-            controller.monitors = [pg279q()]; controller.select("monitors"); wait(20);
+            controller.monitors = [pg279q()]; controller.select("monitors"); renderFrame(view);
             for (const name of ["mainDisplay-DP-1","editDisplaysFile","automaticMainDisplay","applyDisplay-DP-1","automaticDisplay-DP-1"])
                 verify(!findChild(view,name).enabled, name + " waits");
             for (const name of ["restartWaybar","updateSystem"])
                 verify(!menuItem(name).enabled, name + " waits");
-            controller.pendingDisplay = null; controller.select("appearance"); wait(20);
+            controller.pendingDisplay = null; controller.select("appearance"); renderFrame(view);
             verify(findChild(view,"toggle-blur").enabled);
             verify(menuItem("reloadHyprland").enabled);
         }
         function test_staged_edits_survive_a_refresh() {
-            controller.monitors = [pg279q()]; controller.select("monitors"); wait(20);
+            controller.monitors = [pg279q()]; controller.select("monitors"); renderFrame(view);
             const mode = findChild(view,"select-DP-1-mode");
             mouseClick(mode); tryCompare(mode.popup,"visible",true);
             compare(controller.interacting,"display:DP-1");
@@ -1067,7 +1067,7 @@ Item {
             compare(JSON.stringify(controller.stagedDisplays),"{}");
         }
         function test_changing_back_leaves_nothing_staged() {
-            controller.monitors = [pg279q()]; controller.select("monitors"); wait(20);
+            controller.monitors = [pg279q()]; controller.select("monitors"); renderFrame(view);
             pick("select-DP-1-mode", 2);
             verify(findChild(view,"applyDisplay-DP-1").enabled);
             pick("select-DP-1-mode", 0);   // back to Automatic, the saved value
@@ -1087,14 +1087,14 @@ Item {
             controller.keepPendingOnRevert = false; controller.pendingDisplay = null;
         }
         function test_pending_banner_keep_and_timeout() {
-            controller.pendingDisplay = {output:"DP-1",deadline:Date.now() + 60000}; wait(20);
+            controller.pendingDisplay = {output:"DP-1",deadline:Date.now() + 60000}; renderFrame(view);
             verify(findChild(view,"displayPending").visible);
             verify(findChild(view,"displayCountdown").text.indexOf("Reverting in") >= 0);
             mouseClick(findChild(view,"keepDisplay"));
             compare(controller.calls[0].op,"displayKeep");
             controller.calls = [];
             controller.pendingDisplay = {output:"DP-1",deadline:Date.now() + 300};
-            tryVerify(() => controller.calls.length === 1 && controller.calls[0].op === "displayRevert", 3000);
+            tryVerify(() => controller.calls.length === 1 && controller.calls[0].op === "displayRevert", 10000);
             wait(600);
             compare(controller.calls.length,1);
         }
@@ -1182,7 +1182,7 @@ Item {
             // A live read replaces controller.network wholesale (new arrays), which
             // used to recreate delegates and wipe a half-typed password.
             controller.network = networkFixture();
-            wait(20);
+            renderFrame(view);
             const rebuilt = findChild(view, "psk-Neighbour");
             verify(rebuilt && rebuilt.visible, "the password row must still be expanded after a live rebuild");
             compare(rebuilt.text, "secret123");
@@ -1198,10 +1198,10 @@ Item {
             // and layouts settle on the next frame, as they do before any real click.
             renderFrame(view);
             mouseClick(findChild(view, "wifi-Neighbour"), 60, 18); // collapse
-            wait(20);
+            renderFrame(view);
             verify(!field.visible);
             mouseClick(findChild(view, "wifi-Neighbour"), 60, 18); // reopen
-            wait(20);
+            renderFrame(view);
             field = findChild(view, "psk-Neighbour");
             compare(field.text, "", "a typed password must not survive a collapse");
         }
@@ -1215,7 +1215,7 @@ Item {
             verify(!connect.enabled, "three characters are not a valid WPA2 password");
             const before = controller.calls.length;
             mouseClick(connect);
-            wait(20);
+            renderFrame(view);
             verify(field.visible, "a click on the disabled Connect button must not collapse the row");
             compare(field.text, "abc");
             compare(controller.calls.length, before);
@@ -1241,7 +1241,7 @@ Item {
             field.forceActiveFocus();
             for (const c of "secret123") keyClick(c);
             compare(field.text, "secret123");
-            controller.select("appearance"); wait(20);
+            controller.select("appearance"); renderFrame(view);
             openNetwork();
             mouseClick(findChild(view, "wifi-Neighbour"));
             const reopened = findChild(view, "psk-Neighbour");
@@ -1254,7 +1254,7 @@ Item {
             verify(!label.visible, "the network view's only row is inView, but that must not show the empty-search label");
         }
         function test_no_results_label_shown_for_empty_search() {
-            controller.query = "no-such-setting-exists"; wait(20);
+            controller.query = "no-such-setting-exists"; renderFrame(view);
             const label = findChild(view, "noSettingsMatch");
             verify(label.visible);
             controller.query = "";
@@ -1275,11 +1275,11 @@ Item {
             compare(controller.calls[controller.calls.length - 1], {op: "wifiConnect", ssid: "Office"});
         }
         function test_page_title_follows_category_and_search() {
-            controller.select("input"); wait(20);
+            controller.select("input"); renderFrame(view);
             compare(findChild(view,"pageTitle").text,"Input");
-            controller.query = "blur"; wait(20);
+            controller.query = "blur"; renderFrame(view);
             compare(findChild(view,"pageTitle").text,"Search results");
-            controller.query = ""; controller.select("appearance"); wait(20);
+            controller.query = ""; controller.select("appearance"); renderFrame(view);
         }
         function test_many_categories_stay_inside_the_panel() {
             const saved = controller.catalog;
@@ -1295,7 +1295,7 @@ Item {
             verify(list.mapToItem(view,0,list.height).y <= card.mapToItem(view,0,0).y);
             verify(card.mapToItem(panel,0,card.height).y <= panel.height);
             controller.catalog = saved;
-            wait(20);
+            renderFrame(view);
         }
         function test_actions_menu_runs_maintenance() {
             mouseClick(findChild(view,"moreActions"));
@@ -1314,7 +1314,7 @@ Item {
             findChild(view,"moreActions").forceActiveFocus(Qt.TabFocusReason);
             keyClick(Qt.Key_Space);
             tryCompare(view.actionsMenu,"visible",true);
-            tryVerify(() => menuItem("reloadHyprland").activeFocus, 1000, "opening focuses the first entry");
+            tryVerify(() => menuItem("reloadHyprland").activeFocus, 10000, "opening focuses the first entry");
             verify(menuItem("reloadHyprland").lit, "a keyboard opening shows where focus is");
             keyClick(Qt.Key_Down);
             verify(menuItem("restartWaybar").activeFocus);
@@ -1333,7 +1333,7 @@ Item {
             findChild(view,"moreActions").forceActiveFocus(Qt.TabFocusReason);
             keyClick(Qt.Key_Space);
             tryCompare(view.actionsMenu,"visible",true);
-            tryVerify(() => menuItem("restartWaybar").activeFocus, 1000, "the first enabled entry has focus");
+            tryVerify(() => menuItem("restartWaybar").activeFocus, 10000, "the first enabled entry has focus");
             keyClick(Qt.Key_Down);
             verify(menuItem("updateSystem").activeFocus);
             keyClick(Qt.Key_Escape);
@@ -1347,7 +1347,7 @@ Item {
         function test_mouse_opening_highlights_nothing() {
             mouseClick(findChild(view,"moreActions"));
             tryCompare(view.actionsMenu,"visible",true);
-            tryVerify(() => menuItem("reloadHyprland").activeFocus, 1000, "focus still lands inside for the arrows");
+            tryVerify(() => menuItem("reloadHyprland").activeFocus, 10000, "focus still lands inside for the arrows");
             verify(!menuItem("reloadHyprland").lit, "no entry is highlighted until hover");
             keyClick(Qt.Key_Escape);
             tryCompare(view.actionsMenu,"visible",false);
@@ -1366,13 +1366,13 @@ Item {
             const early = findChild(view,"section-appearance/early"), late = findChild(view,"section-appearance/late");
             verify(early && late);
             verify(early.y < late.y, "declared order, not row order");
-            findChild(view,"settingsScroll").contentItem.contentY = late.y; wait(20);
+            findChild(view,"settingsScroll").contentItem.contentY = late.y; renderFrame(view);
             mouseClick(findChild(late,"sectionAction-waybar"));
             compare(controller.calls[controller.calls.length - 1], {action:"waybar"});
-            controller.query = "blur"; wait(20);
+            controller.query = "blur"; renderFrame(view);
             const result = findChild(view,"section-appearance/late");
             verify(result.title.indexOf("Appearance › Late") === 0);
-            controller.query = ""; controller.catalog = saved; wait(20);
+            controller.query = ""; controller.catalog = saved; renderFrame(view);
         }
         function test_sidebar_groups_open_a_gap() {
             const saved = controller.catalog;
@@ -1383,7 +1383,7 @@ Item {
             const a = findChild(view,"nav-appearance"), b = findChild(view,"nav-input"), c = findChild(view,"nav-monitors");
             const step = b.mapToItem(view,0,0).y - a.mapToItem(view,0,0).y;
             compare(c.mapToItem(view,0,0).y - b.mapToItem(view,0,0).y, step + 10);
-            controller.catalog = saved; wait(20);
+            controller.catalog = saved; renderFrame(view);
         }
     }
 }

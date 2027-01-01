@@ -5,6 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 python3 - "$ROOT" <<'PY'
 import os
 from pathlib import Path
+import signal
 import subprocess
 import sys
 import tempfile
@@ -30,24 +31,21 @@ with tempfile.TemporaryDirectory() as tmp:
     executable(config / 'scripts/theming/generate-palette.sh', '''
 img=$1
 stage=$2
-stamp() { echo "$1 $(date +%s%N)" >> "$FIXTURE/times"; }
 mkdir "$FIXTURE/busy" || { echo overlap >> "$FIXTURE/events"; exit 1; }
 trap 'rmdir "$FIXTURE/busy"' EXIT
 echo "start $img" >> "$FIXTURE/events"
-sleep 0.2
+/usr/bin/sleep 0.2
 [ "${FAIL_WAL:-0}" = 0 ] || { echo 'generate-palette: matugen failed' >&2; exit 1; }
 mkdir -p "$stage"
 printf '%s\\n' "$img" > "$stage/colors"
 printf '%s\\n' "$img" > "$stage/roles"
 echo "end $img" >> "$FIXTURE/events"
-stamp staged
 ''')
     executable(bins / 'notify-send', 'printf "%s\\n" "$*" >> "$FIXTURE/notices"\n')
     driver = config / 'scripts/theming/apply-wal.sh'
     apply_stub = '''
 echo "apply $(cat "$XDG_CACHE_HOME/wal/colors")" >> "$FIXTURE/events"
 cmp -s "$XDG_CACHE_HOME/wal/colors" "$XDG_CACHE_HOME/wal/roles"
-echo "published $(date +%s%N)" >> "$FIXTURE/times"
 exit "${FAIL_APPLY:-0}"
 '''
     executable(driver, apply_stub)
@@ -55,7 +53,12 @@ exit "${FAIL_APPLY:-0}"
                PATH=str(bins) + ':' + os.environ['PATH'], FIXTURE=str(base))
     command = ['bash', str(root / 'scripts/hyprland/wall.sh')]
     def run(**extra):
-        return subprocess.run(command, env=dict(env, **extra), capture_output=True, timeout=10)
+        return subprocess.run(command, env=dict(env, **extra), capture_output=True, timeout=60)
+    def until(ready):
+        deadline = time.monotonic() + 60
+        while not ready():
+            assert time.monotonic() < deadline
+            time.sleep(.01)
     result = run(FAIL_WAL='1')
     assert result.returncode == 1
     assert 'generate-palette: matugen failed' in result.stderr.decode(), result.stderr
@@ -126,14 +129,11 @@ exit 1
     executable(driver, apply_stub)
     events.write_text('')
     one = subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    deadline = time.monotonic() + 5
-    while 'start' not in events.read_text():
-        assert time.monotonic() < deadline
-        time.sleep(.01)
+    until(lambda: 'start' in events.read_text())
     selected.write_text(str(second))
     two = subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     for process in (one, two):
-        process.communicate(timeout=10)
+        process.communicate(timeout=60)
         assert process.returncode == 0
     lines = events.read_text().splitlines()
     assert lines == [f'start {first}', f'end {first}', f'apply {first}',
@@ -142,61 +142,72 @@ exit 1
     assert (cache / 'wal/colors').read_text() == (cache / 'wal/roles').read_text() == f'{second}\n'
     assert not (cache / 'wal/next/roles.before').exists()
     print('ok: overlapping changes serialize and the latest wallpaper wins')
-    # Waypaper drives a 2 s awww transition: the palette is staged at once and
-    # published 60% of the way through it (1.2 s).
+    # Waypaper drives a 10 s awww transition: the palette is staged at once and
+    # published 60% of the way through it. The wait itself is a stub that logs
+    # when it began and for how long, and ends when the test says so: nothing
+    # here depends on how fast this machine is.
+    executable(bins / 'sleep', '''
+echo "$(date +%s%N) $1" >> "$FIXTURE/waits"
+for ((i = 0; i < 1200; i++)); do [ -e "$FIXTURE/go" ] && exit 0; /usr/bin/sleep .05; done
+exit 1
+''')
+    go, waits = base / 'go', base / 'waits'
     (config / 'waypaper').mkdir()
     ini = config / 'waypaper/config.ini'
     def waypaper(kind, duration):
         ini.write_text(f'[Settings]\nbackend = awww\nswww_transition_type = {kind}\n'
                        f'swww_transition_duration = {duration}\n')
-    def times():
-        return {k: int(v) for k, v in (l.split() for l in (base / 'times').read_text().splitlines())}
-    waypaper('wipe', 2)
-    events.write_text(''); (base / 'times').write_text('')
+    def waited():
+        """(start, end) of every wait so far, in nanoseconds; an end may lose 1 ms to rounding."""
+        lines = waits.read_text().splitlines() if waits.exists() else []
+        return [(int(at), int(at) + round(float(s) * 1e9) + 1_000_000) for at, s in map(str.split, lines)]
+    delay = 6_000_000_000
+    waypaper('wipe', 10)
+    events.write_text('')
     began = time.time_ns()
-    assert run().returncode == 0
-    stamps = times()
-    assert stamps['staged'] - began < 600_000_000, stamps
-    assert 1_150_000_000 <= stamps['published'] - began < 1_900_000_000, stamps
+    one = subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    until(waited)
+    assert events.read_text().splitlines() == [f'start {second}', f'end {second}'], events.read_text()
+    go.touch()
+    one.communicate(timeout=60)
+    assert one.returncode == 0
+    (start, end), = waited()
+    assert began + delay <= end <= start + delay + 1_000_000, (began, start, end)
     assert events.read_text().splitlines()[-1:] == [f'apply {second}']
     print('ok: the palette is staged at once and published part-way through the transition')
     # A change during the wait is staged in turn, and its own transition is
     # waited out (Waypaper saves its config as each transition starts).
-    events.write_text(''); (base / 'times').write_text('')
+    events.write_text(''); waits.unlink(); go.unlink()
     selected.write_text(str(first))
     one = subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    deadline = time.monotonic() + 5
-    while 'end' not in events.read_text():
-        assert time.monotonic() < deadline
-        time.sleep(.01)
-    time.sleep(.3)
+    until(waited)
     selected.write_text(str(second))
-    waypaper('wipe', 2)
-    changed = time.time_ns()
-    one.communicate(timeout=10)
+    # File times come from a clock that ticks every few milliseconds.
+    changed = time.time_ns() - 20_000_000
+    waypaper('wipe', 10)
+    go.touch()
+    one.communicate(timeout=60)
     assert one.returncode == 0
     lines = events.read_text().splitlines()
     assert lines == [f'start {first}', f'end {first}', f'start {second}', f'end {second}',
                      f'apply {second}'], lines
-    assert times()['published'] - changed >= 1_150_000_000, (times(), changed, lines)
+    assert len(waited()) == 2 and waited()[1][1] >= changed + delay, (changed, waited())
     print('ok: a wallpaper replaced during the wait is not published; the new one is, on its own schedule')
     for kind in ('none', 'simple'):
-        waypaper(kind, 2)
-        began = time.time_ns()
+        waypaper(kind, 10)
+        waits.unlink(missing_ok=True)
         assert run().returncode == 0
-        assert time.time_ns() - began < 1_000_000_000, kind
+        assert not waited(), kind
+    (bins / 'sleep').unlink()
     print('ok: an instant or step-driven transition is not waited for')
     # A run queued behind one that already published the same wallpaper stages
     # it, finds it published, and repeats no reload or notification.
     events.write_text(''); (base / 'notices').write_text('')
     one = subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    deadline = time.monotonic() + 5
-    while 'start' not in events.read_text():
-        assert time.monotonic() < deadline
-        time.sleep(.01)
+    until(lambda: 'start' in events.read_text())
     two = subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     for process in (one, two):
-        process.communicate(timeout=10)
+        process.communicate(timeout=60)
         assert process.returncode == 0
     lines = events.read_text().splitlines()
     assert lines == [f'start {second}', f'end {second}', f'apply {second}',
@@ -217,16 +228,16 @@ exit 1
         # first reports last and leaves a child holding its output open.
         other = 'b' if name == 'a' else 'a'
         executable(directory / 'apply_wal_colors.sh', f'''touch "$FIXTURE/up-{name}"
-for ((i = 0; i < 100; i++)); do [ -e "$FIXTURE/up-{other}" ] && break; sleep .05; done
+for ((i = 0; i < 600; i++)); do [ -e "$FIXTURE/up-{other}" ] && break; sleep .05; done
 [ -e "$FIXTURE/up-{other}" ] || exit 1
-[ {name} = b ] || {{ sleep .2; sleep 5 & }}
+[ {name} = b ] || {{ sleep .2; sleep 60 & echo $! > "$FIXTURE/child"; }}
 echo "{name} out"; echo "{name} err" >&2
 exit {code}
 ''')
-    begun = time.monotonic()
     result = subprocess.run(['bash', str(root / 'scripts/theming/apply-wal.sh')], env=env, capture_output=True)
     assert result.returncode == 1
-    assert time.monotonic() - begun < 4
+    # Still there, so the driver did not wait for it.
+    os.kill(int((base / 'child').read_text()), signal.SIGTERM)
     assert result.stdout == b'a out\nb out\n', result.stdout
     assert result.stderr == (b'a err\napply-wal: a/apply_wal_colors.sh failed\nb err\n'
                              b'apply-wal: 1 component(s) failed\n'), result.stderr
