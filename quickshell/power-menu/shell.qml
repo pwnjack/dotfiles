@@ -4,17 +4,21 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
+import "style"
 
 // The power menu. Started by scripts/hyprland/power-menu.sh; the process exits
 // on close, so nothing stays resident between visits.
 ShellRoot {
     id: root
     readonly property string configDir: Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"
-    readonly property color background: Quickshell.env("POWER_BACKGROUND") || "#05090c"
-    readonly property color foreground: Quickshell.env("POWER_FOREGROUND") || "#cfddde"
-    readonly property color accent: Quickshell.env("POWER_ACCENT") || "#6097a1"
-    readonly property color overAccent: Quickshell.env("POWER_ON_ACCENT") || "#05090c"
+    Theme { id: theme }
+    readonly property color background: theme.background
+    readonly property color surface: theme.surface
+    readonly property color foreground: theme.foreground
+    readonly property color accent: theme.accent
+    readonly property color overAccent: theme.accentInk
     readonly property string uptime: Quickshell.env("POWER_UPTIME") || ""
+    readonly property string ask: Quickshell.env("POWER_ASK") || ""
     property bool opened: true
 
     function close() { opened = false; Qt.quit(); }

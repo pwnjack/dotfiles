@@ -7,5 +7,4 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/qs-launch.sh"
 qs_launch keybinds-overlay keybinds Keybindings 'the keybindings overlay'
 if qs_ipc toggle >/dev/null 2>&1; then exit 0; fi
-qs_theme KEYBINDS
 qs_start

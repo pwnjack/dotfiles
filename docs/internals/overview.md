@@ -40,7 +40,7 @@ calendar card, media card, sound popover, update card, weather card and AI
 sidebar are launched on demand and exit when closed (the sidebar once a reply
 that is still arriving is saved), so none keeps a UI runtime resident. The search
 bar and the [workspace overview](workspace-overview.md) are the exceptions: they
-wait hidden in one shared process, because a cold start would lose typed letters in one and show
+wait hidden in one shared process, which also shows the [volume](volume-display.md), because a cold start would lose typed letters in one and show
 before the other moves ([more](search-bar.md#it-stays-running)). The desktop
 clock's process runs only while the clock is on, and wakes once a minute. The workspace dots are a native
 Waybar module that listens to Hyprland's event socket instead of polling.

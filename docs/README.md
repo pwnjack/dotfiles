@@ -52,6 +52,7 @@ Design notes, rules and traps, for changing the code rather than using it.
 **The bar and its cards:** [workspaces](internals/workspaces.md) ·
 [calendar](internals/calendar.md) · [weather](internals/weather-card.md) ·
 [media](internals/media-card.md) · [sound](internals/sound-popover.md) ·
+[volume display](internals/volume-display.md) ·
 [updates, and the window every card shares](internals/update-card.md)
 
 **Other components:** [settings panel](internals/settings-panel.md) ·

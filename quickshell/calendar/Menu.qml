@@ -30,7 +30,7 @@ Rectangle {
     readonly property real pad: card.px(5)
     readonly property real rowHeight: card.px(28)
     // As wide as the longest label (with its dot and tick), within maxWidth; longer labels elide.
-    FontMetrics { id: metrics; font.family: menu.card.c.monoFont; font.pixelSize: menu.card.px(Style.text.body) }
+    FontMetrics { id: metrics; font.pixelSize: menu.card.px(Style.text.body) }
     readonly property real labelWidth: items.reduce((w, i) => Math.max(w, metrics.advanceWidth(i.label)), 0)
     width: Math.min(maxWidth, Math.max(card.px(180), labelWidth + card.px(9 + 17 + 8 + 14 + 9) + 2 * pad))
     height: Math.min(maxHeight, items.length * rowHeight + 2 * pad)
@@ -99,7 +99,6 @@ Rectangle {
                 textFormat: Text.PlainText
                 text: item.modelData.label
                 color: menu.card.c.foreground
-                font.family: menu.card.c.monoFont
                 font.pixelSize: menu.card.px(Style.text.body)
             }
             Text {

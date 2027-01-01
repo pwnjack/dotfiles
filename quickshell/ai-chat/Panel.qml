@@ -92,7 +92,7 @@ FocusScope {
         id: frame
         anchors.fill: parent
         radius: panel.px(Style.radius.panel)
-        color: Qt.rgba(panel.background.r, panel.background.g, panel.background.b, 0.84)
+        color: panel.controller.surface
         border.width: 1
         border.color: panel.tone(Style.tone.outline)
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: panel.takeFocus() } // a11y: not a control

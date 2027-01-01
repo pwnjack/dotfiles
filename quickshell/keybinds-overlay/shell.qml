@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
+import "style"
 
 // Super+H keybindings overlay. Started by scripts/hyprland/keybinds-overlay.sh;
 // the process exits on close, so nothing stays resident between visits.
@@ -17,10 +18,12 @@ ShellRoot {
     property var sheet: []
     property string query: ""
     property double openedAt: 0
-    readonly property color background: Quickshell.env("KEYBINDS_BACKGROUND") || "#05090c"
-    readonly property color foreground: Quickshell.env("KEYBINDS_FOREGROUND") || "#cfddde"
-    readonly property color accent: Quickshell.env("KEYBINDS_ACCENT") || "#6097a1"
-    readonly property string monoFont: Quickshell.env("KEYBINDS_FONT") || "monospace"
+    Theme { id: theme }
+    readonly property color background: theme.background
+    readonly property color surface: theme.surface
+    readonly property color foreground: theme.foreground
+    readonly property color accent: theme.accent
+    readonly property string monoFont: theme.mono
 
     function close() {
         opened = false;

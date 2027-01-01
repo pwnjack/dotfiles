@@ -2,8 +2,8 @@
 #
 # Shared start-up for the on-demand Quickshell launchers in scripts/hyprland/.
 # A launcher sources this, calls qs_launch (checks and the launch lock), asks
-# a running instance with qs_ipc, exports its palette with qs_theme and its own
-# settings, then ends with qs_start. Requests are serialised, and the
+# a running instance with qs_ipc, exports its own settings, then ends with
+# qs_start. Colours and fonts are quickshell/style/Theme.qml's. Requests are serialised, and the
 # Quickshell process exits when its surface closes, so nothing runs between
 # visits. Run from a keybind or a Waybar click, stderr goes nowhere: every
 # failure is also a notification.
@@ -36,34 +36,6 @@ qs_launch() {
 }
 
 qs_ipc() { qs -p "$qs_entry" ipc call "$qs_target" "$@" 9>&-; }
-
-# qs_theme <PREFIX> [role...]: exports <PREFIX>_BACKGROUND, _FOREGROUND,
-# _ACCENT, _ON_ACCENT, one <PREFIX>_<ROLE> per extra role, and <PREFIX>_FONT.
-# Tested as a condition: under set -e a failure inside $(...) would end the
-# launcher silently. A palette that was never generated reads as palette.sh's
-# fallback; only a failing helper leaves nothing exported, and then the QML
-# uses its built-in colours.
-qs_theme() {
-    local prefix=$1 name value font foreground accent on_accent
-    shift
-    # shellcheck source=scripts/theming/palette.sh
-    source "$config_dir/scripts/theming/palette.sh" || qs_fail "Cannot load the theme palette for $qs_noun."
-    local -a wal
-    # shellcheck disable=SC2034  # read by role_load and wal_role
-    local -A role=()
-    local -a extra=()
-    if wal_load && role_load && foreground=$(wal_readable_on "${wal[0]}") \
-        && accent=$(wal_role primary) && on_accent=$(wal_role on_primary); then
-        for name; do
-            value=$(wal_role "$name") || { extra=(); break; }
-            extra+=("${prefix}_${name^^}=$value")
-        done
-        export "${prefix}_BACKGROUND=${wal[0]}" "${prefix}_FOREGROUND=$foreground" \
-            "${prefix}_ACCENT=$accent" "${prefix}_ON_ACCENT=$on_accent" "${extra[@]}"
-    fi
-    font=$(option "$config_dir/options/font")
-    export "${prefix}_FONT=$font"
-}
 
 # qs_anchor <PREFIX>: exports <PREFIX>_CURSOR_X and <PREFIX>_BAR_POSITION for
 # a bar popover. Waybar does not say where on the module the click landed; the

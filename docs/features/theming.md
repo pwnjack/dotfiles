@@ -37,6 +37,9 @@ spot at standard contrast, with the same wallpaper and source-colour choice.
 Background, foreground and desktop colour roles follow the selected style
 and contrast. Error messages use matugen's error colour.
 
+How see-through the panels are is a separate choice, [Panel
+background](settings-panel.md#solid-or-glass).
+
 If the colours look wrong, see
 [Troubleshooting](../maintenance.md#troubleshooting). The pipeline, each
 component and how to add one are in [how it is built](../internals/theming.md).

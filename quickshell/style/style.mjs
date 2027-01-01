@@ -51,5 +51,12 @@ export const tone = {
     dim: 0.72,     // quiet text
     outline: 0.16, // the edge of a panel
     line: 0.1,     // a divider, the edge of a group
-    raised: 0.09,  // a surface above the background
+    raised: 0.09,  // a button, a row, a group: above the background
+    hover: 0.15,   // and the same under the pointer
 };
+
+// How much of a panel covers what is behind it: options/panel-background.
+export const surface = { solid: 0.93, glass: 0.68 };
+
+// Every glyph. Words use the desktop's own font: leave font.family out.
+export const iconFont = "Symbols Nerd Font";

@@ -73,6 +73,12 @@ wait_for false; assert_eq "$?" 1 "wait_for returns 1 once its bound is spent"
 wait_for test -e "$dir/later"; assert_eq "$?" 0 "wait_for sees a file that appears"
 unset WAIT_FOR_TRIES
 
+# A suite starts the same whatever the shell that ran it had set.
+start=$(umask 0000; env -u LC_CTYPE LC_ALL=C LANG=C bash -c \
+    '. "$1"; umask; printf "\U000F0C9B"' _ "$ROOT/scripts/lib/assert.sh")
+assert_eq "$start" "0022
+$(printf '\U000F0C9B')" "sourcing it sets a private umask and a UTF-8 locale"
+
 summary_status=$( (PASSED=0 FAILED=1; test_summary >/dev/null) && echo 0 || echo 1)
 assert_eq "$summary_status" 1 "test_summary returns nonzero after a failure"
 

@@ -15,6 +15,7 @@ Item {
         property bool closed: false
         property var sheet: []
         property color background: "#05090c"
+        property color surface: "#05090c"
         property color foreground: "#cfddde"
         property color accent: "#6097a1"
         property string monoFont: "monospace"

@@ -21,7 +21,6 @@ FocusScope {
     // Fixed amber keeps warnings distinct from the wallpaper accent.
     readonly property color warn: "#e3a857"
     readonly property color warnInk: "#1a1206"
-    readonly property string monoFont: controller.monoFont
     readonly property string mode: controller.mode
     readonly property var result: mode === "result" && controller.run ? Model.result(controller.run) : null
     readonly property Item activeView: mode === "running" ? progressView : mode === "result" ? resultView : summaryView
@@ -78,7 +77,7 @@ FocusScope {
             Glide {}
         }
         radius: card.px(Style.radius.panel)
-        color: Qt.rgba(card.background.r, card.background.g, card.background.b, 0.68)
+        color: card.controller.surface
         border.width: 1
         border.color: card.result && card.result.tone === "warn"
             ? Qt.rgba(card.warn.r, card.warn.g, card.warn.b, 0.55)

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "style"
 import "model.mjs" as Model
 
 // The weather card for Waybar's custom/weather. Started by
@@ -11,10 +12,11 @@ import "model.mjs" as Model
 ShellRoot {
     id: root
     readonly property string configDir: Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"
-    readonly property color background: Quickshell.env("WEATHER_BACKGROUND") || "#05090c"
-    readonly property color foreground: Quickshell.env("WEATHER_FOREGROUND") || "#cfddde"
-    readonly property color accent: Quickshell.env("WEATHER_ACCENT") || "#6097a1"
-    readonly property string monoFont: Quickshell.env("WEATHER_FONT") || "monospace"
+    Theme { id: theme }
+    readonly property color background: theme.background
+    readonly property color surface: theme.surface
+    readonly property color foreground: theme.foreground
+    readonly property color accent: theme.accent
     // Global, so negative on an output left of the origin; NaN when unknown.
     readonly property real cursorX: Number(Quickshell.env("WEATHER_CURSOR_X") || "NaN")
     readonly property bool barAtBottom: Quickshell.env("WEATHER_BAR_POSITION") === "bottom"

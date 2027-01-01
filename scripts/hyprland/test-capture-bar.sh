@@ -16,8 +16,7 @@ trap 'rm -rf "$TMP"' EXIT
 . "$ROOT/scripts/lib/assert.sh"
 
 config="$TMP/config"
-mkdir -p "$config/scripts/capture" "$config/scripts/theming" "$config/quickshell/capture" "$config/options" "$TMP/bin"
-ln -s "$ROOT/scripts/theming/palette.sh" "$config/scripts/theming/palette.sh"
+mkdir -p "$config/scripts/capture" "$config/quickshell/capture" "$config/options" "$TMP/bin"
 : > "$config/quickshell/capture/shell.qml"
 export LOG="$TMP/log"
 cat > "$config/scripts/capture/record.sh" <<'EOF'
@@ -29,7 +28,7 @@ exit 0
 EOF
 cat > "$TMP/bin/qs" <<'EOF'
 #!/bin/bash
-printf 'qs %s mode=%s bg=%s accent=%s fg=%s ink=%s\n' "$*" "${CAPTURE_MODE-}" "${CAPTURE_BACKGROUND-}" "${CAPTURE_ACCENT-}" "${CAPTURE_FOREGROUND-}" "${CAPTURE_ON_ACCENT-}" >> "$LOG"
+printf 'qs %s mode=%s\n' "$*" "${CAPTURE_MODE-}" >> "$LOG"
 case "$*" in
     *"ipc call capture toggle"*) exit 1 ;;   # nothing running yet
     *"ipc call capture ping"*) grep -q -- --no-duplicate "$LOG"; exit ;;
@@ -59,10 +58,6 @@ assert_contains "$(cat "$LOG")" "ipc call capture toggle record" "asks a running
 assert_contains "$(cat "$LOG")" "--no-duplicate mode=record" "starts the strip on the Record tab"
 
 case "$(cat "$LOG")" in *"record stop"*) fail "an idle record launch does not stop anything" ;; *) pass "an idle record launch does not stop anything" ;; esac
-daemon_line=$(grep -- '--no-duplicate' "$LOG")
-for var in bg accent fg ink; do
-    case "$daemon_line" in *" $var= "*|*" $var="|*" $var=$") fail "palette export $var reaches qs" ;; *" $var=#"*) pass "palette export $var reaches qs" ;; *) fail "palette export $var reaches qs" ;; esac
-done
 
 launch bogus 2>/dev/null; rc=$?
 assert_eq "$rc" 2 "a bad mode is a usage error"

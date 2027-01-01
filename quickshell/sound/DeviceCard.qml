@@ -14,15 +14,15 @@ Rectangle {
     readonly property var device: kind === "output" ? controller.output : controller.input
     readonly property bool live: controller.ready && !!device
     objectName: kind + "Card"
-    implicitHeight: column.implicitHeight + popover.px(16)
+    implicitHeight: column.implicitHeight + popover.px(20)
     radius: popover.px(Style.radius.group)
-    color: Qt.rgba(popover.foreground.r, popover.foreground.g, popover.foreground.b, 0.05)
+    color: Qt.rgba(popover.foreground.r, popover.foreground.g, popover.foreground.b, Style.tone.raised)
 
     Column {
         id: column
-        x: card.popover.px(10)
-        y: card.popover.px(8)
-        width: parent.width - card.popover.px(20)
+        x: card.popover.px(12)
+        y: card.popover.px(10)
+        width: parent.width - card.popover.px(24)
         spacing: card.popover.px(6)
 
         Item {
@@ -45,16 +45,14 @@ Rectangle {
                         : card.device ? card.device.label
                         : card.kind === "output" ? "No output" : "No input"
                     color: card.live ? card.popover.foreground : card.popover.dim
-                    font.family: card.popover.monoFont
                     font.pixelSize: card.popover.px(Style.text.body)
-                    font.weight: Font.Medium
+                    font.weight: Font.DemiBold
                 }
                 Text {
                     id: kindLabel
                     Accessible.ignored: true
                     text: card.kind === "output" ? "Output" : "Input"
                     color: card.popover.dim
-                    font.family: card.popover.monoFont
                     font.pixelSize: card.popover.px(Style.text.small)
                 }
             }
@@ -64,11 +62,11 @@ Rectangle {
                 visible: card.controller.ready
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                text: "›"
+                text: String.fromCodePoint(0xf0142)   // md-chevron_right
                 Accessible.ignored: true
                 color: picking.containsMouse ? card.popover.foreground : card.popover.dim
-                font.family: card.popover.monoFont
-                font.pixelSize: card.popover.px(Style.text.heading)
+                font.family: Style.iconFont
+                font.pixelSize: card.popover.px(Style.icon.large)
             }
             MouseArea {
                 id: picking
@@ -98,7 +96,7 @@ Rectangle {
                 Accessible.role: Accessible.Button
                 Accessible.name: (card.live && card.device.muted ? "Unmute " : "Mute ") + card.kind
                 Accessible.onPressAction: if (enabled) card.controller.setMuted(card.device.key, !card.device.muted)
-                font.family: card.popover.iconFont
+                font.family: Style.iconFont
                 font.pixelSize: card.popover.px(Style.icon.row)
                 MouseArea {
                     id: muteArea
@@ -138,7 +136,7 @@ Rectangle {
                 width: chipRow.implicitWidth + card.popover.px(14)
                 height: chipRow.implicitHeight + card.popover.px(4)
                 radius: height / 2
-                color: Qt.rgba(card.popover.foreground.r, card.popover.foreground.g, card.popover.foreground.b, 0.08)
+                color: Qt.rgba(card.popover.foreground.r, card.popover.foreground.g, card.popover.foreground.b, Style.tone.raised)
                 Row {
                     id: chipRow
                     anchors.centerIn: parent
@@ -147,14 +145,13 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         text: String.fromCodePoint(card.popover.batteryGlyph(chip.known ? card.device.battery : 0))
                         color: card.popover.dim
-                        font.family: card.popover.iconFont
+                        font.family: Style.iconFont
                         font.pixelSize: card.popover.px(Style.icon.small)
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: chip.text
                         color: card.popover.dim
-                        font.family: card.popover.monoFont
                         font.pixelSize: card.popover.px(Style.text.small)
                         font.features: ({ "tnum": 1 })
                     }
@@ -170,13 +167,12 @@ Rectangle {
                 width: virtualText.implicitWidth + card.popover.px(14)
                 height: virtualText.implicitHeight + card.popover.px(4)
                 radius: height / 2
-                color: Qt.rgba(card.popover.foreground.r, card.popover.foreground.g, card.popover.foreground.b, 0.08)
+                color: Qt.rgba(card.popover.foreground.r, card.popover.foreground.g, card.popover.foreground.b, Style.tone.raised)
                 Text {
                     id: virtualText
                     anchors.centerIn: parent
                     text: virtualChip.text
                     color: card.popover.dim
-                    font.family: card.popover.monoFont
                     font.pixelSize: card.popover.px(Style.text.small)
                 }
             }

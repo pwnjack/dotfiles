@@ -44,7 +44,7 @@ Rectangle {
             Text { objectName: "promptQuestion"; Layout.fillWidth: true; Layout.bottomMargin: prompt.card.px(4)
                 horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap
                 textFormat: Text.PlainText
-                text: prompt.question; color: prompt.card.c.foreground; font.family: prompt.card.c.monoFont
+                text: prompt.question; color: prompt.card.c.foreground
                 font.pixelSize: prompt.card.px(Style.text.reading); font.weight: Font.DemiBold }
             Repeater {
                 model: prompt.choices
@@ -61,7 +61,7 @@ Rectangle {
                     Accessible.onPressAction: if (enabled) prompt.chosen(modelData.value)
                     Text { anchors.centerIn: parent; text: choice.modelData.label; font.weight: Font.Bold
                         color: choice.modelData.danger ? "#ffffff" : prompt.card.c.accentInk
-                        font.family: prompt.card.c.monoFont; font.pixelSize: prompt.card.px(Style.text.body) }
+                        font.pixelSize: prompt.card.px(Style.text.body) }
                     MouseArea { id: choiceHover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: prompt.chosen(choice.modelData.value) }
                 }
@@ -69,12 +69,12 @@ Rectangle {
             Rectangle {
                 objectName: "promptCancel"
                 Layout.fillWidth: true; implicitHeight: prompt.card.px(34); radius: prompt.card.px(Style.radius.control)
-                color: Qt.rgba(prompt.card.c.foreground.r, prompt.card.c.foreground.g, prompt.card.c.foreground.b, cancelHover.containsMouse ? 0.14 : 0.08)
+                color: Qt.rgba(prompt.card.c.foreground.r, prompt.card.c.foreground.g, prompt.card.c.foreground.b, cancelHover.containsMouse ? Style.tone.hover : Style.tone.raised)
                 Accessible.role: Accessible.Button
                 Accessible.name: cancelText.text
                 Accessible.onPressAction: if (enabled) prompt.cancelled()
                 Text { id: cancelText; anchors.centerIn: parent; text: "Cancel"; color: prompt.card.c.foreground
-                    font.family: prompt.card.c.monoFont; font.pixelSize: prompt.card.px(Style.text.body) }
+                    font.pixelSize: prompt.card.px(Style.text.body) }
                 MouseArea { id: cancelHover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: prompt.cancelled() }
             }
         }

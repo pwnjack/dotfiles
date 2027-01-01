@@ -32,6 +32,7 @@ Item {
         property var look: null
         function iconSource(name) { return ""; }
         property color background: "#05090c"
+        property color surface: "#05090c"
         property color foreground: "#cfddde"
         property color accent: "#6097a1"
         property color accentText: "#05090c"
@@ -42,7 +43,7 @@ Item {
         property bool keepPendingOnRevert: false
         function keepDisplay() { calls = calls.concat([{op:"displayKeep"}]); }
         function revertDisplay() { if (!keepPendingOnRevert) pendingDisplay = null; calls = calls.concat([{op:"displayRevert"}]); }
-        property var catalog: ({categories: [{id:"appearance",title:"Appearance",description:"Look and feel"}, {id:"input",title:"Input",description:"Mouse and keyboard",icon:"f030c",keywords:["trackpad"]}, {id:"monitors",title:"Displays",description:"Screens"}, {id:"network",title:"Network",description:"Connections"}, {id:"startup",title:"Startup",description:"Login"}, {id:"devices",title:"Devices",description:"Wireless peripherals"}, {id:"calendar",title:"Calendar",description:"iCloud calendars"}, {id:"sound",title:"Sound",description:"Ports and profiles",sections:[{id:"output",title:"Output",titleFrom:"sound-output"},{id:"input",title:"Input",titleFrom:"sound-input"}]}, {id:"about",title:"About this machine",placement:"footer"}], rows: [
+        property var catalog: ({categories: [{id:"appearance",title:"Appearance",description:"Look and feel"}, {id:"input",title:"Input",description:"Mouse and keyboard",icon:"f030c",keywords:["trackpad"]}, {id:"monitors",title:"Displays",description:"Screens"}, {id:"network",title:"Network",description:"Connections"}, {id:"startup",title:"Startup",description:"Login"}, {id:"bluetooth",title:"Bluetooth"}, {id:"devices",title:"Devices",description:"Wireless peripherals"}, {id:"calendar",title:"Calendar",description:"iCloud calendars"}, {id:"sound",title:"Sound",description:"Ports and profiles",sections:[{id:"output",title:"Output",titleFrom:"sound-output"},{id:"input",title:"Input",titleFrom:"sound-input"}]}, {id:"about",title:"About this machine",placement:"footer"}], rows: [
             {id:"blur",category:"appearance",title:"Blur",description:"Frosted glass",kind:"toggle"},
             {id:"size",category:"appearance",title:"Size",description:"Radius",kind:"slider",min:1,max:20,step:1},
             {id:"font",category:"appearance",title:"Font",description:"Main font",kind:"text"},
@@ -68,6 +69,8 @@ Item {
         function change(id,value) { calls = calls.concat([{id:id,value:value}]); }
         function reset(id) { calls = calls.concat([{reset:id}]); }
         function action(id) { calls = calls.concat([{action:id}]); }
+        property var bluetooth: null
+        function bluetoothDo(what, value) { calls = calls.concat([[what, value]]); }
         function submit(request) { calls = calls.concat([request]); }
         function retrySound() { calls = calls.concat([{retrySound: true}]); }
     }
@@ -89,6 +92,34 @@ Item {
                     {id: "linked.desktop", name: "Linked", origin: "user", removable: true, link: true, enabled: true, scope: "", installed: true, status: {state: "none", label: ""}},
                     {id: "renamed.desktop", name: "Renamed", origin: "override", removable: true, staleOverride: true, enabled: false, scope: "", installed: true, status: {state: "none", label: "Hidden by " + userAutostart + "/renamed.desktop"}}],
                 available: [{id: "firefox.desktop", name: "Firefox"}]};
+        }
+        function test_bluetooth_page() {
+            const device = extra => Object.assign({ address: "1", name: "Headphones", icon: "audio-headphones", paired: true, pairing: false,
+                connected: true, connecting: false, disconnecting: false, battery: 0.7 }, extra);
+            controller.select("bluetooth"); controller.bluetooth = null; wait(20);
+            verify(findChild(view, "bluetoothView").visible);
+            verify(!findChild(view, "bluetoothYours").visible);
+            controller.bluetooth = { ready: true, adapter: { enabled: true, blocked: false, changing: false, searching: false }, failures: {},
+                devices: [device(), device({ address: "2", name: "<b>Mouse</b>", paired: false, connected: false, battery: null })] };
+            wait(50);
+            compare(findChild(view, "bluetooth-1-detail").text, "Connected · 70 %");
+            controller.calls = [];
+            mouseClick(findChild(view, "bluetooth-1-act"));
+            const forget = findChild(view, "bluetooth-1-forget");
+            mouseClick(forget);
+            compare(controller.calls, [["act", "1"]], "forgetting asks first");
+            mouseClick(forget);
+            mouseClick(findChild(view, "bluetoothSearch"));
+            mouseClick(findChild(view, "bluetooth-2-act"));
+            const power = findChild(view, "bluetoothSwitch");
+            mouseClick(power);
+            compare(controller.calls, [["act", "1"], ["forget", "1"], ["search", true], ["act", "2"], ["power", false]]);
+            verify(power.checked, "the switch waits for the adapter");
+            verify(!findChild(view, "bluetooth-2-forget").visible);
+            controller.bluetooth = { ready: true, adapter: null, failures: {}, devices: [] }; wait(20);
+            compare(findChild(view, "bluetoothMessage").text, "No Bluetooth adapter found.");
+            controller.bluetooth = null;
+            controller.select("appearance"); wait(20);
         }
         function test_devices_page_rows() {
             controller.devices = [
@@ -391,7 +422,7 @@ Item {
             controller.authPending = false;
             controller.loaded = true; controller.loading = false;
             controller.pendingDisplay = null; controller.monitors = []; controller.stagedDisplays = ({}); controller.keepPendingOnRevert = false;
-            controller.network = null; controller.startup = null; controller.devices = null; controller.about = null; controller.calendar = null; controller.sound = null; controller.soundError = "";
+            controller.network = null; controller.startup = null; controller.devices = null; controller.bluetooth = null; controller.about = null; controller.calendar = null; controller.sound = null; controller.soundError = "";
             controller.values = ({blur:{value:true,reset:true},size:{value:4},font:{value:"Sans"},nickname:{value:"Bob"},theme:{value:"B",choices:[{label:"A",value:"A"},{label:"B",value:"B"}]},focus:{value:"1"},zone:{value:"Europe/Rome",choices:Array.from({length:30},(_,i)=>i===7?{label:"Europe / Rome",value:"Europe/Rome"}:i===8?{label:"New York",value:"America/New_York"}:{label:"Zone "+i,value:"Z"+i})},ntp:{value:true,note:"Synchronized with a time server"},idle:{value:0},mic:{value:62},speed:{value:3},"network.wifi":{value:true},"opt-lock":{value:false},side:{value:"left"},lock:{value:420}});
             view.forceActiveFocus();
             findChild(view,"settingsScroll").contentItem.contentY = 0;

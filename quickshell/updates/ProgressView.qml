@@ -113,7 +113,6 @@ Column {
                 width: parent.width
                 elide: Text.ElideRight
                 color: view.card.dim
-                font.family: view.card.monoFont
                 font.pixelSize: view.card.px(Style.text.body)
             }
             Text {
@@ -123,7 +122,6 @@ Column {
                 opacity: 0
                 elide: Text.ElideRight
                 color: view.card.dim
-                font.family: view.card.monoFont
                 font.pixelSize: view.card.px(Style.text.body)
             }
         }
@@ -132,7 +130,6 @@ Column {
             anchors.right: parent.right
             text: Math.floor(view.card.shown * 100) + "%"
             color: view.card.foreground
-            font.family: view.card.monoFont
             font.pixelSize: view.card.px(Style.text.body)
             font.features: ({ "tnum": 1 })
         }
