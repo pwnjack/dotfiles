@@ -85,7 +85,7 @@ hl.exec_cmd("your-app")
 ```
 
 A daemon that should come back after a crash goes through
-`scripts/hyprland/respawn.sh`, as Waybar, SwayNC, hypridle and hyprsunset do:
+`scripts/hyprland/respawn.sh`, as Waybar, hypridle and hyprsunset do:
 
 ```lua
 hl.exec_cmd("$HOME/.config/scripts/hyprland/respawn.sh your-daemon")

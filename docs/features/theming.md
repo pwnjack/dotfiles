@@ -6,7 +6,7 @@ Change the wallpaper and the desktop recolours itself. Pick one with the
 
 ## What it colours
 
-Colours apply to Hyprland, Hyprlock, Waybar, Rofi (text and borders), SwayNC,
+Colours apply to Hyprland, Hyprlock, Waybar, Rofi (text and borders), notifications,
 Ghostty, Strata, cava, btop, Neovim, the Starship prompt, the desktop clock, the
 search bar, the settings panel and the other cards and overlays,
 Vesktop (Discord), Zen Browser and Spotify (through Spicetify; see

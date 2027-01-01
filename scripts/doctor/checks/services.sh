@@ -143,10 +143,11 @@ _svc_missing_packages() {
 }
 
 # _svc_bus_owner <bus-name> -> the process name that owns it on the session
-# bus, or empty (and non-zero) if nothing does or busctl is unavailable.
+# bus, or empty (and non-zero) if nothing does (busctl lists a name that could
+# be activated with the process "-") or busctl is unavailable.
 _svc_bus_owner() {
     command -v busctl >/dev/null 2>&1 || return 1
-    busctl --user list 2>/dev/null | awk -v n="$1" '$1 == n { print $3; found=1 } END { exit !found }'
+    busctl --user list 2>/dev/null | awk -v n="$1" '$1 == n && $3 != "-" { print $3; found=1 } END { exit !found }'
 }
 
 # Where D-Bus publishes its activation files. Overridable for tests.
@@ -173,6 +174,17 @@ _svc_role_providers() {
         printf '%s\n' "$pkg"
     done < <(_svc_role_service_files "$1")
 }
+
+# _svc_is_shell <process> -> 0 when that is Quickshell, under any of the names
+# its process goes by. quickshell/notifications owns the name then, and SwayNC
+# with its config is the way back (scripts/hyprland/notifications.sh).
+_svc_is_shell() { case "$1" in qs|quickshell|.quickshell*|.qs*) return 0 ;; esac; return 1; }
+
+# _svc_fell_back -> 0 when notifications.sh gave up on Quickshell this session.
+_svc_fell_back() { [ -e "${XDG_RUNTIME_DIR:-/tmp}/notifications/fell-back" ]; }
+
+# _svc_has_bus -> 0 when there is a session bus to ask who owns a name.
+_svc_has_bus() { command -v busctl >/dev/null 2>&1 && busctl --user list >/dev/null 2>&1; }
 
 # _svc_has_tracked_config <dir> -> 0 if git tracks anything under DOCTOR_ROOT/dir.
 # Derived from git rather than `[ -d ]` so an untracked leftover directory
@@ -215,7 +227,15 @@ check_services() {
     # --- 3. D-Bus role ownership + orphaned notification-daemon configs ----
     local bus_name="$DOCTOR_DBUS_ROLE"
     owner="$(_svc_bus_owner "$bus_name")"
-    if [ -n "$owner" ]; then
+    if [ -z "$owner" ] && _svc_has_bus; then
+        warn "nothing owns $bus_name: no notification is shown" \
+             "log out and in, or run $(doctor_q "$DOCTOR_ROOT/scripts/hyprland/notifications.sh") apply"
+    fi
+    if _svc_fell_back; then
+        warn "the Quickshell notifications and password prompt stopped working, SwayNC took over" \
+             "read failed.log in $(doctor_q "${XDG_RUNTIME_DIR:-/tmp}/notifications"), then run $(doctor_q "$DOCTOR_ROOT/scripts/hyprland/notifications.sh") apply"
+    fi
+    if [ -n "$owner" ] && ! _svc_is_shell "$owner"; then
         while read -r candidate; do
             [ -n "$candidate" ] || continue
             [ "$candidate" = "$owner" ] && continue

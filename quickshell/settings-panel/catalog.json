@@ -113,6 +113,10 @@
       "title": "Notifications",
       "sections": [
         {
+          "id": "service",
+          "title": "Style"
+        },
+        {
           "id": "position",
           "title": "Position"
         },
@@ -1331,6 +1335,17 @@
     },
     {
       "category": "notifications",
+      "section": "service",
+      "id": "notif.quickshell",
+      "title": "New notifications",
+      "description": "Off brings back SwayNC and the old password prompt",
+      "source": "option",
+      "key": "quickshell-notifications",
+      "kind": "toggle",
+      "keywords": ["swaync", "password prompt", "polkit", "toast", "old"]
+    },
+    {
+      "category": "notifications",
       "section": "position",
       "id": "notif.pos-x",
       "title": "Horizontal",
@@ -1428,7 +1443,7 @@
       "section": "size",
       "id": "notif.width",
       "title": "Notification width",
-      "description": "Changing it clears the notification list",
+      "description": "With SwayNC, changing it clears the list",
       "source": "swaync",
       "key": "notification-window-width",
       "kind": "slider",

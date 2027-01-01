@@ -118,14 +118,15 @@ PACKAGES=(
     "hyprpicker" "hyprsunset" "swappy"
     # Super+Shift+T reads QR codes (zbar) and text, English and Italian (tesseract)
     "zbar" "tesseract" "tesseract-data-eng" "tesseract-data-ita"
-    # Polkit agent, started by autostart.lua
+    # The password prompt (polkit agent) when Quickshell's is off or cannot start
     "mate-polkit"
     # Session manager; XDG autostart (the panel's Startup page) runs through it
     "uwsm"
     # Portals named in xdg-desktop-portal/hyprland-portals.conf
     "xdg-desktop-portal-hyprland" "xdg-desktop-portal-gtk"
-    # Bar, notifications, OSD, wallpaper
-    "waybar" "swaync" "awww" "quickshell"
+    # Bar, wallpaper, every panel and the notifications; SwayNC when those are off
+    # or cannot start; notify-send, which the scripts here send with
+    "waybar" "awww" "quickshell" "swaync" "libnotify"
     # The menus when Quickshell cannot start, and the search bar's calculator (qalc)
     "rofi" "rofi-emoji" "libqalculate"
     # Terminals, shell, editors

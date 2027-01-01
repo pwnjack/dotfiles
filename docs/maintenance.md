@@ -94,15 +94,17 @@ because components fall back to the built-in palette. Change the wallpaper
 **Waybar issues:** press `Super + Shift + B`, which reloads the bar and starts
 it if it is not running.
 
-**Screen does not lock when idle**, or **notifications stopped**: the session
-daemons are supervised by `respawn.sh`, so restart them through it rather than
+**Notifications or the password prompt stopped:** run
+`~/.config/scripts/hyprland/notifications.sh apply`. To use SwayNC instead, see
+[going back to SwayNC](features/notifications.md#going-back-to-swaync).
+
+**Screen does not lock when idle:** the session daemons are supervised by `respawn.sh`, so restart them through it rather than
 by hand (a hand-started copy is unsupervised). Stop the old copy first, since
 the wrapper bows out while one is running, and detach the wrapper so closing
 the terminal does not end it:
 
 ```bash
 pkill -x hypridle; setsid -f ~/.config/scripts/hyprland/respawn.sh hypridle
-pkill -x swaync;   setsid -f ~/.config/scripts/hyprland/respawn.sh swaync
 ```
 
 **Logs:**

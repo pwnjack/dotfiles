@@ -42,7 +42,7 @@ return function(apps)
     hl.bind("SUPER + period", hl.dsp.exec_cmd("~/.config/scripts/hyprland/search-bar.sh emoji")) -- Emoji picker
 
     -- ## Notifications
-    hl.bind("SUPER + SHIFT + N", hl.dsp.exec_cmd("swaync-client -t -sw")) -- Toggle notification sidebar
+    hl.bind("SUPER + SHIFT + N", hl.dsp.exec_cmd("~/.config/scripts/hyprland/notifications.sh toggle")) -- Show/hide notifications
 
     -- ## Waybar
     hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd("~/.config/scripts/waybar/waybar.sh")) -- Restart Waybar

@@ -135,6 +135,27 @@ run_check check_services
 assert_contains "$CHECK_OUT" "✓" "green tick when nothing is wrong"
 assert_eq "$DOCTOR_WARNINGS$DOCTOR_NOTICES" "00" "clean tree produces no findings at all"
 
+# --- Quickshell owns the notifications: SwayNC and its config are the spare --
+svc_fell=1
+_svc_bus_owner() { printf 'qs'; }
+_svc_has_bus() { return 0; }
+_svc_fell_back() { return "$svc_fell"; }
+_svc_role_providers() { printf 'swaync\n'; }
+DOCTOR_ROOT="$svc_fixture"
+run_check check_services
+assert_not_contains "$CHECK_OUT" "is installed with a tracked config" \
+    "SwayNC beside the Quickshell notifications is not an orphan"
+svc_fell=0
+run_check check_services
+assert_contains "$(finding_line "$DOCTOR_TEST_TMP/check.out" "SwayNC took over")" "WARN" \
+    "a fallback to SwayNC is WARN"
+svc_fell=1
+_svc_bus_owner() { return 1; }
+run_check check_services
+assert_contains "$(finding_line "$DOCTOR_TEST_TMP/check.out" "nothing owns org.freedesktop.Notifications")" "WARN" \
+    "a session in which nobody shows notifications is WARN"
+unset -f _svc_has_bus _svc_fell_back
+
 # --- graceful degradation: pacman and busctl both unavailable ------------
 # The real probes from here on, so their own pacman and busctl guards are tested.
 # shellcheck source=/dev/null

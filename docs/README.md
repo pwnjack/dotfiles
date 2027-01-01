@@ -25,6 +25,7 @@ What each one does and how to use it.
 | [Calendar](features/calendar.md) | The bar's clock or next event |
 | [Weather](features/weather.md) | The bar's weather |
 | [Media](features/media.md) | The bar's track title |
+| [Notifications and the password prompt](features/notifications.md) | `Super + Shift + N` |
 | [Sound](features/sound.md) | The bar's volume icon |
 | [Updates](features/updates.md) | The bar's update count |
 | [Night light](features/night-light.md) | `Super + Shift + D` |
@@ -66,6 +67,7 @@ Design notes, rules and traps, for changing the code rather than using it.
 [desktop clock](internals/desktop-clock.md) ·
 [lock and login](internals/lock-login.md) ·
 [power menu](internals/power-menu.md) ·
+[notifications](internals/notifications.md) ·
 [Spotify](internals/spotify.md) · [SDDM](internals/sddm.md) ·
 [SSH agent](internals/ssh-agent.md) ·
 [WoW / Battle.net](internals/gaming-wow.md)

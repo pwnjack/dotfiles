@@ -23,7 +23,7 @@ assert.deepEqual(catalog.rows.map(row => row.id).sort(), ["a11y.text-scale", "a1
     "input.left-handed", "input.natural-scroll", "input.no-warps", "input.numlock", "input.repeat-delay",
     "input.repeat-rate", "input.scroll-factor", "input.sensitivity", "input.tap-to-click", "mime.archives", "mime.audio",
     "mime.email", "mime.folders", "mime.images", "mime.pdf", "mime.text", "mime.video", "mime.web", "monitors.vrr",
-    "network.wifi", "notif.cc-width", "notif.pos-x", "notif.pos-y", "notif.timeout", "notif.timeout-low",
+    "network.wifi", "notif.cc-width", "notif.pos-x", "notif.pos-y", "notif.quickshell", "notif.timeout", "notif.timeout-low",
     "notif.transition", "notif.width", "power.dpms", "power.dpms-key", "power.dpms-mouse", "power.lock",
     "power.nightlight-end", "power.nightlight-start", "power.nightlight-temp", "power.profile", "power.quickshell-lock", "power.suspend",
     "region.clock", "region.formats", "region.language", "region.ntp", "region.timezone",
