@@ -30,6 +30,21 @@ ShellRoot {
     property var network: null
     property var startup: null
     property var about: null
+    // Bluetooth page: BluetoothLink.qml follows BlueZ while the page is on screen; nothing otherwise.
+    readonly property var bluetooth: bluetoothLink.item ? bluetoothLink.item.state : null
+    Loader {
+        id: bluetoothLink
+        active: root.opened && !root.closing && root.category === "bluetooth" && !root.query.trim()
+        source: "BluetoothLink.qml"
+    }
+    function bluetoothDo(what, value) {
+        const link = bluetoothLink.item;
+        if (!link) return;
+        if (what === "power") link.setOn(value);
+        else if (what === "search") link.search(value);
+        else if (what === "act") link.act(value);
+        else if (what === "forget") link.forget(value);
+    }
     // Devices page: devices.sh every 10 s while the page is on screen; nothing otherwise.
     property var devices: null
     // Calendar page: calendarStatus every 5 s while the page is on screen; nothing otherwise.

@@ -513,6 +513,12 @@ FocusScope {
                             controller: view.controller
                             theme: view
                         }
+                        BluetoothView {
+                            visible: view.customPage === "bluetooth"
+                            Layout.fillWidth: true
+                            controller: view.controller
+                            theme: view
+                        }
                         DevicesView {
                             visible: view.customPage === "devices"
                             Layout.fillWidth: true

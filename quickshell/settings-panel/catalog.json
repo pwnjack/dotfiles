@@ -131,6 +131,14 @@
       "keywords": ["wifi", "wi-fi", "wired", "ethernet", "vpn", "proton", "internet", "password"]
     },
     {
+      "id": "bluetooth",
+      "group": "connectivity",
+      "icon": "f00af",
+      "title": "Bluetooth",
+      "sections": [],
+      "keywords": ["bluetooth", "pair", "headphones", "headset", "wireless", "connect"]
+    },
+    {
       "id": "devices",
       "group": "connectivity",
       "icon": "f0fb0",
