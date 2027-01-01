@@ -94,7 +94,7 @@ dirs.set('/etc/xdg/autostart', ['nm-applet.desktop', 'blueman.desktop', 'manual.
 dirs.set(base + '/autostart', ['arch-update-tray.desktop', 'manual.desktop'])
 let showEnvironment = 'XDG_CURRENT_DESKTOP=Hyprland\nPATH=/usr/local/bin:/usr/bin\n'
 const raceOnce = new Set()
-let events = [], failingPath = '', failingReadPath = '', failReload = false, failOverlay = false, failGenerate = false, failApply = false, failingGsettingsSets = 0, failNextSpawn = ''
+let events = [], failingPath = '', failingReadPath = '', failReload = false, failOverlay = false, failGenerate = false, failApply = false, failingGsettingsSets = 0, failNextSpawn = '', slowStart = null
 // The calendar's keyring account, cal.sh's listing (null: cal.sh fails) and setup.sh's sign-in failure.
 let keyringAccount = '', keyringFailure = '', calendarsListing = null, signInError = '', failCalendarRenders = 0
 // Shapes copied from `hyprctl getoption -j` on Hyprland 0.56: the value field
@@ -201,6 +201,7 @@ globalThis.settingsMocks = {
             // respawn.sh runs the daemon it wraps.
             const program = args[1][0].endsWith('/scripts/hyprland/respawn.sh') ? args[1][1] : args[1][0]
             if (failNextSpawn && program === failNextSpawn) { failNextSpawn = ''; return }
+            if (slowStart?.name === program) { slowStart.spawned = true; return }
             running.add(program)
         },
         timeout_add: (_priority,_ms,fn) => { setImmediate(fn); },
@@ -313,7 +314,7 @@ globalThis.settingsMocks = {
         }
         if (String(args[1]).endsWith('/scripts/calendar/sync.sh') && failCalendarRenders > 0) { failCalendarRenders--; throw new Error('sync.sh --render failed') }
         if (args[0] === 'pkill') { running.delete(args[2]); return ''; }
-        if (args[0] === 'pgrep') { if (!running.has(args[2])) throw new Error('not running'); return '123'; }
+        if (args[0] === 'pgrep') { if (slowStart?.spawned && args[2] === slowStart.name && --slowStart.polls === 0) running.add(slowStart.name); if (!running.has(args[2])) throw new Error('not running'); return '123'; }
         if (args[1] === 'getoption') return JSON.stringify(hyprOptions[args[2]] ?? {int:1,set:true})
         if (args[1] === 'animations') return JSON.stringify([[{name:'windows',enabled:true,speed:6,bezier:'ease',style:'popin 80%'}],[]])
         if (args[1] === 'monitors') return JSON.stringify(monitorsFixture)
@@ -775,6 +776,13 @@ await assert.rejects(dispatch({op:'set',id:'power.suspend',value:1800}),/by hand
 assert.equal(files.has(idleState),false,'a custom suspend listener is never retimed')
 files.set(base+'/hypr/hypridle.conf',idleBefore)
 console.log('ok: power profile and suspend listener round-trip on the state file without touching custom content')
+
+slowStart = {name:'hypridle', polls:5}
+await dispatch({op:'set',id:'power.suspend',value:1800})
+assert.equal(slowStart.polls,0,'a daemon that is slow to start is waited for')
+slowStart = null
+await dispatch({op:'set',id:'power.suspend',value:0})
+console.log('ok: a restart waits for a slow daemon')
 
 failNextSpawn = 'hypridle'
 await assert.rejects(dispatch({op:'set',id:'power.suspend',value:1800}),/Previous settings restored/)

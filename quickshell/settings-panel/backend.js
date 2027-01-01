@@ -406,12 +406,16 @@ async function restart(name) {
     }
     // Under respawn.sh, as autostart.lua starts it, so a crash restarts it.
     detached([configDir + "/scripts/hyprland/respawn.sh", name])
-    await delay(150)
-    if (name === "hyprsunset") {
-        const status = await execAsync(["bash", configDir + "/scripts/hyprland/nightlight.sh", "status"])
-        if (status === "unavailable") throw new Error("Night light did not restart")
+    // A busy machine can take longer than usual to start it: up to three seconds.
+    const nightlight = configDir + "/scripts/hyprland/nightlight.sh"
+    const up = async () => name === "hyprsunset"
+        ? await execAsync(["bash", nightlight, "status"]) !== "unavailable"
+        : (await pids()).length > 0
+    for (let attempt = 0; attempt < 20; attempt++) {
+        await delay(150)
+        if (await up()) return
     }
-    else await execAsync(["pgrep", "-x", name])
+    throw new Error(name === "hyprsunset" ? "Night light did not restart" : `${name} did not restart`)
 }
 // Resolve before writing the option: without a wallpaper there is nothing to regenerate.
 async function currentWallpaper() {
