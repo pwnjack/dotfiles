@@ -36,11 +36,13 @@ The cost is memory: about 50 MB for this bar and the
 gives every program 2 MB memory pages, and Quickshell's allocator, jemalloc,
 left most of each one empty. A test outside Arch may not show this, since the
 kernel there often has `/sys/kernel/mm/transparent_hugepage/enabled` on
-`madvise`. `SearchRoot.qml` starts programs without the variable. Most of a hidden one is
-Quickshell itself, so both live in one process, `quickshell/resident`, with the
-[volume display](volume-display.md) beside them: apart
-they took more. An opening leaves memory behind that Qt does not give back (11 MB
-with software rendering, 80 MB or more measured with a graphics context before `MALLOC_CONF`), so 20 s after the last window closed the process asks
+`madvise`. `SearchRoot.qml` starts programs without the variable.
+
+Most of a hidden one is Quickshell itself, so both live in one process,
+`quickshell/resident`, with the [volume display](volume-display.md) beside them:
+apart they took more. An opening leaves memory behind that Qt does not give back
+(11 MB with software rendering; 80 MB or more with a graphics context, measured
+before `MALLOC_CONF`), so 20 s after the last window closed the process asks
 `resident.sh renew` for a fresh one. That takes a quarter of a second of
 processor time; a press meanwhile waits for the new one. A press
 is one IPC call, made before the launcher loads anything else. A bar that

@@ -99,6 +99,7 @@ let events = [], failingPath = '', failingReadPath = '', failReload = false, fai
 let keyringAccount = '', keyringFailure = '', calendarsListing = null, signInError = '', failCalendarRenders = 0
 // Shapes copied from `hyprctl getoption -j` on Hyprland 0.56: the value field
 // is named after its type, and `set` is only whether the config assigns it.
+let unknownOption = ''
 const hyprOptions = {
     'decoration:blur:enabled': {bool:true,set:true},
     'decoration:shadow:enabled': {bool:false,set:true},
@@ -315,6 +316,9 @@ globalThis.settingsMocks = {
         if (String(args[1]).endsWith('/scripts/calendar/sync.sh') && failCalendarRenders > 0) { failCalendarRenders--; throw new Error('sync.sh --render failed') }
         if (args[0] === 'pkill') { running.delete(args[2]); return ''; }
         if (args[0] === 'pgrep') { if (slowStart?.spawned && args[2] === slowStart.name && --slowStart.polls === 0) running.add(slowStart.name); if (!running.has(args[2])) throw new Error('not running'); return '123'; }
+        // A batch, as Hyprland 0.57 answers it: replies three newlines apart, an unknown option in words.
+        if (args[1] === '--batch') return args[2].split(' ; ').map(one => one === `j/getoption ${unknownOption}` ? 'no such option'
+            : JSON.stringify(hyprOptions[one.replace('j/getoption ', '')] ?? {int:1,set:true})).join('\n\n\n')
         if (args[1] === 'getoption') return JSON.stringify(hyprOptions[args[2]] ?? {int:1,set:true})
         if (args[1] === 'animations') return JSON.stringify([[{name:'windows',enabled:true,speed:6,bezier:'ease',style:'popin 80%'}],[]])
         if (args[1] === 'monitors') return JSON.stringify(monitorsFixture)
@@ -423,6 +427,13 @@ assert.equal(result.monitors[0].name,'DP-1')
 assert.equal(events.some(e => e[0] === 'write' || e[0] === 'spawn'),false)
 console.log('ok: settings and monitor reads have no writes or daemon starts')
 
+// Every Hyprland row in one call, and one unknown option empties only its own row.
+events = []; unknownOption = 'decoration:shadow:enabled'
+result = await dispatch({op:'read',ids:['appearance.shadows','appearance.gaps-in']})
+assert.equal(events.filter(e => e[0] === 'hyprctl').length, 1)
+assert.ok(result.values['appearance.shadows'].error)
+assert.equal(result.values['appearance.gaps-in'].value, 4)
+unknownOption = ''
 result = await dispatch({op:'read',ids:['appearance.shadows','appearance.gaps-in']})
 assert.equal(result.values['appearance.shadows'].value,false)
 assert.equal(result.values['appearance.gaps-in'].value,4)

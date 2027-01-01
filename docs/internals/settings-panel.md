@@ -167,6 +167,8 @@ Apps' Launcher & updates section.
   reads while the Sound page is shown.
   The IPC call that switches page is `page`, not `show`: qs parses `show` as
   its own `ipc show` subcommand even inside `ipc call`.
+- All Hyprland rows are read in one `hyprctl --batch` (`keywordReplies`): a process per
+  row left some empty on a busy machine.
 - `hyprctl getoption -j` names the value field after its type (`bool`, `int`,
   `float`, `str`, `css`, `custom`); `set` only says whether the config assigns the
   option and is never a value. The Lua provider rejects legacy hyphenated

@@ -32,4 +32,5 @@ What it does: [sound.md](../features/sound.md).
 - `bash quickshell/volume/test/run-tests.sh` (model and offscreen view)
 - `qs -p ~/.config/quickshell/resident/shell.qml ipc call volume status`
 - **Memory.** About 10 MB more in the waiting process (96 to 105 MB on the virtual
-  desktop, two starts each), because it loads PipeWire. Showing it adds nothing.
+  desktop, two starts each, before the [allocator setting](search-bar.md#it-stays-running)
+  halved it), because it loads PipeWire. Showing it adds nothing.
