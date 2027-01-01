@@ -65,7 +65,12 @@ Being resident, it watches what the cards read at start:
 - **Clipboard**: `cliphist list` on open. Entries reach the helper on stdin,
   never in argv. An image preview is decoded to one private file in
   `$XDG_RUNTIME_DIR`, removed on close.
-- **Emoji**: the table `rofi-emoji` ships, without skin tone variants.
+- **Emoji**: `quickshell/search/emoji.txt`, our copy of the table from
+  [rofi-emoji](https://github.com/Mange/rofi-emoji) (MIT, `emoji.LICENSE`), less
+  the skin tones and repeats `emojiRows()` skips anyway: a quarter of the size,
+  read in half the time. To renew it, with that package installed, keep the first
+  line and replace the rest with
+  `awk -F'\t' '$4 != "" && $4 !~ /skin tone/ && !seen[$4]++' /usr/share/rofi-emoji/all_emojis.txt`.
 - **Sums**: `qalc`, only for text `isSum()` accepts, because qalc finds a
   meaning in almost anything ("10 things to do" is a length times a mass).
   `sumText()` rewrites `% of`, which qalc reads as a remainder, and decimal
