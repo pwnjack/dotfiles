@@ -4,7 +4,7 @@ How to use it: [power-menu.md](../features/power-menu.md).
 
 | Piece | Job |
 |---|---|
-| `scripts/hyprland/power-menu.sh` | Toggles the menu; opens `rofi/powermenu.sh` when Quickshell cannot |
+| `scripts/hyprland/power-menu.sh` | Toggles the menu, `logout` opens it on that question; opens `rofi/powermenu.sh` when Quickshell cannot |
 | `quickshell/power-menu/model.mjs` | Decides everything: the choices, the question, what a key or click does |
 | `quickshell/power-menu/PowerMenu.qml`, `Tile.qml` | Draw it and report keys and clicks |
 | `scripts/hyprland/session.sh` | The only thing that locks, sleeps, logs out, restarts or shuts down for either menu |

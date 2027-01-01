@@ -13,6 +13,7 @@ Item {
         property color accent: "#6097a1"
         property color overAccent: "#05090c"
         property string uptime: "up 3 hours, 12 minutes"
+        property string ask: ""
         property var ran: []
         property int closes: 0
         function run(act) { ran = ran.concat([act]); }
@@ -28,6 +29,7 @@ Item {
         function init() {
             fake.ran = [];
             fake.closes = 0;
+            fake.ask = "";
             loader.sourceComponent = menu;
             view.forceActiveFocus();
         }
@@ -48,6 +50,16 @@ Item {
             keyClick(Qt.Key_Tab);
             keyClick(Qt.Key_Space);
             compare(fake.ran, ["poweroff"]);
+        }
+        function test_it_can_open_on_the_question() {
+            loader.sourceComponent = undefined;
+            fake.ask = "logout";
+            loader.sourceComponent = menu;
+            view.forceActiveFocus();
+            compare(findChild(view, "heading").text, "Log out now?");
+            keyClick(Qt.Key_Right);
+            keyClick(Qt.Key_Return);
+            compare(fake.ran, ["logout"]);
         }
         function test_escape_goes_back_then_closes() {
             keyClick(Qt.Key_End);

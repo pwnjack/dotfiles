@@ -25,7 +25,7 @@ return function(apps)
     -- ## Window Management
     hl.bind("SUPER + Q", hl.dsp.window.close()) -- Close window
     hl.bind("SUPER + W", hl.dsp.window.close()) -- Close window
-    hl.bind("SUPER + SHIFT + Q", hl.dsp.exit()) -- Exit Hyprland
+    hl.bind("SUPER + SHIFT + Q", hl.dsp.exec_cmd("~/.config/scripts/hyprland/power-menu.sh logout")) -- Log out (asks first)
     hl.bind("SUPER + V", hl.dsp.window.float()) -- Toggle floating
     hl.bind("SUPER + F", hl.dsp.window.fullscreen()) -- Toggle fullscreen
     hl.bind("SUPER + SHIFT + F", hl.dsp.window.fullscreen({ mode = "maximized" })) -- Fullscreen without gaps

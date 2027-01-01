@@ -118,7 +118,7 @@ layer("blur-settings-panel", "^(settings-panel)$", { blur = true, ignore_alpha =
 for _, name in ipairs({
     "wallpaper-carousel", "keybinds-overlay", "updates-popover", "capture-bar",
     "calendar-card", "media-popover", "sound-popover", "weather-popover",
-    "search-bar", "power-menu",
+    "search-bar", "power-menu", "volume-display",
     "ai-chat",
 }) do
     layer("blur-" .. name, "^(" .. name .. ")$", { blur = true, ignore_alpha = 0.1, xray = false })
@@ -129,6 +129,8 @@ layer("noanim-capture-bar", "^(capture-bar)$", { no_anim = true })
 layer("noanim-search-bar", "^(search-bar)$", { no_anim = true })
 -- Nor for the power menu: the lock screen starts from a picture of the desktop.
 layer("noanim-power-menu", "^(power-menu)$", { no_anim = true })
+-- The volume display fades by itself.
+layer("noanim-volume-display", "^(volume-display)$", { no_anim = true })
 -- The same for the AI sidebar's "Ask about part of the screen"; it slides by itself.
 layer("noanim-ai-chat", "^(ai-chat)$", { no_anim = true })
 -- The overview starts as a copy of the desktop: a fade would show the swap.

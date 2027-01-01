@@ -15,6 +15,7 @@ ShellRoot {
     readonly property color accent: Quickshell.env("POWER_ACCENT") || "#6097a1"
     readonly property color overAccent: Quickshell.env("POWER_ON_ACCENT") || "#05090c"
     readonly property string uptime: Quickshell.env("POWER_UPTIME") || ""
+    readonly property string ask: Quickshell.env("POWER_ASK") || ""
     property bool opened: true
 
     function close() { opened = false; Qt.quit(); }

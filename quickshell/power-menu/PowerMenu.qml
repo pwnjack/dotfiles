@@ -9,7 +9,7 @@ import "style/style.mjs" as Style
 Item {
     id: menu
     required property var controller
-    property var current: Model.START
+    property var current: Model.start(controller.ask)
     property double changedAt: 0
     readonly property string question: Model.question(current)
     readonly property color raised: tone(Style.tone.raised)

@@ -3,9 +3,10 @@ import Quickshell
 import Quickshell.Io
 import "search"
 import "overview"
+import "volume"
 
-// What waits hidden between visits: the search bar and the workspace overview,
-// in one process because most of the memory of a hidden one is Quickshell
+// What waits hidden between visits: the search bar, the workspace overview and
+// the volume display, in one process because most of the memory of a hidden one is Quickshell
 // itself. scripts/hyprland/resident.sh starts it.
 ShellRoot {
     id: root
@@ -14,6 +15,7 @@ ShellRoot {
 
     SearchRoot { id: search }
     OverviewRoot { id: overview }
+    VolumeRoot { id: volume }
 
     // Drawing a window costs memory Qt keeps afterwards: once both have been
     // closed for a while, a fresh process takes over.
@@ -21,7 +23,8 @@ ShellRoot {
     Timer {
         id: renew
         interval: 20000
-        onTriggered: Quickshell.execDetached([root.configDir + "/scripts/hyprland/resident.sh", "renew"])
+        // Not under a visible volume: it would vanish halfway.
+        onTriggered: if (volume.shown) restart(); else Quickshell.execDetached([root.configDir + "/scripts/hyprland/resident.sh", "renew"])
     }
 
     IpcHandler {

@@ -19,6 +19,11 @@ export const START = { ask: "", at: 0 }
 export const SETTLED_AFTER = 500
 
 const find = act => ACTIONS.find(action => action.act === act)
+// Where the menu opens: on the choices, or on the question of one that has one.
+export function start(ask) {
+    const at = ACTIONS.findIndex(action => action.act === ask && action.question)
+    return at < 0 ? START : { ask, at: 0 }
+}
 export const question = state => state.ask ? find(state.ask).question : ""
 
 // The tiles on show. A question starts on No, so Enter twice is never destructive.

@@ -21,7 +21,7 @@ mkdir -p "$RUNNING"
 stub() { printf '#!/bin/bash\n%s\n' "$2" > "$1"; chmod +x "$1"; }
 # qs answers IPC only while "running"; --no-duplicate makes it run unless broken.
 stub "$tmp/bin/qs" 'shift 2
-[[ $* == *ping ]] || echo "qs $* uptime=${POWER_UPTIME-}" >> "$LOG"
+[[ $* == *ping ]] || echo "qs $* uptime=${POWER_UPTIME-} ask=${POWER_ASK-}" >> "$LOG"
 case "$*" in
     ipc*) [ -e "$RUNNING/qs" ] ;;
     *) [ ! -e "$RUNNING/broken" ] && : > "$RUNNING/qs" ;;
@@ -38,13 +38,16 @@ stub "$tmp/bin/rofi" ':'
 stub "$tmp/config/scripts/capture/record.sh" 'echo "record $*" >> "$LOG"'
 export PATH="$tmp/bin:$PATH"
 
-menu() { : > "$LOG"; bash "$here/power-menu.sh" </dev/null 2>/dev/null; }
+menu() { : > "$LOG"; bash "$here/power-menu.sh" "$@" </dev/null 2>/dev/null; }
 menu
 assert_contains "$(cat "$LOG")" "--no-duplicate uptime=up 1 minute" "the first press starts it, with the uptime"
 assert_not_contains "$(cat "$LOG")" "rofi-menu" "and not Rofi"
 menu
 assert_eq "$(grep -c . "$LOG")" 1 "a second press is one call"
 assert_contains "$(cat "$LOG")" "ipc call power toggle" "which closes it"
+rm "$RUNNING/qs"; menu logout
+assert_contains "$(cat "$LOG")" "ask=logout" "Super+Shift+Q opens it on the question"
+menu reboot; assert_eq "$?" 2 "and no other word is taken"
 rm "$RUNNING/qs"; : > "$RUNNING/broken"
 menu
 assert_contains "$(cat "$LOG")" "notify" "a broken one says so"
