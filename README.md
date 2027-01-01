@@ -21,6 +21,8 @@ notifications, terminal, lock screen and apps all re-theme themselves.
   [calendar](docs/features/calendar.md), [weather](docs/features/weather.md),
   [media](docs/features/media.md), [sound](docs/features/sound.md)
   and [updates](docs/features/updates.md) cards.
+- **[Notifications](docs/features/notifications.md).** Popups, a grouped list and the
+  password prompt, in the same style as everything else.
 - **[Settings panel](docs/features/settings-panel.md).** Displays, network, sound, looks
   and default apps in one searchable place, with no config files to edit.
 - **[Shortcuts overlay](docs/features/keybinds-overlay.md).** Every keybinding on one

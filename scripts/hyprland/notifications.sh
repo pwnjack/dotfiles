@@ -66,8 +66,13 @@ compositor_alive() {
     [[ -z $socket || $socket == /* ]] || socket="${XDG_RUNTIME_DIR:-/run/user/$UID}/$socket"
     [ -n "$socket" ] && [ -S "$socket" ]
 }
-# The bell's command differs, and Waybar starts it only when it loads.
-renew_bar() { pgrep -xu "$UID" waybar >/dev/null 2>&1 && setsid "$config_dir/scripts/waybar/waybar.sh" </dev/null >/dev/null 2>&1 8>&- & }
+# The bell's command differs, and Waybar starts it only when it loads. While both
+# sides start it can lose its window, as at login: ensure-shown.sh brings it back.
+renew_bar() {
+    pgrep -xu "$UID" waybar >/dev/null 2>&1 || return 0
+    # shellcheck disable=SC2016
+    setsid bash -c '"$1/waybar.sh"; exec "$1/ensure-shown.sh"' _ "$config_dir/scripts/waybar" </dev/null >/dev/null 2>&1 8>&- &
+}
 
 case "$1" in
     hold)

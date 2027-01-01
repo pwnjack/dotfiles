@@ -47,6 +47,10 @@ stub "$cfg/scripts/waybar/waybar.sh" <<'X'
 #!/bin/bash
 echo renewed >> "$S/waybar"
 X
+stub "$cfg/scripts/waybar/ensure-shown.sh" <<'X'
+#!/bin/bash
+echo shown >> "$S/shown"
+X
 stub "$T/bin/swaync-client" <<'X'
 #!/bin/bash
 echo "$*" >> "$S/client"
@@ -79,6 +83,7 @@ echo disabled > "$cfg/options/quickshell-notifications"
 "$it" apply; await '[ -e "$S/run.swaync" ] && [ -e "$S/run.fake-agent" ]'; check 'switched off: SwayNC and the old agent'
 [ ! -e "$S/up" ]; check 'and the Quickshell one is gone'
 await '[ "$(lines waybar)" = 1 ]'; check 'the bar starts its bell again'
+await '[ "$(lines shown)" = 1 ]'; check '...and is brought back if it lost its window'
 ! "$it" hold; check 'SwayNC may start'
 "$it" toggle; "$it" bar; [ "$(tr '\n' ' ' < "$S/client")" = '-t -sw -swb ' ]; check 'toggle and the bell go to SwayNC'
 
