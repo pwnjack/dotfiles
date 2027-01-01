@@ -6,7 +6,7 @@ as before. The repo tracks symlinks to generated files, so a wallpaper change
 never dirties git. Existing theme names, CSS variables such as `--pywal-*`,
 and the Neovim plugin name are retained for compatibility.
 
-`~/.cache/wal/` contains `colors`, `roles`, `next/` (staging), `generation.log`, `wallpaper.lock`, `rofi-wallpaper.rasi`, `colors-hyprland.{conf,lua}`, `colors-rofi.rasi`, `colors-waybar.css`, `ghostty-colors`, `strata-theme.toml`, `cava-config`, `btop.theme`, `starship.toml`, `vesktop.theme.css`, `zen-userChrome.css`, `spicetify-color.ini`, `search.json`, `colors-wal.vim` and `.eww-reload-failed`.
+`~/.cache/wal/` contains `colors`, `roles`, `next/` (staging), `generation.log`, `wallpaper.lock`, `rofi-wallpaper.rasi`, `colors-hyprland.{conf,lua}`, `colors-rofi.rasi`, `colors-waybar.css`, `ghostty-colors`, `strata-theme.toml`, `cava-config`, `btop.theme`, `starship.toml`, `vesktop.theme.css`, `zen-userChrome.css`, `spicetify-color.ini`, `search.json`, `login.conf` (the [login screen](lock-login.md#the-login-theme)'s) and `colors-wal.vim`.
 
 ## Generation and publication
 
@@ -134,8 +134,7 @@ such as Spicetify that take only hex.
 The generator reads three files in `options/`, with tracked defaults in
 `defaults/options/`. They can be set from Appearance → Palette in the
 settings panel or edited as plain text. Panel changes regenerate the current
-wallpaper's palette and recolour the desktop; the panel reads its new colours
-on the next opening. The panel offers contrast `-0.5`, `0`, `0.5` and `1`, and
+wallpaper's palette and recolour the desktop, the open panel included. The panel offers contrast `-0.5`, `0`, `0.5` and `1`, and
 not the `closest-to-fallback` source preference; the generator accepts them
 from a hand-edited file:
 

@@ -78,6 +78,9 @@ bash -c '. ~/.config/scripts/lib/wallpaper.sh && wallpaper_record ~/.config/wall
 ~/.config/scripts/waybar/bar-modes.sh --no-reload
 ~/.config/scripts/waybar/build-workspaces.sh
 
+# The login screen (SDDM only; asks for your password)
+~/.config/sddm/setup-theme.sh auto
+
 # Calendar sync timer, the patching Spotify launcher and its palette theme
 # (optional; each skips what is not installed or set up)
 ~/.config/scripts/calendar/setup.sh
@@ -113,7 +116,9 @@ bash scripts/waybar/build-workspaces.sh
 Then press `Super + Shift + B`, or log out and in. If the desktop does not
 start, the same commands work from a console (`Ctrl + Alt + F3`). The next
 `git pull` brings the update back. The login screen helper in `/usr/local/bin`
-is a separate copy, which this leaves as it is.
+is a separate copy, which this leaves as it is. Before going back to a version
+older than the [new login screen](features/lock-login.md#the-login-screen), run
+`~/.config/sddm/setup-theme.sh remove --for-now`, since the older one cannot.
 
 ## Backup and restore
 
