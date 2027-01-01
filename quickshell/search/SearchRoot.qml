@@ -183,13 +183,16 @@ Scope {
         rebuild();
         select(Math.min(at, rows.length - 1));
     }
-    function run(command) { Quickshell.execDetached({ command: command, workingDirectory: home }); }
+    // How resident.sh keeps this process small (qs_lean in scripts/lib/qs-launch.sh)
+    // is not meant for what it starts.
+    function start(command, directory) { Quickshell.execDetached({ command: ["env", "-u", "MALLOC_CONF"].concat(command), workingDirectory: directory }); }
+    function run(command) { start(command, home); }
     function launch(row) {
         const entry = row.parent || row.entry;
         let command = Array.from(row.entry.command);
         // Quickshell leaves Terminal=true to the caller.
         if (entry.runInTerminal) command = ["xdg-terminal-exec"].concat(command);
-        Quickshell.execDetached({ command: command, workingDirectory: entry.workingDirectory || home });
+        start(command, entry.workingDirectory || home);
     }
     // A bind often acts on the focused window, or photographs the screen: the
     // bar has to be gone and the focus back first.

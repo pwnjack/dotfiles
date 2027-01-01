@@ -253,13 +253,12 @@
 
   // GPU with Temperature
   "custom/gpu": {
-    // nvidia-smi is a subprocess, but measured at ~20 ms wall and ~4 ms CPU
-    // per call here, so five seconds is cheap.
-    "interval": 5,
+    // Continuous: one script asks nvidia-smi every five seconds and prints a
+    // line only when the reading changes, so there is no "interval".
     // Custom modules ignore "states", so the same 70/90 thresholds are
     // passed to the script, which sets the class itself.
     "return-type": "json",
-    "exec": "~/.config/waybar/scripts/gpu.sh 70 90",
+    "exec": "~/.config/waybar/scripts/gpu.sh 70 90 --follow",
     "on-click": "resources",
   },
 

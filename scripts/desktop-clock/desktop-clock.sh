@@ -59,8 +59,9 @@ if [ "$(option "$file")" != enabled ]; then
 fi
 up && exit 0
 # Drawn by the processor: two lines of text once a minute do not repay the
-# memory of a graphics context. Not --daemonize: see qs_start in qs-launch.sh.
-QT_QUICK_BACKEND=software setsid qs -p "$entry" --no-duplicate </dev/null >"$cache_dir/session.log" 2>&1 9>&- &
+# memory of a graphics context. MALLOC_CONF: see qs_lean in qs-launch.sh, and
+# not --daemonize: see qs_start there.
+MALLOC_CONF=thp:never,narenas:1 QT_QUICK_BACKEND=software setsid qs -p "$entry" --no-duplicate </dev/null >"$cache_dir/session.log" 2>&1 9>&- &
 pid=$!
 for ((i = 0; i < 100; i++)); do
     up && exit 0
