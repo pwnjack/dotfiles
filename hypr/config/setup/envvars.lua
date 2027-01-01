@@ -1,9 +1,21 @@
+-- The cursor size the settings panel saved (gtk-cursor-theme-size, rendered per
+-- machine). Hyprland takes its size from these variables at login and copies it
+-- over the desktop's own setting, so a fixed number here would undo the choice.
+local function cursor_size()
+    local file = io.open((os.getenv("HOME") or "") .. "/.config/gtk-3.0/settings.ini", "r")
+    if not file then return "24" end
+    local text = file:read("*a")
+    file:close()
+    return ("\n" .. text):match("\ngtk%-cursor%-theme%-size=(%d+)") or "24"
+end
+
 return function(apps)
     local cursor_theme = apps.cursorTheme
+    local size = cursor_size()
     hl.env("XCURSOR_THEME", cursor_theme)
-    hl.env("XCURSOR_SIZE", "24")
+    hl.env("XCURSOR_SIZE", size)
     hl.env("HYPRCURSOR_THEME", cursor_theme)
-    hl.env("HYPRCURSOR_SIZE", "24")
+    hl.env("HYPRCURSOR_SIZE", size)
     hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 
     -- Default programs for tools that ask the environment instead of

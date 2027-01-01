@@ -38,3 +38,30 @@ for (const row of catalog.rows.filter(row => row.category === 'animations' && ro
     assert.equal(row.dependsOn, 'anim.master', row.id)
 }
 console.log('ok: catalog structure')
+
+// A default written in the catalogue is the one the repo ships, or Reset puts back something else.
+const tracked = path => fs.readFileSync(new URL('../../../' + path, import.meta.url), 'utf8')
+const hyprVar = (text, name) => text.match(new RegExp(`^\\$${name}\\s*=\\s*(\\S+)`, 'm'))[1]
+const minutes = clock => { const [h, m] = clock.split(':').map(Number); return h * 60 + m }
+const gtkIni = key => tracked('defaults/gtk-3.0/settings.ini').match(new RegExp(`^${key}=(.*)$`, 'm'))[1]
+const idle = tracked('hypr/hypridle.conf'), sunset = tracked('defaults/hypr/hyprsunset.conf'), swaync = JSON.parse(tracked('defaults/swaync/config.json'))
+const shipped = {
+    'power.lock': Number(hyprVar(idle, 'lock_timeout')), 'power.dpms': Number(hyprVar(idle, 'dpms_timeout')),
+    'power.nightlight-start': minutes(hyprVar(sunset, 'night_time')), 'power.nightlight-end': minutes(hyprVar(sunset, 'day_time')),
+    'power.nightlight-temp': Number(hyprVar(sunset, 'night_temp')),
+    'appearance.gtk-theme': gtkIni('gtk-theme-name'), 'appearance.icon-theme': gtkIni('gtk-icon-theme-name'),
+    'appearance.cursor-size': Number(gtkIni('gtk-cursor-theme-size')),
+    'appearance.color-scheme': gtkIni('gtk-application-prefer-dark-theme') === 'true' ? 'prefer-dark' : 'default',
+    ...Object.fromEntries(catalog.rows.filter(row => row.source === 'swaync').map(row => [row.id, swaync[row.key]])),
+}
+for (const [id, value] of Object.entries(shipped)) assert.equal(catalog.rows.find(row => row.id === id).default, value, `${id}: the catalogue's default is the shipped one`)
+for (const row of catalog.rows.filter(row => row.source === 'option')) {
+    const file = new URL(`../../../defaults/options/${row.key}`, import.meta.url)
+    if (!fs.existsSync(file)) continue
+    const text = fs.readFileSync(file, 'utf8').trim()
+    if (row.default !== undefined) assert.equal(row.kind === 'toggle' ? text === 'enabled' : row.kind === 'slider' ? Number(text) : text, row.default, `${row.id}: the catalogue's default is the shipped one`)
+    if (row.items) assert.ok(row.items.some(item => item.value === text), `${row.id}: the shipped ${text} is one of its choices`)
+}
+// A list of useful times offers the shipped one.
+for (const row of catalog.rows.filter(row => row.stops && shipped[row.id] !== undefined)) assert.ok(row.stops.includes(shipped[row.id]), row.id)
+console.log('ok: catalogue defaults are the shipped ones')

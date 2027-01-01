@@ -354,6 +354,7 @@
       "source": "gtk",
       "key": "color-scheme",
       "kind": "select",
+      "default": "prefer-dark",
       "items": [
         {
           "label": "Dark",
@@ -418,6 +419,7 @@
       "source": "gtk",
       "key": "gtk-theme",
       "kind": "select",
+      "default": "Kripton",
       "choices": "gtk-themes",
       "ini": {
         "key": "gtk-theme-name"
@@ -432,6 +434,7 @@
       "source": "gtk",
       "key": "icon-theme",
       "kind": "select",
+      "default": "Papirus-Dark",
       "choices": "icon-themes",
       "ini": {
         "key": "gtk-icon-theme-name"
@@ -609,6 +612,7 @@
       "min": 16,
       "max": 48,
       "step": 2,
+      "default": 24,
       "keywords": ["pointer"],
       "format": "pixels"
     },
@@ -1193,7 +1197,7 @@
       "section": "advanced",
       "id": "win.xwayland",
       "title": "X11 apps",
-      "description": "Runs older apps through XWayland",
+      "description": "Runs older apps through XWayland; changes at the next login",
       "source": "keyword",
       "key": "xwayland:enabled",
       "kind": "toggle",
@@ -1424,6 +1428,7 @@
       "section": "size",
       "id": "notif.width",
       "title": "Notification width",
+      "description": "Changing it clears the notification list",
       "source": "swaync",
       "key": "notification-window-width",
       "kind": "slider",
@@ -1594,7 +1599,7 @@
       "min": 60,
       "max": 1800,
       "step": 30,
-      "default": 180,
+      "default": 1800,
       "format": "duration",
       "keywords": ["timeout", "idle", "hyprlock"],
       "stops": [60, 120, 180, 300, 600, 900, 1200, 1800]
@@ -1621,7 +1626,7 @@
       "min": 120,
       "max": 3600,
       "step": 60,
-      "default": 600,
+      "default": 3600,
       "format": "duration",
       "keywords": ["timeout", "idle", "dpms"],
       "stops": [120, 300, 600, 900, 1200, 1800, 2700, 3600]
@@ -1638,6 +1643,7 @@
       "min": 0,
       "max": 7200,
       "step": 60,
+      "default": 0,
       "format": "duration",
       "zeroLabel": "Never",
       "keywords": ["sleep", "idle"],
@@ -1890,6 +1896,7 @@
       "min": 0.75,
       "max": 2,
       "step": 0.05,
+      "default": 1,
       "keywords": ["font", "larger"],
       "format": "ratio"
     },
