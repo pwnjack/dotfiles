@@ -302,12 +302,13 @@ ShellRoot {
         running: true
         stdout: StdioCollector { onStreamFinished: root.papers = Overview.wallpapers(text) }
     }
-    component Option: FileView { blockLoading: true; printErrors: false; path: root.configDir + "/options/" + file; property string file; readonly property string value: text().split("\n")[0].trim() }
-    Option { file: "mainmonitor"; onLoaded: root.wanted = value }
-    Option { file: "desktop-clock"; onLoaded: root.deskClock = value === "enabled" }
-    Option { file: "desktop-clock-font"; onLoaded: if (value) host.clockFont = value }
-    Option { file: "clock"; onLoaded: host.twelve = value === "12h" }
-    Option { file: "font"; onLoaded: if (value) host.monoFont = value }
+    // A function: a property bound to text() is still empty while onLoaded runs.
+    component Option: FileView { blockLoading: true; printErrors: false; path: root.configDir + "/options/" + file; property string file; function value() { return text().split("\n")[0].trim(); } }
+    Option { file: "mainmonitor"; onLoaded: root.wanted = value() }
+    Option { file: "desktop-clock"; onLoaded: root.deskClock = value() === "enabled" }
+    Option { file: "desktop-clock-font"; onLoaded: if (value()) host.clockFont = value() }
+    Option { file: "clock"; onLoaded: host.twelve = value() === "12h" }
+    Option { file: "font"; onLoaded: if (value()) host.monoFont = value() }
     FileView {
         path: root.cacheDir + "/wal/search.json"
         blockLoading: true
