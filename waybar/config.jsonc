@@ -385,8 +385,8 @@
       "dnd-none": "󰪑",
     },
     "return-type": "json",
-    "exec": "swaync-client -swb",
-    "on-click": "swaync-client -t -sw",
+    "exec": "~/.config/scripts/hyprland/notifications.sh bar",
+    "on-click": "~/.config/scripts/hyprland/notifications.sh toggle",
     "escape": true,
   },
 

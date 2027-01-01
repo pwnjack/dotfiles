@@ -10,6 +10,8 @@ Item {
     readonly property var host: view.host
     readonly property bool filled: host.typed !== ""
     readonly property bool shut: host.blocked
+    property bool arrow: true       // the button that sends it
+    property string placeholder: "Password"
     implicitWidth: view.px(420)
     implicitHeight: view.px(60)
 
@@ -90,7 +92,8 @@ Item {
             Behavior on opacity { Quick {} }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Password"
+                text: field.placeholder
+                textFormat: Text.PlainText
                 color: field.view.dim
                 font.family: field.host.textFont
                 font.pixelSize: field.view.px(Style.text.heading)
@@ -138,7 +141,7 @@ Item {
         }
         Icon {
             anchors.verticalCenter: parent.verticalCenter
-            x: field.width - field.view.px(94)
+            x: field.width - field.view.px(field.arrow ? 94 : 46)
             name: "caps"
             size: field.view.px(26)
             color: field.host.accent
@@ -148,6 +151,7 @@ Item {
         Press {
             id: send
             objectName: "send"
+            visible: field.arrow
             view: field.view
             x: field.width - width - field.view.px(8)
             anchors.verticalCenter: parent.verticalCenter

@@ -833,6 +833,8 @@ async function change(request) {
             if (row.key === "clock" || row.key === "clock-seconds") await execAsync(["bash", configDir + "/scripts/waybar/clock-format.sh"])
             // The desktop clock follows the 12/24 h choice too, and its own toggle and font.
             if (row.key === "clock" || row.key.startsWith("desktop-clock")) await execAsync(["bash", configDir + "/scripts/desktop-clock/desktop-clock.sh", "apply"])
+            // Notifications and the password prompt change hands now, not at the next login.
+            if (row.key === "quickshell-notifications") await execAsync(["bash", configDir + "/scripts/hyprland/notifications.sh", "apply"])
             if (wallpaper !== null) await regeneratePalette(wallpaper)
             if (row.key.startsWith("bar-")) await execAsync(["bash", configDir + "/scripts/waybar/bar-modes.sh"])
             if (row.key === "bar-agenda" || row.key.startsWith("calendar-")) await execAsync(["bash", configDir + "/scripts/calendar/sync.sh", "--render"])
@@ -883,7 +885,12 @@ async function change(request) {
         config[row.key] = value
         // -R reads the config again (-rs only the style); the notification width alone is read at start.
         return saveAndApply(swayPath, JSON.stringify(config, null, 2) + "\n",
-            () => row.key === "notification-window-width" ? restart("swaync") : execAsync(["swaync-client", "-R"]))
+            // quickshell/notifications follows the file by itself, and asking SwayNC then would start it.
+            async () => {
+                try { await execAsync(["pgrep", "-x", "swaync"]) } catch (_) { return }
+                if (row.key === "notification-window-width") await restart("swaync")
+                else await execAsync(["swaync-client", "-R"])
+            })
     }
     case "kvantum": {
         const text = exists(kvantumPath) ? read(kvantumPath) : "[General]\n"

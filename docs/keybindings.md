@@ -66,7 +66,7 @@ on every checkout.
 
 | Key | Action |
 |-----|--------|
-| `Super + Shift + N` | Toggle notification sidebar |
+| `Super + Shift + N` | Show/hide notifications |
 
 ## Waybar
 

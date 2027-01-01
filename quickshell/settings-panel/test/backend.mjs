@@ -669,7 +669,17 @@ assert.match(files.get('/fixture/.local/state/hypr/overrides.lua'),/bezier = "ea
 assert.match(files.get('/fixture/.local/state/hypr/overrides.lua'),/style = "popin 80%"/)
 console.log('ok: animation speed edits preserve the live curve and style')
 
-events = []
+events = []; running.delete('swaync')
+await dispatch({op:'set',id:'notif.timeout',value:7})
+assert.ok(!events.some(e=>e[0]==='swaync-client'), 'asking SwayNC while the Quickshell notifications run would start it')
+await dispatch({op:'set',id:'notif.width',value:410})
+assert.ok(!events.some(e=>e[0]==='spawn' && e[1][1]==='swaync'), 'nor is it restarted')
+const handovers = () => events.filter(e => e[0] === 'bash' && String(e[1]).endsWith('/scripts/hyprland/notifications.sh') && e[2] === 'apply').length
+files.set(base+'/options/quickshell-notifications', 'enabled\n')
+await dispatch({op:'set',id:'notif.quickshell',value:false})
+assert.equal(files.get(base+'/options/quickshell-notifications'), 'disabled\n')
+assert.equal(handovers(), 1, 'the switch takes effect at once')
+running.add('swaync'); events = []
 await dispatch({op:'set',id:'notif.timeout',value:8})
 assert.deepEqual(JSON.parse(files.get(base+'/swaync/config.json')).unrelated,{keep:true})
 assert.ok(events.some(overlaySync), 'a swaync save syncs the overlay')

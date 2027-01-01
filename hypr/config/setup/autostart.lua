@@ -3,7 +3,9 @@ return function()
         -- System UI components. respawn.sh restarts a daemon that crashes
         -- and leaves one that was stopped on purpose alone.
         hl.exec_cmd("$HOME/.config/scripts/hyprland/respawn.sh waybar")
-        hl.exec_cmd("$HOME/.config/scripts/hyprland/respawn.sh swaync")
+        -- Notifications and the password prompt: Quickshell, or SwayNC and
+        -- mate-polkit (options/quickshell-notifications)
+        hl.exec_cmd("$HOME/.config/scripts/hyprland/notifications.sh run")
 
         -- Wallpaper management
         hl.exec_cmd("awww-daemon")
@@ -13,9 +15,6 @@ return function()
         -- System services
         hl.exec_cmd("$HOME/.config/scripts/hyprland/respawn.sh hypridle")
         hl.exec_cmd("$HOME/.config/scripts/hyprland/respawn.sh hyprsunset")
-        -- Polkit agent: mate-polkit ships no PATH executable or user unit; its GTK3
-        -- dialog takes the matugen GTK theme at a third of hyprpolkitagent's memory.
-        hl.exec_cmd("$HOME/.config/scripts/hyprland/respawn.sh /usr/lib/mate-polkit/polkit-mate-authentication-agent-1")
         hl.exec_cmd("wl-paste --type text --watch cliphist store")
         hl.exec_cmd("wl-paste --type image --watch cliphist store")
 

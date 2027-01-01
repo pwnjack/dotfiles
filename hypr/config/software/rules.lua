@@ -118,7 +118,7 @@ for _, name in ipairs({
     "wallpaper-carousel", "keybinds-overlay", "updates-popover", "capture-bar",
     "calendar-card", "media-popover", "sound-popover", "weather-popover",
     "search-bar", "power-menu", "volume-display",
-    "ai-chat",
+    "ai-chat", "notifications-popups", "notifications-list", "password-prompt",
 }) do
     layer("blur-" .. name, "^(" .. name .. ")$", { blur = true, ignore_alpha = 0.1, xray = false })
 end
@@ -130,6 +130,10 @@ layer("noanim-search-bar", "^(search-bar)$", { no_anim = true })
 layer("noanim-power-menu", "^(power-menu)$", { no_anim = true })
 -- The volume display fades by itself.
 layer("noanim-volume-display", "^(volume-display)$", { no_anim = true })
+-- Nor for these: they fade and slide by themselves.
+for _, name in ipairs({ "notifications-popups", "notifications-list", "password-prompt" }) do
+    layer("noanim-" .. name, "^(" .. name .. ")$", { no_anim = true })
+end
 -- The same for the AI sidebar's "Ask about part of the screen"; it slides by itself.
 layer("noanim-ai-chat", "^(ai-chat)$", { no_anim = true })
 -- The overview starts as a copy of the desktop: a fade would show the swap.

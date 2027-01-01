@@ -11,8 +11,8 @@ search every setting and every page; `Return` opens the first page found.
 - Text fields apply with `Return` or their Apply button, sliders when you let go.
 - A changed row shows a small arrow that puts its default back, wherever the
   desktop ships one.
-- X11 apps changes at the next login. Changing the notification width clears the
-  notification list.
+- X11 apps changes at the next login. With SwayNC, changing the notification width
+  clears the notification list.
 - Fonts are picked from the ones installed, and times from a list.
 - Removing something (a saved Wi-Fi network, a login app, the calendar account)
   asks for a second press.
@@ -29,7 +29,7 @@ search every setting and every page; `Return` opens the first page found.
 | Bar | look | Layout, Clock & workspaces, Modules (see [Bar](../internals/settings-panel.md#bar)) |
 | Windows | look | Window style (rounding, border, gaps), Transparency & effects, Tiling, Focus, Advanced |
 | Animations | look | Animations, Speed |
-| Notifications | look | Position, Timing, Size |
+| Notifications | look | Style ([new ones or SwayNC](notifications.md#going-back-to-swaync)), Position, Timing, Size |
 | Network | connectivity | Its own view: Wi-Fi, Wired, VPN (see [Network](../internals/settings-panel.md#network)) |
 | Bluetooth | connectivity | Its own view: on and off, your devices, nearby ones (see [Bluetooth](../internals/settings-panel.md#bluetooth)) |
 | Devices | connectivity | Its own view: wireless peripherals (see [Devices](../internals/settings-panel.md#devices)) |
@@ -82,7 +82,7 @@ Other command… to type any other command.
 - Output, input and volume per app: the [sound popover](sound.md)
 - Running updates with a progress bar: the [update card](updates.md)
 - Screenshot and recording options: the [capture bar](capture.md)
-- Do Not Disturb: the notification sidebar
+- Do not disturb: the [notification list](notifications.md)
 - The list of shortcuts: the [overlay](keybinds-overlay.md)
 
 [How it is built](../internals/settings-panel.md)
