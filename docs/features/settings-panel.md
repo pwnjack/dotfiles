@@ -9,7 +9,10 @@ search every setting and every page; `Return` opens the first page found.
 - Most changes apply at once. They stay on this machine: the panel never edits a
   file the repository tracks.
 - Text fields apply with `Return` or their Apply button, sliders when you let go.
-- A changed row shows a small arrow that puts its default back.
+- A changed row shows a small arrow that puts its default back, wherever the
+  desktop ships one.
+- X11 apps changes at the next login. Changing the notification width clears the
+  notification list.
 - Fonts are picked from the ones installed, and times from a list.
 - Removing something (a saved Wi-Fi network, a login app, the calendar account)
   asks for a second press.

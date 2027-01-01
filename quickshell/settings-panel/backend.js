@@ -298,6 +298,17 @@ async function choicesFor(row, current, once = onceCache()) {
     if (!Object.hasOwn(enumerators, row.choices)) throw new Error("This setting has no choices")
     return enumerators[row.choices](row, current, once)
 }
+// A row's default: the catalogue's, or for an option the tracked file in defaults/options/,
+// so no value is written down twice. Undefined when neither has one (the row has no reset).
+function defaultOf(row) {
+    if (row.default !== undefined || row.source !== "option") return row.default
+    const path = `${configDir}/defaults/options/${row.key}`
+    if (!exists(path)) return undefined
+    const text = read(path).trim()
+    return row.kind === "toggle" ? optionOn(row.key, text) : row.kind === "slider" ? Number(text) : text
+}
+// Bar toggles default on (bar-border): bar-modes.sh treats anything but "disabled" as enabled.
+const optionOn = (key, text) => key.startsWith("bar-") ? text !== "disabled" : text === "enabled"
 function readOption(key) { return read(optionPath(key)).trim() }
 // An untracked option that may not exist yet: untrimmed, since sound-names is tab-separated text.
 function readOptionOrEmpty(key) { return exists(optionPath(key)) ? read(optionPath(key)) : "" }
@@ -383,10 +394,13 @@ const overlaySources = new Set(["option", "cursor", "gtk", "mime", "swaync"])
 const syncOverlay = () => execAsync(["bash", configDir + "/scripts/state/overlay.sh", "sync"])
 async function restart(name) {
     if (!GLib.find_program_in_path(name)) throw new Error(`${name} is not installed`)
+    const pids = async () => { try { return (await execAsync(["pgrep", "-x", name])).split("\n") } catch (_) { return [] } }
+    const old = await pids()
     try { await execAsync(["pkill", "-x", name]) } catch (_) { /* It may not be running. */ }
-    // Wait for the old daemon to exit before starting the replacement.
+    // Wait for the old daemon to exit before starting the replacement. Only the old one: a
+    // notification can have D-Bus start the next SwayNC first, and respawn.sh then leaves that one.
     for (let attempt = 0; attempt < 30; attempt++) {
-        try { await execAsync(["pgrep", "-x", name]) } catch (_) { break }
+        if (!(await pids()).some(pid => old.includes(pid))) break
         if (attempt === 29) throw new Error(`${name} did not stop`)
         await delay(50)
     }
@@ -669,9 +683,7 @@ async function snapshot(ids, includeMonitors, views = {}) {
                     const number = /^\d+$/.test(value) ? Number(value) : NaN
                     value = number >= row.min && number <= row.max ? number : (row.default ?? row.min)
                 }
-                // Bar toggles default on (bar-border): bar-modes.sh treats anything but
-                // "disabled" as enabled, so the row reads the same way.
-                else if (row.kind === "toggle") value = row.key.startsWith("bar-") ? value !== "disabled" : value === "enabled"
+                else if (row.kind === "toggle") value = optionOn(row.key, value)
                 // The Bar page's renderers treat an unknown mode as the row's first
                 // choice (scripts/waybar/bar-modes.sh and the module scripts), so the
                 // row shows that choice instead of the raw file text.
@@ -690,7 +702,8 @@ async function snapshot(ids, includeMonitors, views = {}) {
             case "network": value = networkValue(row.key, await once("nm", nmSnapshot)); break
             case "region": ({ value, note } = await regionValue(row.key, read, exists)); break
             }
-            if (row.default !== undefined) reset = value !== row.default
+            const standard = defaultOf(row)
+            if (standard !== undefined) reset = value !== standard
             const extra = note ? { note } : {}
             if (!row.choices) values[id] = { value, reset, ...extra }
             else {
@@ -771,6 +784,8 @@ async function cursor(theme, size) {
     await execAsync(["gsettings", "set", ...gsettingsArgs("cursor-theme"), theme])
     await execAsync(["gsettings", "set", ...gsettingsArgs("cursor-size"), String(size)])
     writeGtkIni([["gtk-cursor-theme-name", theme], ["gtk-cursor-theme-size", String(size)]])
+    // Hyprland reads both at parse time, for the apps it starts from now on.
+    await checkedHyprctl(["reload"])
     await checkedHyprctl(["setcursor", theme, String(size)])
 }
 async function change(request) {
@@ -782,9 +797,9 @@ async function change(request) {
             return persist.resetSetting(row.key)
         }
         if (row.source === "animation") return persist.resetAnimation(row.key)
-        if (row.default === undefined) throw new Error("This setting has no reset")
+        if (defaultOf(row) === undefined) throw new Error("This setting has no reset")
     }
-    const value = request.op === "reset" ? row.default : request.value
+    const value = request.op === "reset" ? defaultOf(row) : request.value
     const once = onceCache()
     await validate(row, value, once)
     switch (row.source) {
@@ -851,7 +866,9 @@ async function change(request) {
     case "swaync": {
         const config = JSON.parse(read(swayPath))
         config[row.key] = value
-        return saveAndApply(swayPath, JSON.stringify(config, null, 2) + "\n", () => execAsync(["swaync-client", "-rs"]))
+        // -R reads the config again (-rs only the style); the notification width alone is read at start.
+        return saveAndApply(swayPath, JSON.stringify(config, null, 2) + "\n",
+            () => row.key === "notification-window-width" ? restart("swaync") : execAsync(["swaync-client", "-R"]))
     }
     case "kvantum": {
         const text = exists(kvantumPath) ? read(kvantumPath) : "[General]\n"

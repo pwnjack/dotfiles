@@ -14,7 +14,7 @@ trap 'rm -rf "$TMP"' EXIT
 . "$TEST_DIR/../lib/assert.sh"
 
 mkdir -p "$TMP/bin" "$TMP/config/options" "$TMP/home/applications" "$TMP/data/applications/kde"
-for t in ghostty alacritty konsole bare kitty; do
+for t in ghostty alacritty konsole bare kitty foot; do
     printf '#!/bin/sh\n' > "$TMP/bin/$t"
 done
 chmod +x "$TMP/bin/"*
@@ -45,6 +45,10 @@ printf '[Desktop Entry]\nType=Application\nExec=kitty\nCategories=TerminalEmulat
 entry kitty.desktop "kitty"
 entry kitty-z.desktop "kitty"
 
+# foot's server entry sorts before foot.desktop and opens no window.
+entry foot-server.desktop "foot --server"
+entry foot.desktop '"foot"'
+
 target="$TMP/config/xdg-terminals.list"
 run() {
     printf '%s\n' "$1" > "$TMP/config/options/terminal"
@@ -73,6 +77,9 @@ printf 'kitty\n' > "$TMP/config/options/terminal"
 LC_ALL=en_US.UTF-8 PATH="$TMP/bin:$PATH" XDG_CONFIG_HOME="$TMP/config" XDG_DATA_HOME="$TMP/home" \
     XDG_DATA_DIRS="$TMP/data" bash "$SCRIPT" 2>/dev/null
 assert_eq "$(listed)" "kitty-z.desktop" "the choice does not depend on the locale"
+
+run foot
+assert_eq "$(listed)" "foot.desktop" "an entry that only runs the program beats one that adds arguments"
 
 # A user entry with the same ID shadows the system one, even when it is not a terminal.
 printf '[Desktop Entry]\nType=Application\nExec=alacritty\nCategories=Utility;\n' > "$TMP/home/applications/Alacritty.desktop"

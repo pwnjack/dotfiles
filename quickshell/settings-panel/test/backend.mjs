@@ -661,11 +661,32 @@ events = []
 await dispatch({op:'set',id:'notif.timeout',value:8})
 assert.deepEqual(JSON.parse(files.get(base+'/swaync/config.json')).unrelated,{keep:true})
 assert.ok(events.some(overlaySync), 'a swaync save syncs the overlay')
+assert.deepEqual(events.filter(e=>e[0]==='swaync-client'),[['swaync-client','-R']],'position, times and sizes live in the config: -rs would reload only the style')
+running.add('swaync'); events = []
+await dispatch({op:'set',id:'notif.width',value:520})
+assert.ok(events.some(e=>e[0]==='pkill' && e[2]==='swaync') && events.some(e=>e[0]==='spawn' && e[1][1]==='swaync'), 'SwayNC reads the notification width only when it starts')
+await dispatch({op:'reset',id:'notif.width'})
 const before = files.get(base+'/swaync/config.json')
 failReload=true
 await assert.rejects(dispatch({op:'set',id:'notif.timeout',value:10}),/Previous settings restored/)
 assert.equal(files.get(base+'/swaync/config.json'),before)
 console.log('ok: notification edits preserve unrelated configuration and roll back failed reloads')
+
+// An option row without its own default resets to the tracked file, whatever this machine holds.
+for (const [key, shipped, changed] of [['bar-position','top','bottom'],['clock-seconds','disabled','enabled'],['bar-border','enabled','disabled']]) {
+    const id = key === 'clock-seconds' ? 'bar.clock-seconds' : 'bar.' + key.slice(4)
+    const live = files.get(`${base}/options/${key}`)
+    files.set(`${base}/defaults/options/${key}`, shipped + '\n')
+    files.set(`${base}/options/${key}`, shipped + '\n')
+    assert.equal((await dispatch({op:'read',ids:[id]})).values[id].reset, false, `${id}: at its default`)
+    files.set(`${base}/options/${key}`, changed + '\n')
+    assert.equal((await dispatch({op:'read',ids:[id]})).values[id].reset, true, `${id}: changed`)
+    await dispatch({op:'reset',id})
+    assert.equal(files.get(`${base}/options/${key}`), shipped + '\n', `${id}: reset writes the shipped value`)
+    files.delete(`${base}/defaults/options/${key}`)
+    files.set(`${base}/options/${key}`, live)
+}
+console.log('ok: an option row resets to its tracked default')
 
 failingPath=base+'/options/terminal'
 await assert.rejects(dispatch({op:'set',id:'apps.terminal',value:'ghostty'}),/disk full/)

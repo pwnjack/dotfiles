@@ -8,8 +8,10 @@
 ## Persistence
 
 - `persist.js` serialises Hyprland apply/save operations into the untracked `${XDG_STATE_HOME:-~/.local/state}/hypr/overrides.lua`, so panel use never dirties the repo. It waits for an `ok` reply before saving, reloads the saved configuration if a write fails, and passes the failure to the panel's status message. Its regression tests exercise that implementation directly.
-- Resets remove only the selected override and reload the Lua configuration; there is no second table of default values. A failed reset tries to restore the previous file and reload it. `hyprctl configerrors -j` may report `[""]` when healthy.
+- A Hyprland reset removes only the selected override and reloads the Lua configuration. An option row resets to its tracked file in `defaults/options/` (`defaultOf`). Every other row with a Reset names its `default` in the catalogue, and `test/catalog.mjs` fails when that is not the value the repo ships. A failed reset tries to restore the previous file and reload it. `hyprctl configerrors -j` may report `[""]` when healthy.
 - `backend.js` preserves custom hypridle and hyprsunset content and rolls file changes back on reload failure. Night light state still goes through `nightlight.sh`. Writes to overlay-rendered files run `overlay.sh sync` afterwards (`state.md`).
+- SwayNC reads its config again with `swaync-client -R`; `-rs` reloads the style alone. It uses the notification width only when it starts, so that row restarts it, which empties the notification list.
+- The cursor size lives in `gtk-cursor-theme-size`. Hyprland takes its size from `XCURSOR_SIZE` and `HYPRCURSOR_SIZE` at login and writes it over the desktop's own setting, so `envvars.lua` reads the saved size from there. A cursor save also reloads Hyprland, so apps started later get the new theme and size.
 
 ## Colours
 
