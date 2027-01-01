@@ -28,7 +28,6 @@ FocusScope {
     readonly property color raised: Qt.tint(background, tone(Style.tone.raised))
     readonly property color hover: Qt.tint(background, tone(0.14))
     readonly property color pressed: Qt.tint(background, tone(0.2))
-    readonly property color sidebar: Qt.tint(background, tone(0.025))
     readonly property color line: tone(Style.tone.line)
     // 75 %: secondary text stays above 4.5:1 on the plate for light palettes too.
     readonly property color dim: tone(Style.tone.dim)
@@ -36,7 +35,7 @@ FocusScope {
     readonly property color warn: controller.errorColor || "#ffb4ab"
     // Glyphs are Material Design icons from Symbols Nerd Font (ttf-nerd-fonts-symbols), kept as
     // hex code points: text, so they take the label's colour.
-    readonly property string iconFont: "Symbols Nerd Font"
+    readonly property string iconFont: Style.iconFont
     function glyph(hex) { return hex ? String.fromCodePoint(parseInt(hex, 16)) : ""; }
     readonly property bool searching: !!controller.query.trim()
     readonly property var page: controller.catalog.categories.find(c => c.id === controller.category)
@@ -126,7 +125,7 @@ FocusScope {
         width: Math.min(1080, parent.width - 48)
         height: Math.min(800, parent.height - 48)
         radius: Style.radius.panel
-        color: view.background
+        color: view.controller.surface
         border.color: view.tone(Style.tone.outline)
         MouseArea { anchors.fill: parent } // a11y: not a control; it keeps clicks inside the panel from closing it
         RowLayout {
@@ -137,10 +136,9 @@ FocusScope {
                 id: sidebar
                 Layout.preferredWidth: 236
                 Layout.fillHeight: true
-                color: view.sidebar
-                radius: Style.radius.panel
-                // Only the panel's outer corners are round: square off the sidebar's right side.
-                Rectangle { anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.right: parent.right; width: parent.radius; color: parent.color }
+                color: view.tone(0.025)
+                // Only the panel's outer corners are round.
+                topLeftRadius: Style.radius.panel; bottomLeftRadius: Style.radius.panel
                 Rectangle { anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.right: parent.right; width: 1; color: view.line }
                 ColumnLayout {
                     anchors.fill: parent

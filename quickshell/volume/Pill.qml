@@ -14,7 +14,7 @@ Rectangle {
     width: face.level < 0 ? line.implicitWidth + px(44) : px(300)
     height: px(52)
     radius: height / 2
-    color: Qt.alpha(controller.background, 0.93)
+    color: controller.surface
     border.width: 1
     border.color: tone(Style.tone.outline)
     Accessible.role: Accessible.Notification
@@ -32,7 +32,7 @@ Rectangle {
             horizontalAlignment: Text.AlignHCenter
             text: pill.face.glyph ? String.fromCodePoint(pill.face.glyph) : ""
             color: pill.quiet ? pill.tone(Style.tone.dim) : pill.controller.foreground
-            font.family: "Symbols Nerd Font"
+            font.family: Style.iconFont
             font.pixelSize: pill.px(Style.icon.large)
             Accessible.ignored: true
         }

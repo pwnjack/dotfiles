@@ -18,9 +18,9 @@ FocusScope {
     readonly property color accent: controller.accent
     readonly property color dim: Qt.rgba(foreground.r, foreground.g, foreground.b, Style.tone.dim)
     readonly property color hairline: Qt.rgba(foreground.r, foreground.g, foreground.b, Style.tone.line)
+    readonly property color raised: Qt.rgba(foreground.r, foreground.g, foreground.b, Style.tone.raised)
     // Fixed amber keeps warnings distinct from the wallpaper accent.
     readonly property color warn: "#e3a857"
-    readonly property string monoFont: controller.monoFont
     readonly property var info: Model.view({
         forecast: controller.forecast, now: controller.clock, clock: controller.clockMode,
         am: controller.locale.amText, pm: controller.locale.pmText,
@@ -45,7 +45,7 @@ FocusScope {
             Glide {}
         }
         radius: card.px(Style.radius.panel)
-        color: Qt.rgba(card.background.r, card.background.g, card.background.b, 0.68)
+        color: card.controller.surface
         border.width: 1
         border.color: Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, Style.tone.outline)
         clip: true
@@ -70,13 +70,13 @@ FocusScope {
                     width: card.px(40)
                     height: width
                     radius: card.px(Style.radius.group)
-                    color: Qt.rgba(card.accent.r, card.accent.g, card.accent.b, 0.22)
+                    color: card.raised
                     Text {
                         objectName: "glyph"
                         anchors.centerIn: parent
                         text: card.info.glyph
                         color: card.accent
-                        font.family: card.monoFont
+                        font.family: Style.iconFont
                         font.pixelSize: card.px(Style.icon.large)
                     }
                 }
@@ -87,9 +87,8 @@ FocusScope {
                     anchors.verticalCenter: parent.verticalCenter
                     text: card.info.temp
                     color: card.foreground
-                    font.family: card.monoFont
                     font.pixelSize: card.px(Style.text.display)
-                    font.weight: Font.Medium
+                    font.weight: Font.DemiBold
                 }
                 Column {
                     id: words
@@ -105,7 +104,6 @@ FocusScope {
                         textFormat: Text.PlainText
                         text: card.info.title
                         color: card.foreground
-                        font.family: card.monoFont
                         font.pixelSize: card.px(Style.text.title)
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
@@ -132,7 +130,6 @@ FocusScope {
                             text: whole.advanceWidth <= under.room ? card.info.place : card.info.city
                             elide: Text.ElideRight
                             color: card.dim
-                            font.family: card.monoFont
                             font.pixelSize: card.px(Style.text.small)
                         }
                         Text {
@@ -140,7 +137,6 @@ FocusScope {
                             visible: place.visible && detail.visible
                             text: " · "
                             color: card.dim
-                            font.family: card.monoFont
                             font.pixelSize: card.px(Style.text.small)
                         }
                         Text {
@@ -153,7 +149,6 @@ FocusScope {
                             maximumLineCount: 2
                             elide: Text.ElideRight
                             color: card.dim
-                            font.family: card.monoFont
                             font.pixelSize: card.px(Style.text.small)
                         }
                     }
@@ -170,32 +165,29 @@ FocusScope {
 
             Rectangle {
                 width: parent.width
-                height: 1
-                color: card.hairline
+                height: dayRows.height + card.px(12)
+                radius: card.px(Style.radius.group)
+                color: card.raised
                 visible: days.count > 0
-            }
-            Column {
-                width: parent.width
-                visible: days.count > 0
-                Repeater {
-                    id: days
-                    objectName: "days"
-                    model: card.info.days
-                    DayRow {
-                        required property var modelData
-                        card: card
-                        width: content.width
-                        day: modelData
+                Column {
+                    id: dayRows
+                    x: card.px(12)
+                    y: card.px(6)
+                    width: parent.width - card.px(24)
+                    Repeater {
+                        id: days
+                        objectName: "days"
+                        model: card.info.days
+                        DayRow {
+                            required property var modelData
+                            card: card
+                            width: dayRows.width
+                            day: modelData
+                        }
                     }
                 }
             }
 
-            Rectangle {
-                width: parent.width
-                height: 1
-                color: card.hairline
-                visible: footer.visible
-            }
             // Sun times left, the forecast's age right; on two lines when
             // both do not fit (the offline note is the long one).
             Item {
@@ -211,7 +203,6 @@ FocusScope {
                     objectName: "sun"
                     text: card.info.sun
                     color: card.dim
-                    font.family: card.monoFont
                     font.pixelSize: card.px(Style.text.small)
                 }
                 Text {
@@ -221,7 +212,6 @@ FocusScope {
                     anchors.bottom: parent.bottom
                     text: card.info.note
                     color: card.info.warn ? card.warn : card.dim
-                    font.family: card.monoFont
                     font.pixelSize: card.px(Style.text.small)
                 }
             }

@@ -39,9 +39,9 @@ Item {
     QtObject {
         id: controller
         property color background: "#05090c"
+        property color surface: "#05090c"
         property color foreground: "#cfddde"
         property color accent: "#6097a1"
-        property string monoFont: "monospace"
         property real uiScale: 1
         property bool opened: true
         property var locale: Qt.locale("en_US")
@@ -131,8 +131,8 @@ Item {
             compare(String(note.color), String(card.warn), "the offline note is amber");
             compare(part("title").text, "Light rain", "the copy is still shown");
             compare(part("days").count, 7);
-            // Too long to share the sun times' line: it drops below, whole.
-            verify(note.y > sun.y, "the note takes its own line");
+            // Beside the sun times when both fit, below them when not: never over them.
+            verify(note.y > sun.y || note.x >= sun.x + sun.implicitWidth, "the note stays clear of the sun times");
             verify(note.x >= 0, "and is not cut on the left");
         }
         function test_loading() {

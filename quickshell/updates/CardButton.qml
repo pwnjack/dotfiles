@@ -2,7 +2,7 @@ import QtQuick
 import "style"
 import "style/style.mjs" as Style
 
-// A card button: primary (accent), ghost (hairline) or warn (amber), with an
+// A card button: primary (accent), ghost (raised) or warn (amber), with an
 // optional key hint, as in the mockup.
 Rectangle {
     id: button
@@ -22,9 +22,7 @@ Rectangle {
     radius: card.px(Style.radius.control)
     color: kind === "primary" ? (mouse.containsMouse ? Qt.lighter(card.accent, 1.12) : card.accent)
          : kind === "warn" ? card.warn
-         : mouse.containsMouse ? Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, 0.08) : "transparent"
-    border.width: kind === "ghost" ? 1 : 0
-    border.color: Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, 0.18)
+         : Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, mouse.containsMouse ? Style.tone.hover : Style.tone.raised)
     scale: mouse.pressed ? 0.97 : 1
     Behavior on scale { Quick {} }
     Behavior on color { Tint {} }
@@ -46,7 +44,6 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: button.text
             color: button.ink
-            font.family: button.card.monoFont
             font.pixelSize: button.card.px(Style.text.body)
             font.weight: Font.Medium
         }
@@ -59,13 +56,12 @@ Rectangle {
             radius: button.card.px(Style.radius.mark)
             color: "transparent"
             border.width: 1
-            border.color: button.kind === "ghost" ? button.card.hairline : Qt.rgba(button.ink.r, button.ink.g, button.ink.b, 0.3)
+            border.color: button.kind === "ghost" ? Qt.rgba(button.card.foreground.r, button.card.foreground.g, button.card.foreground.b, Style.tone.outline) : Qt.rgba(button.ink.r, button.ink.g, button.ink.b, 0.3)
             Text {
                 id: hintText
                 anchors.centerIn: parent
                 text: button.hint
                 color: button.kind === "ghost" ? button.card.dim : button.ink
-                font.family: button.card.monoFont
                 font.pixelSize: button.card.px(Style.text.small)
             }
         }

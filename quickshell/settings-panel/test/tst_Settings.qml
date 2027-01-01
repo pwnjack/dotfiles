@@ -32,6 +32,7 @@ Item {
         property var look: null
         function iconSource(name) { return ""; }
         property color background: "#05090c"
+        property color surface: "#05090c"
         property color foreground: "#cfddde"
         property color accent: "#6097a1"
         property color accentText: "#05090c"

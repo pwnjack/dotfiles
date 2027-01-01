@@ -12,7 +12,6 @@ ToolTip {
         // contentItem is reparented to the popup: name the tip, not parent.
         text: tip.text
         color: tip.strip.foreground
-        font.family: tip.strip.monoFont
         font.pixelSize: tip.strip.px(Style.text.small)
     }
     background: Rectangle {

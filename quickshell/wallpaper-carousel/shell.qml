@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
+import "style"
 
 ShellRoot {
     id: root
@@ -23,9 +24,10 @@ ShellRoot {
     property string query: ""
     property bool searchVisible: false
     property bool reducedMotion: false
-    readonly property color background: Quickshell.env("CAROUSEL_BACKGROUND") || "#05090c"
-    readonly property color foreground: Quickshell.env("CAROUSEL_FOREGROUND") || "#cfddde"
-    readonly property color accent: Quickshell.env("CAROUSEL_ACCENT") || "#6097a1"
+    Theme { id: theme }
+    readonly property color background: theme.background
+    readonly property color foreground: theme.foreground
+    readonly property color accent: theme.accent
     readonly property var selected: entries[selectedIndex] || null
     property double openedAt: 0
 

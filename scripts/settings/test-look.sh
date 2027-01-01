@@ -37,7 +37,6 @@ assert_eq "$(get .current.path)" "$SHOWN" 'the picture on the screen is the curr
 assert_eq "$(get '.current.url == (.wallpapers[] | select(.name | startswith("b")).url)')" true 'its address is escaped like the others'
 assert_eq "$(get '.palettes | length')" 9 'previews every palette style'
 assert_eq "$(get .error)" '' 'and reports no error'
-assert_eq "$(get '.theme | keys | join(" ")')" 'accent accentText background error foreground' 'carries the palette in use'
 
 FAIL_MATUGEN=1 look
 assert_eq "$rc $(get '.palettes | length') $(get '.wallpapers | length')" '0 0 2' 'without previews the wallpapers still come'

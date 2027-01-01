@@ -13,11 +13,11 @@ import "model.mjs" as Model
 // scroll and a headset's own buttons.
 Scope {
     id: root
-    readonly property string cacheDir: Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache"
-    property var palette: ({})
-    readonly property color background: palette.background || "#05090c"
-    readonly property color foreground: palette.foreground || "#cfddde"
-    readonly property color accent: palette.accent || "#6097a1"
+    required property var theme
+    readonly property color background: theme.background
+    readonly property color surface: theme.surface
+    readonly property color foreground: theme.foreground
+    readonly property color accent: theme.accent
     readonly property real uiScale: screen ? Math.max(0.8, Math.min(2.2, screen.height / 1080)) : 1
     property var screen: Quickshell.screens[0] || null
 
@@ -62,14 +62,6 @@ Scope {
             if (event.name === "openlayer") { root.popoverOpen = true; root.shown = false; }
             else if (event.name === "closelayer") root.popoverOpen = false;
         }
-    }
-    FileView {
-        path: root.cacheDir + "/wal/search.json"
-        blockLoading: true
-        watchChanges: true
-        printErrors: false
-        onFileChanged: reload()
-        onLoaded: { try { root.palette = JSON.parse(text()); } catch (error) { /* the built-in colours stay */ } }
     }
     IpcHandler {
         target: "volume"

@@ -20,12 +20,13 @@ Scope {
     readonly property string runtimeDir: Quickshell.env("XDG_RUNTIME_DIR") || cacheDir + "/search-bar"
     readonly property string helper: configDir + "/scripts/search/search.sh"
 
-    property var palette: ({})
-    readonly property color background: palette.background || "#05090c"
-    readonly property color foreground: palette.foreground || "#cfddde"
-    readonly property color accent: palette.accent || "#6097a1"
-    readonly property color accentInk: palette.onAccent || "#05090c"
-    property string monoFont: "monospace"
+    required property var theme
+    readonly property color background: theme.background
+    readonly property color surface: theme.surface
+    readonly property color foreground: theme.foreground
+    readonly property color accent: theme.accent
+    readonly property color accentInk: theme.accentInk
+    readonly property string monoFont: theme.mono
 
     property bool opened: false
     property string section: "all"
@@ -267,21 +268,6 @@ Scope {
         printErrors: false
         atomicWrites: true
         onLoaded: root.usage = Model.parseUsage(text())
-    }
-    FileView {
-        path: root.cacheDir + "/wal/search.json"
-        blockLoading: true
-        watchChanges: true
-        printErrors: false
-        onFileChanged: reload()
-        onLoaded: { try { root.palette = JSON.parse(text()); } catch (error) { /* the built-in colours stay */ } }
-    }
-    FileView {
-        path: root.configDir + "/options/font"
-        watchChanges: true
-        printErrors: false
-        onFileChanged: reload()
-        onLoaded: root.monoFont = text().trim() || "monospace"
     }
 
     // Files: asked for once typing pauses, and only the last question counts.

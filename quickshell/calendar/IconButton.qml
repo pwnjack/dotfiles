@@ -1,7 +1,8 @@
 import QtQuick
 import "style"
+import "style/style.mjs" as Style
 
-// A round glyph button: the month and year arrows, Upcoming's chevron, the
+// A glyph button: the month and year arrows, Upcoming's chevron, the
 // day's close. One size and one hover tint, so every icon on the card sits on
 // the same 28 px target. `turn` rotates the glyph (the chevron folds by turning).
 Rectangle {
@@ -9,9 +10,7 @@ Rectangle {
     required property var card
     property string glyph: ""
     property real turn: 0
-    property real glyphSize: 16
-    // Optical centring: a glyph's ink is not centred in its line box.
-    property real nudgeY: 0
+    property real glyphSize: Style.icon.large
     property string name: ""
     signal clicked()
     Accessible.role: Accessible.Button
@@ -20,20 +19,18 @@ Rectangle {
     Accessible.onPressAction: if (enabled) clicked()
     implicitWidth: card.px(28)
     implicitHeight: card.px(28)
-    radius: width / 2
-    color: Qt.rgba(card.c.foreground.r, card.c.foreground.g, card.c.foreground.b, hov.containsMouse ? 0.12 : 0)
+    radius: card.px(Style.radius.control)
+    color: Qt.rgba(card.c.foreground.r, card.c.foreground.g, card.c.foreground.b, hov.containsMouse ? Style.tone.raised : 0)
     Behavior on color { Tint {} }
     Text {
         anchors.centerIn: parent
-        anchors.verticalCenterOffset: button.card.px(button.nudgeY)
         text: button.glyph
         Accessible.ignored: true
         rotation: button.turn
         Behavior on rotation { Glide {} }
-        color: button.card.c.accent
-        font.family: button.card.c.monoFont
+        color: button.card.c.foreground
+        font.family: Style.iconFont
         font.pixelSize: button.card.px(button.glyphSize)
-        font.weight: Font.DemiBold
     }
     MouseArea { id: hov; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: button.clicked() }
 }

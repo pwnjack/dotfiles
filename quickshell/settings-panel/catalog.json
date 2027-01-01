@@ -357,6 +357,36 @@
     {
       "category": "appearance",
       "section": "themes",
+      "id": "appearance.panel-background",
+      "title": "Panel background",
+      "description": "Search, settings, bar cards and the other panels",
+      "source": "option",
+      "key": "panel-background",
+      "kind": "select",
+      "items": [
+        {
+          "label": "Solid",
+          "value": "solid"
+        },
+        {
+          "label": "Glass",
+          "value": "glass"
+        }
+      ],
+      "default": "solid",
+      "keywords": [
+        "transparent",
+        "transparency",
+        "blur",
+        "translucent",
+        "opacity",
+        "card"
+      ],
+      "control": "segments"
+    },
+    {
+      "category": "appearance",
+      "section": "themes",
       "id": "appearance.gtk-theme",
       "title": "GTK theme",
       "description": "Buttons, menus and windows of GTK apps",

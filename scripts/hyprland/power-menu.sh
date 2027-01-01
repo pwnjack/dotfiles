@@ -13,7 +13,6 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib/qs-launch.sh"
 if (
     qs_launch power-menu power 'Power menu' 'the power menu'
     if qs_ipc toggle >/dev/null 2>&1; then exit 0; fi
-    qs_theme POWER
     POWER_UPTIME=$(uptime -p 2>/dev/null) || POWER_UPTIME=
     export POWER_UPTIME POWER_ASK="${1:-}"
     qs_start

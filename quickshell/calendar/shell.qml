@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
+import "style"
 import "model.mjs" as Model
 import "controller.js" as Controller
 
@@ -15,11 +16,12 @@ ShellRoot {
     readonly property string configDir: Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"
     readonly property string runtimeDir: Quickshell.env("CALENDAR_RUNTIME_DIR") || Quickshell.env("XDG_RUNTIME_DIR") + "/calendar"
     readonly property string calSh: configDir + "/scripts/calendar/cal.sh"
-    readonly property color background: Quickshell.env("CALENDAR_BACKGROUND") || "#05090c"
-    readonly property color foreground: Quickshell.env("CALENDAR_FOREGROUND") || "#cfddde"
-    readonly property color accent: Quickshell.env("CALENDAR_ACCENT") || "#6097a1"
-    readonly property color accentInk: Quickshell.env("CALENDAR_ON_ACCENT") || "#05090c"
-    readonly property string monoFont: Quickshell.env("CALENDAR_FONT") || "monospace"
+    Theme { id: theme }
+    readonly property color background: theme.background
+    readonly property color surface: theme.surface
+    readonly property color foreground: theme.foreground
+    readonly property color accent: theme.accent
+    readonly property color accentInk: theme.accentInk
     readonly property bool barAtBottom: Quickshell.env("CALENDAR_BAR_POSITION") === "bottom"
     readonly property string clock: Quickshell.env("CALENDAR_CLOCK") === "12h" ? "12h" : "24h"
     readonly property var locale: Qt.locale(Quickshell.env("CALENDAR_LOCALE") || "en_US")

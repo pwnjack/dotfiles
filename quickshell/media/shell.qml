@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
+import "style"
 import "model.mjs" as Model
 
 // The media card for Waybar's custom/media. Started by
@@ -11,10 +12,12 @@ import "model.mjs" as Model
 // shows (MEDIA_PLAYER, playerctl's name for it).
 ShellRoot {
     id: root
-    readonly property color background: Quickshell.env("MEDIA_BACKGROUND") || "#05090c"
-    readonly property color foreground: Quickshell.env("MEDIA_FOREGROUND") || "#cfddde"
-    readonly property color accent: Quickshell.env("MEDIA_ACCENT") || "#6097a1"
-    readonly property string monoFont: Quickshell.env("MEDIA_FONT") || "monospace"
+    Theme { id: theme }
+    readonly property color background: theme.background
+    readonly property color surface: theme.surface
+    readonly property color foreground: theme.foreground
+    readonly property color accent: theme.accent
+    readonly property color accentInk: theme.accentInk
     // Global, so negative on an output left of the origin; NaN when unknown.
     readonly property real cursorX: Number(Quickshell.env("MEDIA_CURSOR_X") || "NaN")
     readonly property bool barAtBottom: Quickshell.env("MEDIA_BAR_POSITION") === "bottom"

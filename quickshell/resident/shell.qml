@@ -13,9 +13,9 @@ ShellRoot {
     readonly property string configDir: Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"
     readonly property bool busy: search.opened || overview.shown
 
-    SearchRoot { id: search }
+    SearchRoot { id: search; theme: overview.theme }
     OverviewRoot { id: overview }
-    VolumeRoot { id: volume }
+    VolumeRoot { id: volume; theme: overview.theme }
 
     // Drawing a window costs memory Qt keeps afterwards: once both have been
     // closed for a while, a fresh process takes over.

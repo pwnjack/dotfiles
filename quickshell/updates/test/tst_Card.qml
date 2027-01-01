@@ -10,10 +10,10 @@ Item {
     QtObject {
         id: controller
         property color background: "#05090c"
+        property color surface: "#05090c"
         property color foreground: "#cfddde"
         property color accent: "#6097a1"
         property color accentInk: "#05090c"
-        property string monoFont: "monospace"
         property real uiScale: 1
         property string mode: "summary"
         readonly property var fullPlan: ({ repo: [

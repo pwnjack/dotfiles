@@ -161,7 +161,6 @@ FocusScope {
         Keys.onEnterPressed: event => { sheet.returnPressed(); event.accepted = true; }
         color: sheet.card.c.foreground
         placeholderTextColor: sheet.card.dim
-        font.family: sheet.card.c.monoFont
         font.pixelSize: sheet.card.px(Style.text.body)
         background: Item {}
     }
@@ -251,7 +250,6 @@ FocusScope {
                 Accessible.name: text
                 Accessible.onPressAction: if (enabled) sheet.card.c.cancelSheet()
                 color: sheet.card.c.accent
-                font.family: sheet.card.c.monoFont
                 font.pixelSize: sheet.card.px(Style.text.body)
                 MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: sheet.card.c.cancelSheet() }
             }
@@ -261,7 +259,6 @@ FocusScope {
                 horizontalAlignment: Text.AlignHCenter
                 text: sheet.readOnly ? "Event" : sheet.editing ? "Edit event" : "New event"
                 color: sheet.card.c.foreground
-                font.family: sheet.card.c.monoFont
                 font.pixelSize: sheet.card.px(Style.text.title)
                 font.weight: Font.DemiBold
             }
@@ -284,7 +281,6 @@ FocusScope {
                     anchors.centerIn: parent
                     text: sheet.editing ? "Done" : "Add"
                     font.weight: Font.Bold
-                    font.family: sheet.card.c.monoFont
                     font.pixelSize: sheet.card.px(Style.text.body)
                     color: addButton.enabled ? sheet.card.c.accentInk : sheet.card.dim
                 }
@@ -313,7 +309,6 @@ FocusScope {
                 text: sheet.d && sheet.d.invitation ? "Invitation · read-only here" : "Read-only calendar"
                 color: sheet.card.dim
                 wrapMode: Text.Wrap
-                font.family: sheet.card.c.monoFont
                 font.pixelSize: sheet.card.px(Style.text.body)
             }
             Text {
@@ -324,7 +319,6 @@ FocusScope {
                 color: "#eaa3a4"
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
-                font.family: sheet.card.c.monoFont
                 font.pixelSize: sheet.card.px(Style.text.body)
             }
 
@@ -333,7 +327,7 @@ FocusScope {
                 Layout.fillWidth: true
                 implicitHeight: g1.implicitHeight + sheet.card.px(8)
                 radius: sheet.card.px(Style.radius.group)
-                color: Qt.rgba(sheet.card.c.foreground.r, sheet.card.c.foreground.g, sheet.card.c.foreground.b, 0.06)
+                color: Qt.rgba(sheet.card.c.foreground.r, sheet.card.c.foreground.g, sheet.card.c.foreground.b, Style.tone.raised)
                 enabled: !sheet.locked
                 ColumnLayout {
                     id: g1
@@ -361,7 +355,7 @@ FocusScope {
                 Layout.fillWidth: true
                 implicitHeight: g2.implicitHeight + sheet.card.px(8)
                 radius: sheet.card.px(Style.radius.group)
-                color: Qt.rgba(sheet.card.c.foreground.r, sheet.card.c.foreground.g, sheet.card.c.foreground.b, 0.06)
+                color: Qt.rgba(sheet.card.c.foreground.r, sheet.card.c.foreground.g, sheet.card.c.foreground.b, Style.tone.raised)
                 enabled: !sheet.locked
                 ColumnLayout {
                     id: g2
@@ -390,7 +384,6 @@ FocusScope {
                         Text {
                             text: sheet.d ? sheet.card.c.locale.toString(new Date(Model.dayStart(sheet.d.startDay) * 1000), "dddd d MMMM") : ""
                             color: sheet.card.dim
-                            font.family: sheet.card.c.monoFont
                             font.pixelSize: sheet.card.px(Style.text.small)
                         }
                         Timeline {
@@ -414,7 +407,6 @@ FocusScope {
                                 text: "⚠ Overlaps " + modelData.title + " " + sheet.fmtTime(modelData.startEpoch) + "–" + sheet.fmtTime(modelData.endEpoch)
                                 textFormat: Text.PlainText
                                 color: "#eaa3a4"
-                                font.family: sheet.card.c.monoFont
                                 font.pixelSize: sheet.card.px(Style.text.body)
                                 // A long title wraps inside the card instead of running past it.
                                 Layout.fillWidth: true
@@ -427,7 +419,6 @@ FocusScope {
                             textFormat: Text.PlainText
                             text: "Also that day: " + sheet.allDayOthers.map(e => "● " + e.title).join("  ")
                             color: sheet.card.dim
-                            font.family: sheet.card.c.monoFont
                             font.pixelSize: sheet.card.px(Style.text.small)
                             elide: Text.ElideRight
                             Layout.fillWidth: true
@@ -441,7 +432,7 @@ FocusScope {
                 Layout.fillWidth: true
                 implicitHeight: g3.implicitHeight + sheet.card.px(8)
                 radius: sheet.card.px(Style.radius.group)
-                color: Qt.rgba(sheet.card.c.foreground.r, sheet.card.c.foreground.g, sheet.card.c.foreground.b, 0.06)
+                color: Qt.rgba(sheet.card.c.foreground.r, sheet.card.c.foreground.g, sheet.card.c.foreground.b, Style.tone.raised)
                 enabled: !sheet.locked
                 ColumnLayout {
                     id: g3
@@ -486,19 +477,18 @@ FocusScope {
                 objectName: "deleteButton"
                 visible: sheet.editing && !sheet.readOnly
                 Layout.fillWidth: true; implicitHeight: sheet.card.px(36); radius: sheet.card.px(Style.radius.group)
-                color: Qt.rgba(sheet.card.c.foreground.r, sheet.card.c.foreground.g, sheet.card.c.foreground.b, 0.06)
+                color: Qt.rgba(sheet.card.c.foreground.r, sheet.card.c.foreground.g, sheet.card.c.foreground.b, Style.tone.raised)
                 Accessible.role: Accessible.Button
                 Accessible.name: deleteLabel.text
                 Accessible.onPressAction: if (enabled) sheet.prompting = "delete"
                 Text { id: deleteLabel; anchors.centerIn: parent; text: "Delete event"; color: "#e0787a"; font.weight: Font.DemiBold
-                    font.family: sheet.card.c.monoFont; font.pixelSize: sheet.card.px(Style.text.body) }
+                    font.pixelSize: sheet.card.px(Style.text.body) }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sheet.prompting = "delete" }
             }
             Text {
                 Layout.alignment: Qt.AlignHCenter
                 text: sheet.editing ? "Return saves · Esc cancels" : "Return adds · Esc cancels"
                 color: sheet.card.dim
-                font.family: sheet.card.c.monoFont
                 font.pixelSize: sheet.card.px(Style.text.small)
             }
             }

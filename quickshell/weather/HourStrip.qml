@@ -23,21 +23,19 @@ Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: hour.modelData.label
                 color: hour.modelData.now ? strip.card.accent : strip.card.dim
-                font.family: strip.card.monoFont
                 font.pixelSize: strip.card.px(Style.text.small)
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: hour.modelData.glyph
                 color: strip.card.foreground
-                font.family: strip.card.monoFont
+                font.family: Style.iconFont
                 font.pixelSize: strip.card.px(Style.icon.row)
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: hour.modelData.temp
                 color: strip.card.foreground
-                font.family: strip.card.monoFont
                 font.pixelSize: strip.card.px(Style.text.body)
             }
         }

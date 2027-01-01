@@ -102,7 +102,6 @@ Item {
         text: Math.round(slider.level * 100) + " %"
         Accessible.ignored: true
         color: slider.popover.dim
-        font.family: slider.popover.monoFont
         font.pixelSize: slider.popover.px(Style.text.small)
         font.features: ({ "tnum": 1 })
     }

@@ -19,7 +19,7 @@ Item {
     function tone(share) { return Qt.tint(controller.background, Qt.alpha(controller.foreground, share)); }
 
     function step(event) {
-        const next = Model.step(current, event);
+        const next = Model.step(current, event, Model.start(controller.ask).ask);
         if (next.ask !== current.ask) changedAt = Date.now();
         current = { ask: next.ask, at: next.at };
         if (next.run) controller.run(next.run);
@@ -57,7 +57,7 @@ Item {
         width: Math.min(menu.width - menu.px(32), menu.px(5 * 132 + 4 * 10 + 2 * 20))
         height: content.height + menu.px(40)
         radius: menu.px(Style.radius.panel)
-        color: menu.controller.background
+        color: menu.controller.surface
         border.width: 1
         border.color: menu.tone(Style.tone.outline)
         Accessible.role: Accessible.Dialog

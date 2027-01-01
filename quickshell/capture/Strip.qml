@@ -18,9 +18,8 @@ FocusScope {
     readonly property color foreground: controller.foreground
     readonly property color accent: controller.accent
     readonly property color accentInk: controller.accentInk
-    readonly property string monoFont: controller.monoFont
     readonly property color hairline: Qt.rgba(foreground.r, foreground.g, foreground.b, Style.tone.line)
-    readonly property color surface: Qt.rgba(background.r, background.g, background.b, 0.94)
+    readonly property color surface: controller.surface
     // Fixed red: the bar's documented alert exception, so the Record tab, the
     // Record button and the Waybar timer are one colour.
     readonly property color red: "#ff5555"
@@ -137,7 +136,7 @@ FocusScope {
                             text: String.fromCodePoint(tab.modelData.glyph)
                             Accessible.ignored: true
                             color: tab.ink
-                            font.family: strip.monoFont
+                            font.family: Style.iconFont
                             font.pixelSize: strip.px(Style.icon.inline)
                         }
                         Text {
@@ -147,7 +146,6 @@ FocusScope {
                             Accessible.ignored: true
                             color: tab.ink
                             elide: Text.ElideRight
-                            font.family: strip.monoFont
                             font.pixelSize: strip.px(Style.text.body)
                             font.weight: tab.active ? Font.DemiBold : Font.Normal
                         }
@@ -291,7 +289,7 @@ FocusScope {
                 scale: actionMouse.pressed ? 0.97 : 1
                 Behavior on scale { Quick {} }
                 TextMetrics { id: widest; font: actionLabel.font; text: Model.WIDEST_ACTION_LABEL }
-                TextMetrics { id: glyphMetrics; font.family: strip.monoFont; font.pixelSize: strip.px(Style.icon.row); text: String.fromCodePoint(0xF044A) }
+                TextMetrics { id: glyphMetrics; font.family: Style.iconFont; font.pixelSize: strip.px(Style.icon.row); text: String.fromCodePoint(0xF044A) }
                 Row {
                     anchors.centerIn: parent
                     spacing: strip.px(8)
@@ -300,7 +298,7 @@ FocusScope {
                         text: String.fromCodePoint(strip.act.glyph)
                         Accessible.ignored: true
                         color: actionButton.ink
-                        font.family: strip.monoFont
+                        font.family: Style.iconFont
                         font.pixelSize: strip.px(Style.icon.row)
                     }
                     Text {
@@ -312,7 +310,6 @@ FocusScope {
                         text: strip.act.label
                         Accessible.ignored: true
                         color: actionButton.ink
-                        font.family: strip.monoFont
                         font.pixelSize: strip.px(Style.text.body)
                         font.weight: Font.DemiBold
                     }

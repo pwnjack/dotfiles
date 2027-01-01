@@ -20,7 +20,7 @@ FocusScope {
     readonly property color accent: controller.accent
     readonly property color accentInk: controller.accentInk
     readonly property string monoFont: controller.monoFont
-    readonly property string iconFont: "Symbols Nerd Font"
+    readonly property string iconFont: Style.iconFont
     function tone(alpha) { return Qt.rgba(foreground.r, foreground.g, foreground.b, alpha); }
     readonly property color dim: tone(Style.tone.dim)
     readonly property color line: tone(Style.tone.line)
@@ -48,7 +48,7 @@ FocusScope {
         x: Math.round((view.width - width) / 2)
         y: Math.round((view.height - height) * 0.4)
         radius: view.px(Style.radius.panel)
-        color: Qt.rgba(view.background.r, view.background.g, view.background.b, 0.93)
+        color: view.controller.surface
         border.width: 1
         border.color: view.tone(Style.tone.outline)
         MouseArea { anchors.fill: parent } // a11y: not a control

@@ -9,10 +9,9 @@ Rectangle {
     id: header
     required property var card
     property string text: ""
-    property string glyph: "›"
+    property string glyph: String.fromCodePoint(0xf0142)   // md-chevron_right
     property real turn: 0
-    property real glyphSize: 16
-    property real nudgeY: 0
+    property real glyphSize: Style.icon.large
     property bool whole: false
     property string buttonName: ""
     property bool showButton: true
@@ -20,7 +19,7 @@ Rectangle {
     signal clicked()
     implicitHeight: card.px(34)
     radius: card.px(Style.radius.control)
-    color: Qt.rgba(card.c.foreground.r, card.c.foreground.g, card.c.foreground.b, header.whole && rowHover.containsMouse ? 0.10 : 0.06)
+    color: Qt.rgba(card.c.foreground.r, card.c.foreground.g, card.c.foreground.b, header.whole && rowHover.containsMouse ? Style.tone.hover : Style.tone.raised)
     Behavior on color { Tint {} }
     Accessible.role: Accessible.Button
     Accessible.name: text
@@ -37,7 +36,6 @@ Rectangle {
         textFormat: Text.PlainText
         text: header.text
         color: header.card.c.foreground
-        font.family: header.card.c.monoFont
         font.pixelSize: header.card.px(Style.text.body)
     }
     IconButton {
@@ -51,7 +49,6 @@ Rectangle {
         name: header.buttonName
         turn: header.turn
         glyphSize: header.glyphSize
-        nudgeY: header.nudgeY
         onClicked: header.clicked()
     }
 }
