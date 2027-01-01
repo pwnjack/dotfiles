@@ -11,6 +11,9 @@ bash "$HOME/.config/scripts/state/overlay.sh" sync >/dev/null 2>&1 &
 # Give a new account the GTK theme, icons and dark preference; choices stay.
 bash "$HOME/.config/scripts/settings/gtk-defaults.sh" >/dev/null 2>&1 &
 
+# Waybar can come up without its window when Hyprland is slow at first.
+bash "$HOME/.config/scripts/waybar/ensure-shown.sh" >/dev/null 2>&1 &
+
 # shellcheck source=scripts/lib/options.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../lib/options.sh"
 
