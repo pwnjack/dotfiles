@@ -33,9 +33,12 @@ export function tiles(state) {
     return [{ act: "cancel", icon: "", word: "Cancel" }, { act: asked.act, icon: asked.icon, word: asked.word }]
 }
 
-export function step(state, event) {
+// `opened` is the question the menu opened on: stepping back from it closes,
+// since the choices behind it were never on show.
+export function step(state, event, opened = "") {
     const shown = tiles(state)
-    const back = { ask: "", at: Math.max(0, ACTIONS.findIndex(action => action.act === state.ask)) }
+    const back = state.ask && state.ask === opened ? Object.assign({ close: true }, state)
+        : { ask: "", at: Math.max(0, ACTIONS.findIndex(action => action.act === state.ask)) }
     switch (event.kind) {
     case "move": return { ask: state.ask, at: (state.at + event.by + shown.length) % shown.length }
     case "select": return { ask: state.ask, at: Math.max(0, Math.min(shown.length - 1, event.at)) }

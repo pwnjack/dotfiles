@@ -9,6 +9,7 @@ Item {
     QtObject {
         id: fake
         property color background: "#05090c"
+        property color surface: "#05090c"
         property color foreground: "#cfddde"
         property color accent: "#6097a1"
         property color overAccent: "#05090c"
