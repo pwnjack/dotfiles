@@ -9,8 +9,7 @@
 # last, so a steady GPU does not redraw the bar.
 #
 # The GPU name is vendor-supplied free text, so it is escaped for Pango and
-# for JSON before it goes into the tooltip. The glyph is a \U escape:
-# private-use characters vanish when retyped.
+# for JSON before it goes into the tooltip.
 #
 # The glyph is wrapped in <span size='large'> to match the bar's scale: every
 # module sits at 14px and promotes its glyph by 20%. See waybar/style.css.
@@ -34,7 +33,7 @@ command -v nvidia-smi >/dev/null 2>&1 || exit 0
 
 warning=${1:-70}
 critical=${2:-90}
-GLYPH=$'\U0000e266'
+GLYPH='\ue266'   # JSON's escape, so it holds in any locale
 
 # reading -- OUT = the module's JSON, or empty when there is nothing to show.
 # No reading means no GPU to report. The same goes for one that is not a
