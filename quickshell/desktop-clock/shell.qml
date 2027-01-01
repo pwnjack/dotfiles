@@ -65,11 +65,12 @@ ShellRoot {
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
-        readonly property string value: text().split("\n")[0].trim()
+        // A function: a property bound to text() is still the old one while onLoaded runs.
+        function value() { return text().split("\n")[0].trim(); }
     }
-    Option { file: "mainmonitor"; onLoaded: root.wanted = value }
-    Option { file: "desktop-clock-font"; onLoaded: root.family = value || "Adwaita Sans" }
-    Option { file: "clock"; onLoaded: root.twelve = value === "12h" }
+    Option { file: "mainmonitor"; onLoaded: root.wanted = value() }
+    Option { file: "desktop-clock-font"; onLoaded: root.family = value() || "Adwaita Sans" }
+    Option { file: "clock"; onLoaded: root.twelve = value() === "12h" }
     FileView {
         // The palette quickshell/apply_wal_colors.sh renders for what stays running.
         path: root.cacheDir + "/wal/search.json"
