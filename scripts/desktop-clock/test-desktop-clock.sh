@@ -89,8 +89,8 @@ run reload >/dev/null; assert_eq "$?" 0 "an eww colour script left behind by an 
 assert_eq "$(run bogus | cut -c1-6)" "usage:" "an unknown subcommand prints usage"
 assert_contains "$(<"$ROOT/scripts/hyprland/startup.sh")" "desktop-clock.sh\" start" "login starts the clock through its owner script"
 
-# qs reads some words as its own commands and then answers without calling.
-words=$(sed -n "s/^        function \([a-z]*\)(.*/\1/p" "$ROOT/quickshell/desktop-clock/shell.qml" | tr "\n" " ")
+# qs reads some words as its own commands and then answers without calling. Only a function with a type is one qs can call.
+words=$(sed -n "s/^        function \([a-z]*\)(.*): .*/\1/p" "$ROOT/quickshell/desktop-clock/shell.qml" | tr "\n" " ")
 assert_eq "$words" "ping cover uncover " "the clock answers what the script asks, and none of it is a word of qs"
 
 test_summary desktop-clock
