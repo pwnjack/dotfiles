@@ -54,8 +54,9 @@ assert_contains "$(cat "$LOG")" "ipc call capture toggle screenshot" "screenshot
 
 rm -f "$LOG.recording"
 launch record
-assert_contains "$(cat "$LOG")" "ipc call capture toggle record" "asks a running strip first"
 assert_contains "$(cat "$LOG")" "--no-duplicate mode=record" "starts the strip on the Record tab"
+
+case "$(cat "$LOG")" in *"ipc call capture toggle"*) fail "a strip that has closed is not asked first" ;; *) pass "a strip that has closed is not asked first" ;; esac
 
 case "$(cat "$LOG")" in *"record stop"*) fail "an idle record launch does not stop anything" ;; *) pass "an idle record launch does not stop anything" ;; esac
 
