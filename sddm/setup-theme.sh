@@ -102,6 +102,9 @@ put_in() {
     $sudo rm -rf -- "$themes/.$THEME.new" "$themes/.$THEME.old" &&
         $sudo cp -R -- "$staging/theme" "$themes/.$THEME.new" &&
         { [[ -z $sudo ]] || $sudo chown -R root:root "$themes/.$THEME.new"; } || die "Cannot copy the theme to $themes"
+    # On the disk before SDDM is pointed at it: after a power cut the files could
+    # be empty, and SDDM shows no login at all for a theme without its metadata.
+    sync -f -- "$themes/.$THEME.new" || die "Cannot write the theme to the disk"
     if [[ -d $themes/$THEME ]]; then $sudo mv -- "$themes/$THEME" "$themes/.$THEME.old" || die "Cannot replace the old copy"; fi
     $sudo mv -- "$themes/.$THEME.new" "$themes/$THEME" || die "Cannot install the theme"
     $sudo rm -rf -- "$themes/.$THEME.old"

@@ -19,6 +19,12 @@ theme=${*: -1}
 echo "${STUB_SAYS:-qml: dotfiles-login: ready}"
 STUB
 printf '#!/bin/bash\nexit 1\n' > "$tmp/bin/hyprctl"
+# The disk: notes whether SDDM was already pointed at the theme when it was asked.
+cat > "$tmp/bin/sync" <<STUB
+#!/bin/bash
+[ -s "\${*: -1}/metadata.desktop" ] || exit 1
+grep -q dotfiles-login "$tmp/sddm.conf" 2>/dev/null && echo late >> "$tmp/synced" || echo early >> "$tmp/synced"
+STUB
 chmod +x "$tmp/bin/"*
 
 setup() {
@@ -34,6 +40,7 @@ own=$'[Autologin]\nUser=someone\n\n[Theme]\n Current = old\nCursorTheme=foo\n[Us
 fresh "$own"; out=$(setup install)
 assert_contains "$out" "It is the login screen from the next start on" "install switches to the theme"
 assert_eq "$(cat "$tmp/sddm.conf")" $'[Autologin]\nUser=someone\n\n[Theme]\nCurrent=dotfiles-login\nCursorTheme=foo\n[Users]\nMaximumUid=1' "...and leaves the rest of sddm.conf alone"
+assert_eq "$(cat "$tmp/synced")" early "...once its files are on the disk, so a power cut cannot leave no login"
 assert_exists "$theme/greet/View.qml" "the shared view is installed with it"
 [ -z "$(find "$theme" -type l)" ]; check "...as files, not as links into a home"
 assert_absent "$theme/greet/test" "...without its tests"

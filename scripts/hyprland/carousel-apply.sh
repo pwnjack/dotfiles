@@ -55,6 +55,7 @@ setting() {
 number='[0-9]+(\.[0-9]+)?'
 case "$(setting fill '[a-zA-Z]+' fill)" in
     [Ff]it) resize=fit ;;
+    [Ss]tretch) resize=stretch ;;
     [Cc]enter | [Tt]ile) resize=no ;;
     *) resize=crop ;;
 esac

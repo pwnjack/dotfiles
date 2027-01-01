@@ -14,6 +14,9 @@ set -uo pipefail
 command -v hyprctl >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 || exit 0
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 wait=${ENSURE_SHOWN_WAIT:-15}
+# shellcheck source=scripts/lib/options.sh
+. "$script_dir/../lib/options.sh"
+output=$(option "${XDG_CONFIG_HOME:-$HOME/.config}/options/bar-output")
 
 shown() { hyprctl layers -j 2>/dev/null | jq -e '[.. | objects | select(.namespace? == "waybar")] | length > 0' >/dev/null 2>&1; }
 
@@ -22,6 +25,8 @@ for _ in 1 2; do
         sleep 3
         shown && exit 0
     done
+    # Its monitor is not connected: there is nowhere to show it.
+    [[ -z $output ]] || hyprctl monitors -j 2>/dev/null | jq -e --arg name "$output" 'any(.[]; .name == $name)' >/dev/null 2>&1 || exit 0
     # Stopped on purpose, or crashed too often: both are respawn.sh's business.
     pkill -x waybar 2>/dev/null || exit 0
     for _ in {1..20}; do

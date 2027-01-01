@@ -114,6 +114,11 @@ exit "${THEME_FAIL:-0}"
     args = json.loads((base / 'arguments').read_text().splitlines()[-1])
     given = dict(zip(args[2::2], args[3::2]))
     assert (given['--resize'], given['--fill-color'], given['--transition-type'], given['--transition-duration'], given['--transition-step']) == ('fit', '102030', 'wipe', '2.5', '90'), args
+    ini['Settings'].update(fill='Stretch')
+    save()
+    assert run('carousel-apply.sh', special).returncode == 0
+    args = json.loads((base / 'arguments').read_text().splitlines()[-1])
+    assert args[args.index('--resize') + 1] == 'stretch', args
     print('ok: the settings reach awww, and a value it cannot take does not')
     (base / 'events').write_text('')
     for extra in ({'APPLY_FAIL':'1'}, {'BACKEND_FAIL':'1'}, {'QUERY_FAIL':'1'}):
