@@ -480,6 +480,16 @@ function keywordValue(data) {
     throw new Error("Hyprland did not return a value")
 }
 
+// Every option in one hyprctl call, as Map(key -> reply text). One process per
+// row made a busy Hyprland answer some of them too late, and those rows stayed
+// empty. An unknown option answers with a sentence, so only its row fails.
+async function keywordReplies(keys) {
+    const text = await execAsync(["hyprctl", "--batch", keys.map(key => `j/getoption ${key}`).join(" ; ")])
+    const replies = text.split("\n\n\n")
+    if (replies.length !== keys.length) throw new Error("Hyprland did not answer for every option")
+    return new Map(keys.map((key, index) => [key, replies[index]]))
+}
+
 const gtkIniPaths = ["gtk-3.0", "gtk-4.0"].map(dir => `${configDir}/${dir}/settings.ini`)
 const gsettingsArgs = key => ["org.gnome.desktop.interface", key]
 // A `gsettings get` reply: a quoted string with GVariant escapes (either quote
@@ -649,6 +659,7 @@ async function aboutState(mode) {
 async function snapshot(ids, includeMonitors, views = {}) {
     const once = onceCache()
     const values = {}
+    const keywords = ids.map(id => byId.get(id)).filter(row => row?.source === "keyword").map(row => row.key)
     await Promise.all(ids.map(async id => {
         const row = byId.get(id)
         if (!row) throw new Error("Unknown setting")
@@ -656,7 +667,7 @@ async function snapshot(ids, includeMonitors, views = {}) {
             let value, reset = false, note
             switch (row.source) {
             case "keyword": {
-                const data = JSON.parse(await execAsync(["hyprctl", "getoption", row.key, "-j"]))
+                const data = JSON.parse((await once("keywords", () => keywordReplies(keywords))).get(row.key))
                 value = keywordValue(data)
                 if (row.kind === "toggle") value = value === true || value === 1
                 else if (row.kind === "slider") value = Number(String(value).trim().split(/\s+/)[0])
