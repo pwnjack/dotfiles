@@ -21,9 +21,15 @@ What it does: [sound.md](../features/sound.md).
 - **The microphone shows only its switch.** Calls move its level by themselves.
 - **The sound popover** is noticed through Hyprland's `openlayer` and
   `closelayer` events for its namespace.
+- **It cannot use `Fade`, `Quick` and the other style types**, only `style.mjs`.
+  Quickshell registers each real folder once, and in this process the overview
+  has already brought in `style/`: a second link to it loads `.mjs` files but
+  knows no types ("Fade is not a type"). Only a real start shows it.
 - The window takes no clicks and no keys, and exists only while the pill shows.
 
 ## Checks
 
 - `bash quickshell/volume/test/run-tests.sh` (model and offscreen view)
 - `qs -p ~/.config/quickshell/resident/shell.qml ipc call volume status`
+- **Memory.** About 10 MB more in the waiting process (96 to 105 MB on the virtual
+  desktop, two starts each), because it loads PipeWire. Showing it adds nothing.

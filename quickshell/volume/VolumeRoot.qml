@@ -4,7 +4,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Services.Pipewire
-import "style"
+import "style/style.mjs" as Style
 import "model.mjs" as Model
 
 // The volume display: a pill that shows a new volume, a mute and the microphone
@@ -22,7 +22,9 @@ Scope {
     property var screen: Quickshell.screens[0] || null
 
     property bool shown: false
-    readonly property bool visible: pill.visible
+    // Not pill.visible: an item in a window that is not shown says it is not
+    // visible, so the window would wait for the pill and the pill for the window.
+    readonly property bool visible: shown || pill.opacity > 0
     property string what: ""
     property var before: ({ output: null, input: null })
     readonly property var now: Model.reading(Pipewire.defaultAudioSink, Pipewire.defaultAudioSource)
@@ -75,7 +77,7 @@ Scope {
     }
 
     PanelWindow {
-        visible: pill.visible
+        visible: root.visible
         screen: root.screen
         color: "transparent"
         anchors.bottom: true
@@ -92,9 +94,8 @@ Scope {
             id: pill
             anchors.horizontalCenter: parent.horizontalCenter
             controller: root
-            visible: root.shown || opacity > 0
             opacity: root.shown ? 1 : 0
-            Behavior on opacity { Fade {} }
+            Behavior on opacity { NumberAnimation { duration: Style.time.fade; easing.type: Easing.OutCubic } }
         }
     }
 }

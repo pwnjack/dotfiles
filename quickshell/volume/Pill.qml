@@ -1,5 +1,4 @@
 import QtQuick
-import "style"
 import "style/style.mjs" as Style
 
 // The pill: a glyph, the level and its number, or a glyph and words for the
@@ -52,7 +51,7 @@ Rectangle {
                 height: parent.height
                 radius: height / 2
                 color: pill.quiet ? pill.tone(0.45) : pill.controller.accent
-                Behavior on width { Quick {} }
+                Behavior on width { NumberAnimation { duration: Style.time.quick; easing.type: Easing.OutCubic } }
             }
         }
         Text {

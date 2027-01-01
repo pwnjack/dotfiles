@@ -45,7 +45,9 @@ Item {
             fake.face = Model.face("input", { output: null, input: { id: 2, muted: true } });
             verify(!part("track").visible);
             compare(part("words").text, "Microphone off");
-            verify(pill.width < 300 && part("words").implicitWidth + 44 < pill.width);
+            // The row lays itself out a moment later.
+            tryVerify(() => pill.width >= part("words").implicitWidth + 24 + 14 + 44);
+            tryVerify(() => pill.width < 300, 1000, String(pill.width));
         }
     }
 }
