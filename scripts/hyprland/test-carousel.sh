@@ -47,7 +47,7 @@ if [[ $1 == img ]]; then
     jq -cn '$ARGS.positional' --args -- "$@" >> "$FIXTURE/arguments"
     [[ ${APPLY_FAIL:-0} == 1 ]] && exit 1
     [[ ${BACKEND_FAIL:-0} == 1 ]] || printf '%s' "$2" > "$FIXTURE/selected"
-    sleep "${DELAY:-0}"
+    [ -z "${HOLD:-}" ] || until [ -e "$HOLD" ]; do sleep .02; done
     exit 0
 fi
 if [[ ${QUERY_FAIL:-0} == 1 ]]; then exit 1; fi
@@ -64,7 +64,7 @@ exit "${THEME_FAIL:-0}"
                XDG_CACHE_HOME=str(cache), PATH=str(bins) + ':' + os.environ['PATH'])
     def run(helper, *args, **extra):
         return subprocess.run(['bash', str(root / 'scripts/hyprland' / helper), *map(str, args)],
-                              env=dict(env, **extra), capture_output=True, text=True, timeout=15)
+                              env=dict(env, **extra), capture_output=True, text=True, timeout=60)
     def state():
         result = run('carousel-state.sh')
         assert result.returncode == 0, result.stderr
@@ -157,14 +157,15 @@ exit "${THEME_FAIL:-0}"
     print('ok: random takes another picture, the only one when there is one, and says when there is none')
     before = (base / 'arguments').read_text()
     first = subprocess.Popen(['bash', str(root / 'scripts/hyprland/carousel-apply.sh'), str(special)],
-                             env=dict(env, DELAY='0.4'), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    deadline = time.monotonic() + 5
+                             env=dict(env, HOLD=str(base / 'let-go')), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    deadline = time.monotonic() + 60
     while (base / 'arguments').read_text() == before:
         assert time.monotonic() < deadline
         time.sleep(0.01)
     duplicate = run('carousel-apply.sh', special)
     assert duplicate.returncode == 1 and 'still being applied' in duplicate.stderr
-    first.communicate(timeout=5)
+    (base / 'let-go').touch()
+    first.communicate(timeout=60)
     assert first.returncode == 0
     print('ok: overlapping confirmations rejected while the original submission completes')
     # The settings writer: a symlinked file, other lines, an old per-monitor list.
@@ -204,7 +205,7 @@ fi
     processes = [subprocess.Popen(['bash', str(root / 'scripts/hyprland/wallpaper-carousel.sh')],
                  env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE) for _ in range(8)]
     for process in processes:
-        process.communicate(timeout=10)
+        process.communicate(timeout=60)
         assert process.returncode == 0
     assert len((base / 'launches').read_text().splitlines()) == 4
     assert len((base / 'toggles').read_text().splitlines()) == 4

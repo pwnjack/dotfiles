@@ -307,32 +307,26 @@ assert_json_lacks "$out" '.text' 'Full' "healthy level-only peripheral stays out
 # Fixtures only, with a stub notifier: never touch live notification state.
 mkdir -p "$TMP/bin"
 cat > "$TMP/bin/notify-send" <<'STUB'
-#!/bin/sh
+#!/bin/bash
 printf 'started\n' > "$BATTERY_TEST_STARTED"
-sleep 3
+for ((i = 0; i < 1200; i++)); do [ -e "$BATTERY_TEST_GO" ] && break; sleep 0.05; done
 printf 'finished\n' > "$BATTERY_TEST_FINISHED"
 exit 1
 STUB
 chmod +x "$TMP/bin/notify-send"
 r=$(fixture)
 supply "$r" pad POWER_SUPPLY_TYPE=Battery POWER_SUPPLY_SCOPE=Device POWER_SUPPLY_CAPACITY=5
-start=$EPOCHREALTIME
+export BATTERY_TEST_GO="$TMP/go"
 out=$(BATTERY_SYSFS="$r" DEVICES_SYSFS="$TMP/empty-sys" BATTERY_ALERT_FIXTURE=1 \
     DEVICE_ALERT_STATE="$TMP/alert-state" BATTERY_TEST_STARTED="$TMP/started" \
     BATTERY_TEST_FINISHED="$TMP/finished" PATH="$TMP/bin:$PATH" bash "$BATTERY")
 result=$?
-elapsed=$(awk -v start="$start" -v end="$EPOCHREALTIME" 'BEGIN {print end-start}')
+[ ! -e "$TMP/finished" ]; waited=$?
+touch "$BATTERY_TEST_GO"
 assert_eq "$result" 0 "notifier failure leaves Waybar exit code successful"
 assert_json_field "$out" '.class' critical "slow notifier preserves Waybar JSON"
-if awk -v elapsed="$elapsed" 'BEGIN {exit !(elapsed < 2)}'; then
-    pass "Waybar stdout closes within two seconds despite a three-second notifier"
-else
-    fail "Waybar stdout closes within two seconds despite a three-second notifier" "elapsed: $elapsed"
-fi
-for ((i=0; i<100; i++)); do
-    [ -f "$TMP/finished" ] && break
-    sleep 0.05
-done
+assert_eq "$waited" 0 "Waybar stdout closes while the notifier still runs"
+wait_for test -s "$TMP/finished"
 assert_eq "$(cat "$TMP/started")" started "fixture opt-in runs the notifier"
 assert_eq "$(cat "$TMP/finished")" finished "detached notifier completes after Waybar returns"
 rm -f "$TMP/started" "$TMP/finished"

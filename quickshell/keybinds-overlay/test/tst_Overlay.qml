@@ -135,7 +135,7 @@ Item {
             };
             request.open("GET", Qt.resolvedUrl("real-sheet.json"));
             request.send();
-            tryVerify(() => body !== "", 2000);
+            tryVerify(() => body !== "", 10000);
             // A missing file must fail, not skip: qmltestrunner counts a skip
             // as a pass, and test-docs.sh relies on this test on every commit.
             verify(body !== "-", "real-sheet.json is written by run-tests.sh; run the suite through it");

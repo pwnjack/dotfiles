@@ -149,7 +149,7 @@ Item {
             controller.messages = [user("Hi"), answer(long()), user("Again")];
             controller.failure = "<b>Out</b> of quota";
             controller.chatId = "b";
-            tryVerify(() => part("log").contentY >= part("log").contentHeight - part("log").height - 1, 1000, "the failure is in view");
+            tryVerify(() => part("log").contentY >= part("log").contentHeight - part("log").height - 1, 10000, "the failure is in view");
             waitForRendering(panel, 500);
             verify(!part("latest").visible);
             mouseClick(part("again"));
@@ -162,12 +162,12 @@ Item {
             controller.chatId = "c";
             controller.busy = true;
             controller.reply = long();
-            tryVerify(() => log.contentHeight > 2 * log.height && atEnd(), 1000, "follows a reply");
+            tryVerify(() => log.contentHeight > 2 * log.height && atEnd(), 10000, "follows a reply");
             verify(!part("latest").visible);
             mouseWheel(log, 200, 300, 0, 960);
-            tryVerify(() => part("latest").visible, 1500, "scrolling up lets go");
-            wait(400);
-            const place = log.contentY;
+            tryVerify(() => part("latest").visible, 10000, "scrolling up lets go");
+            let place = NaN;
+            while (place !== log.contentY) { place = log.contentY; wait(100); }   // the glide has ended
             controller.reply = long() + "\n\n" + long();
             waitForRendering(panel, 500);
             fuzzyCompare(log.contentY, place, 1, "and stays there");
@@ -176,7 +176,7 @@ Item {
             // The live reply becomes a saved one: a moment with less to show.
             controller.busy = false;
             controller.messages = [user("Hi"), answer(long() + "\n\n" + long())];
-            tryVerify(atEnd, 1000);
+            tryVerify(atEnd, 10000);
             verify(!part("latest").visible);
         }
         function test_stop() {

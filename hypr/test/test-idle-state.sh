@@ -17,7 +17,7 @@ trap 'rm -rf "$tmp"' EXIT
 rules() {
     { HOME="$tmp" XDG_RUNTIME_DIR="$tmp" WAYLAND_DISPLAY=unused-test-display \
         DBUS_SESSION_BUS_ADDRESS="unix:path=$tmp/no-bus" \
-        timeout 2 hypridle -v -c "$conf" 2>&1 || true; } |
+        timeout 30 hypridle -v -c "$conf" 2>&1 || true; } |
         sed -n 's/.*Registered timeout rule for \([0-9]*\)s.*/\1/p' | sort -n | tr '\n' ' '
 }
 

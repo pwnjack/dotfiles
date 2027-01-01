@@ -61,7 +61,7 @@ Item {
             controller.lastTerminal = "";
             card.forceActiveFocus();
             card.focusPrimary();
-            tryCompare(findChild(card, "listClip"), "height", 0, 1000);
+            tryCompare(findChild(card, "listClip"), "height", 0, 10000);
             wait(50);
         }
         function test_spinnerWhileChecking() {
@@ -69,13 +69,13 @@ Item {
             // Every view has a Header; look inside the summary one.
             const spinner = findChild(card.activeView, "spinner");
             verify(spinner !== null);
-            tryCompare(spinner, "opacity", 1, 1000);
+            tryCompare(spinner, "opacity", 1, 10000);
             controller.plan = controller.fullPlan;
-            tryCompare(spinner, "opacity", 0, 1000);
+            tryCompare(spinner, "opacity", 0, 10000);
             controller.plan = null;
-            tryCompare(spinner, "opacity", 1, 1000);
+            tryCompare(spinner, "opacity", 1, 10000);
             controller.planError = "checkupdates failed";
-            tryCompare(spinner, "opacity", 0, 1000);
+            tryCompare(spinner, "opacity", 0, 10000);
         }
         // A saved plan says how old it is; one being re-checked says so and spins.
         function test_checkedLine() {
@@ -85,7 +85,7 @@ Item {
             compare(line.text, "", "a plan without checkedAt has no line");
             controller.plan = Object.assign({}, controller.fullPlan, { checkedAt: controller.clock - 240 });
             compare(line.text, "4 min ago");
-            tryCompare(spinner, "opacity", 0, 1000);
+            tryCompare(spinner, "opacity", 0, 10000);
             // The longest lines still fit beside Later and Update.
             for (const age of [59 * 60, 23 * 3600]) {
                 controller.plan = Object.assign({}, controller.fullPlan, { checkedAt: controller.clock - age });
@@ -94,7 +94,7 @@ Item {
             controller.refreshing = true;
             compare(line.text, "Checking…");
             verify(!line.truncated, "'Checking…' is cut short");
-            tryCompare(spinner, "opacity", 1, 1000);
+            tryCompare(spinner, "opacity", 1, 10000);
             verify(card.activeView.canUpdate, "the saved plan can still be updated");
             controller.refreshing = false;
             controller.planError = "offline";
@@ -105,23 +105,24 @@ Item {
             verify(clip !== null);
             compare(clip.height, 0);
             controller.toggleList();
-            tryVerify(() => clip.height > 0, 1000);
+            tryVerify(() => clip.height > 0, 10000);
         }
         // The frame moves with the list, not a beat behind it.
         function test_frameTracksList() {
             const clip = findChild(card, "listClip");
             const fits = () => Math.abs(card.height - card.activeView.implicitHeight - card.px(34)) < 1;
-            tryVerify(fits, 1000);
+            tryVerify(fits, 10000);
             for (const expand of [true, false]) {
                 controller.toggleList();
                 let between = 0;
-                for (let i = 0; i < 40; i++) {
+                const end = expand ? card.activeView.listHeight : 0;
+                for (let i = 0; i < 40 || (clip.height !== end && i < 1000); i++) {
                     wait(10);
                     if (clip.height > 0 && clip.height < card.activeView.listHeight) between += 1;
                     verify(fits(), "frame " + card.height + " trails content " + card.activeView.implicitHeight);
                 }
                 verify(between > 2, "the list animates");
-                compare(clip.height, expand ? card.activeView.listHeight : 0);
+                compare(clip.height, end);
             }
         }
         // A toggle while the frame still eases to the arriving plan takes
@@ -130,13 +131,13 @@ Item {
             const fits = () => Math.abs(card.height - card.activeView.implicitHeight - card.px(34)) < 1;
             const full = card.activeView.implicitHeight;
             controller.plan = null;
-            tryVerify(() => card.activeView.implicitHeight < full && fits(), 1000);
+            tryVerify(() => card.activeView.implicitHeight < full && fits(), 10000);
             controller.plan = controller.fullPlan;
             wait(60);
             verify(!fits(), "the frame is still easing");
             const collapsed = card.activeView.implicitHeight;
             controller.toggleList();
-            tryVerify(() => card.activeView.implicitHeight > collapsed, 1000);
+            tryVerify(() => card.activeView.implicitHeight > collapsed, 10000);
             for (let i = 0; i < 40; i++) {
                 wait(10);
                 verify(fits(), "frame " + card.height + " trails content " + card.activeView.implicitHeight);
@@ -167,7 +168,7 @@ Item {
         }
         function test_controlsAreNamed() {
             const link = findChild(card, "terminalLink");
-            tryVerify(() => link.visible, 1000);
+            tryVerify(() => link.visible, 10000);
             compare(link.Accessible.role, Accessible.Link);
             compare(link.Accessible.name, "Update in terminal");
             for (const n of ["Show packages", "Later", "Update"]) {
@@ -178,14 +179,14 @@ Item {
         }
         function test_aurLinkOpensAurPath() {
             const link = findChild(card, "terminalLink");
-            tryVerify(() => link.visible, 1000);
+            tryVerify(() => link.visible, 10000);
             mouseClick(link);
             compare(controller.lastTerminal, "aur");
         }
         // The note shares its line with the terminal link; it once lost "AUR".
         function test_noteFits() {
             const note = findChild(card, "note");
-            tryVerify(() => note.visible, 1000);
+            tryVerify(() => note.visible, 10000);
             controller.plan = { repo: [], aur: Array(12).fill({ name: "a", old: "1", new: "2" }), bytes: 0, kernel: false, flatpak: 0 };
             compare(note.text, "12 from the AUR");
             verify(!note.truncated, "elided at " + note.width);
@@ -193,7 +194,7 @@ Item {
         function test_flatpakOnlyHasTerminalPath() {
             controller.plan = { repo: [], aur: [], bytes: 0, kernel: false, flatpak: 2 };
             const link = findChild(card, "terminalLink");
-            tryVerify(() => link.visible, 1000);
+            tryVerify(() => link.visible, 10000);
             mouseClick(link);
             compare(controller.lastTerminal, "flatpak");
             compare(controller.starts, 0);
@@ -206,7 +207,7 @@ Item {
             compare(card.activeView.info.title, "Updates need a terminal");
             verify(!card.activeView.canUpdate);
             const link = findChild(card, "terminalLink");
-            tryVerify(() => link.visible, 1000);
+            tryVerify(() => link.visible, 10000);
             mouseClick(link);
             compare(controller.lastTerminal, "pacman");
         }
@@ -220,14 +221,14 @@ Item {
                 detail: "python-pywal16: /usr/bin/wal exists in filesystem (owned by python-pywal)", restart: "" };
             controller.mode = "result";
             const reason = findChild(card, "reason");
-            tryVerify(() => reason.visible, 1000);
+            tryVerify(() => reason.visible, 10000);
             verify(reason.text.indexOf("exists in filesystem") >= 0);
         }
         function test_progressGlides() {
             controller.run = { status: "running", progress: 0.5, key: "install", line: "Installing mesa · 1 of 3",
                 total: 3, startedAt: 0, finishedAt: 0 };
             controller.mode = "running";
-            tryVerify(() => card.shown > 0.45, 3000);
+            tryVerify(() => card.shown > 0.45, 10000);
             verify(card.shown <= 0.5);
         }
         function test_restartIgnoresEarlyReturn() {
@@ -244,7 +245,7 @@ Item {
         function test_doneClosesItself() {
             controller.run = { status: "done", total: 3, startedAt: 0, finishedAt: 102, errorKind: "", restart: "" };
             controller.mode = "result";
-            tryCompare(controller, "closes", 1, 4500);
+            tryCompare(controller, "closes", 1, 10000);
         }
     }
 }

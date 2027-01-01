@@ -29,12 +29,13 @@ assert_contains "$(cat "$FAKE_LOG/pkill")" "-x -RTMIN+12 waybar" "no account: Wa
 
 # Success, first run discovers.
 mkdir -p "$FAKE_KEYRING"; printf 'me@example.com' > "$FAKE_KEYRING/username"
+began=$(date +%s)
 sync_run
 assert_contains "$(cat "$FAKE_LOG/vdirsyncer.argv")" "discover icloud" "first run: discovers"
 assert_contains "$(cat "$FAKE_LOG/vdirsyncer.argv")" "metasync" "success: metasync"
 assert_contains "$(tail -n1 "$FAKE_LOG/vdirsyncer.argv")" "sync" "success: sync last"
 assert_json_field "$(status)" '.state' ok "success: state ok"
-assert_json_field "$(status)" '(.lastSuccess - now | fabs) < 5' true "success: lastSuccess is now"
+assert_json_field "$(status)" ".lastSuccess >= $began and .lastSuccess <= now" true "success: lastSuccess is now"
 assert_json_field "$(cat "$CALENDAR_RUNTIME_DIR/agenda.json")" 'length' 4 "success: agenda rendered"
 assert_eq "$(count writable.argv)" 1 "first run: calendars re-classified after discover"
 sync_run

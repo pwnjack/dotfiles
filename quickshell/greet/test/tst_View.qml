@@ -129,7 +129,7 @@ Item {
             fake.refusedAgain();
             const box = find("send").parent;
             tryVerify(() => box.transform[0].x !== 0);
-            tryVerify(() => box.transform[0].x === 0, 2000);
+            tryVerify(() => box.transform[0].x === 0, 10000);
         }
     }
 }

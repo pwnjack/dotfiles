@@ -184,6 +184,13 @@ Item {
             let height, still = 0;
             while (still < 3) { height = card.height; wait(30); still = card.height === height ? still + 1 : 0; }
         }
+        // A picker slides; what is under it moves until it has landed.
+        function settlePicker(name, open) {
+            const box = find(name).parent.parent;            // MonthGrid -> holder -> Reveal
+            // Hidden, it keeps its last height: a layout leaves out what it does not show.
+            tryVerify(() => open ? Math.abs(box.height - box.fullHeight) < 0.5 : !box.visible, 10000, name + " never settled");
+            settle();
+        }
         function test_edit_repeating() {
             controller.state = Model.transition(Model.CLOSED, "clock");
             controller.saved = ""; controller.removed = "";
@@ -841,7 +848,7 @@ Item {
             mouseClick(find("startDate"));
             verify(find("startPicker").visible);
             keyClick(Qt.Key_Escape);
-            tryVerify(() => !find("startPicker").visible, 500);   // it closes with a short slide
+            tryVerify(() => !find("startPicker").visible, 10000);   // it closes with a short slide
             verify(controller.state.sheet);                  // the sheet itself stays
         }
         function test_time_typing() {
@@ -905,7 +912,7 @@ Item {
             openSheet();
             controller.calendars = [{ name: "Home", color: "#ff9f0a", writable: true }, { name: "Work", color: "#00ff00", writable: false }];
             mouseClick(find("calendarValue"));
-            tryVerify(() => shown(find("calendarMenu")), 500);
+            tryVerify(() => shown(find("calendarMenu")), 10000);
             compare(rowsNamed(find("calendarMenu"), "menuItem0").length, 1);
             compare(rowsNamed(find("calendarMenu"), "menuItem1").length, 0);
         }
@@ -918,7 +925,7 @@ Item {
         function test_alert_menu_ticks_the_current_preset() {
             openSheet();
             mouseClick(find("alertPill"));
-            tryVerify(() => shown(find("alertMenu")), 500);
+            tryVerify(() => shown(find("alertMenu")), 10000);
             verify(rowsNamed(find("alertMenu"), "tick4")[0].visible);     // 15m is the fifth timed preset
             verify(!rowsNamed(find("alertMenu"), "tick0")[0].visible);
         }
@@ -984,7 +991,7 @@ Item {
                 keyClick(Qt.Key_PageDown);
                 compare(picker.month, (before + 1) % 12, pair[0] + ": PgDn did not move the picker");
                 keyClick(Qt.Key_Escape);
-                tryVerify(() => !picker.visible, 500, pair[1] + " stays open after Esc");
+                tryVerify(() => !picker.visible, 10000, pair[1] + " stays open after Esc");
                 verify(pill.activeFocus, pair[0] + ": focus did not return to the pill");
             }
         }
@@ -1368,7 +1375,7 @@ Item {
                 const pill = find(pair[0]), menu = find(pair[1]);
                 const sheetHeight = find("sheetTitle").parent.parent.height, pillY = pill.mapToItem(card, 0, 0).y;
                 mouseClick(pill);
-                tryVerify(() => menu.opacity === 1, 500, pair[1] + " did not open");
+                tryVerify(() => menu.opacity === 1, 10000, pair[1] + " did not open");
                 compare(pill.mapToItem(card, 0, 0).y, pillY, pair[1] + " moved its own pill");
                 compare(find("sheetTitle").parent.parent.height, sheetHeight, pair[1] + " grew the sheet");
                 // Inside the sheet, right-aligned with its pill, and clear of it.
@@ -1377,7 +1384,7 @@ Item {
                 verify(Math.abs(right - pill.mapToItem(card, pill.width, 0).x) < 1);
                 verify(bottom <= pillY || top >= pillY + pill.height, pair[1] + " covers its pill");
                 keyClick(Qt.Key_Escape);
-                tryVerify(() => !menu.visible, 500);
+                tryVerify(() => !menu.visible, 10000);
                 verify(pill.activeFocus, pair[0] + ": focus did not return to the pill");
                 verify(controller.state.sheet, "Esc on the menu left the sheet");
             }
@@ -1387,15 +1394,15 @@ Item {
             mouseClick(find("alertPill"));
             keyClick(Qt.Key_Down); keyClick(Qt.Key_Return);            // 15 minutes → 30 minutes
             compare(controller.draft.alert, "30m");
-            tryVerify(() => !find("alertMenu").visible, 500);
+            tryVerify(() => !find("alertMenu").visible, 10000);
             compare(controller.adds, 0, "Return in the menu also added the event");
         }
         function test_click_outside_a_menu_only_closes_it() {
             openSheet();
             mouseClick(find("calendarValue"));
-            tryVerify(() => find("calendarMenu").opacity === 1, 500);
+            tryVerify(() => find("calendarMenu").opacity === 1, 10000);
             mouseClick(find("allDaySwitch"));
-            tryVerify(() => !find("calendarMenu").visible, 500);
+            tryVerify(() => !find("calendarMenu").visible, 10000);
             verify(!controller.draft.allDay, "the click that closed the menu also flipped All day");
         }
         function test_time_field_keeps_the_pill_box() {
@@ -1427,10 +1434,10 @@ Item {
             controller.state = Model.transition(Model.CLOSED, "clock");
             openSheet();
             mouseClick(find("startDate"));
-            wait(500);                                       // the picker is fully open
+            settlePicker("startPicker", true);
             const pill = find("calendarValue"), menu = find("calendarMenu");
             mouseClick(pill);
-            wait(500);                                       // the picker has closed under it
+            settlePicker("startPicker", false);              // it closes under the menu
             const pillTop = pill.mapToItem(card, 0, 0).y, top = menu.mapToItem(card, 0, 0).y;
             const gap = menu.above ? pillTop - (top + menu.height) : top - (pillTop + pill.height);
             verify(gap >= 0 && gap <= 6, "the menu is " + gap + " px from its pill");
@@ -1438,11 +1445,11 @@ Item {
         function test_click_outside_the_sheet_or_card_only_closes_the_menu() {
             openSheet();
             mouseClick(find("calendarValue"));
-            tryVerify(() => find("calendarMenu").opacity === 1, 500);
+            tryVerify(() => find("calendarMenu").opacity === 1, 10000);
             mouseClick(card, 5, 5);                          // the card's padding, outside the sheet
-            tryVerify(() => !find("calendarMenu").visible, 500);
+            tryVerify(() => !find("calendarMenu").visible, 10000);
             mouseClick(find("calendarValue"));
-            tryVerify(() => find("calendarMenu").opacity === 1, 500);
+            tryVerify(() => find("calendarMenu").opacity === 1, 10000);
             verify(card.closePopup(), "a click outside the card did not go to the menu first");
             verify(controller.state.sheet);
             verify(!card.closePopup(), "with no menu open, a click outside must reach the card");
@@ -1454,22 +1461,22 @@ Item {
                 controller.state = Model.transition(Model.CLOSED, "clock");
                 openSheet();
                 controller.draft = Object.assign({}, controller.draft, { calendar: controller.calendars[0].name });
-                tryVerify(() => card.height <= host.height, 1000);
+                tryVerify(() => card.height <= host.height, 10000);
                 const pill = find(pair[0]), menu = find(pair[1]);
                 pill.forceActiveFocus(); keyClick(Qt.Key_Space);
-                tryVerify(() => menu.opacity === 1, 500);
+                tryVerify(() => menu.opacity === 1, 10000);
                 const pr = pill.mapToItem(card, pill.width, 0).x;
                 verify(pr <= card.width - card.px(16), pair[0] + " runs past the card: right edge at " + pr);
                 const top = menu.mapToItem(card, 0, 0).y, left = menu.mapToItem(card, 0, 0).x;
                 verify(top >= 0 && top + menu.height <= card.height, pair[1] + " runs off the card: " + top + "+" + menu.height + " of " + card.height);
                 verify(left >= 0 && left + menu.width <= card.width, pair[1] + " is wider than the card");
                 keyClick(Qt.Key_Escape);
-                tryVerify(() => !menu.visible, 500);
+                tryVerify(() => !menu.visible, 10000);
             }
             controller.calendars = [{ name: "Home", color: "#ff9f0a", writable: true }];
             controller.state = Model.transition(Model.CLOSED, "clock");
             host.height = 900;
-            wait(500);                                      // the next test starts from a settled card
+            settle();                                       // the next test starts from a settled card
         }
         function test_time_field_keeps_its_size_while_typing() {
             openSheet();
@@ -1493,14 +1500,19 @@ Item {
                 openSheet();
                 const box = find(pair[1]).parent.parent;            // MonthGrid -> holder -> Reveal
                 compare(box.height, 0);
+                // Every height it passes through: a busy machine may not look again until it has landed.
+                let seen = [];
+                const note = () => seen.push(box.height);
+                const between = () => seen.some(h => h > 0 && h < box.fullHeight);
+                box.heightChanged.connect(note);
                 mouseClick(find(pair[0]));
-                wait(70);
-                verify(box.height > 0 && box.height < box.fullHeight, pair[1] + " snapped open: " + box.height + " of " + box.fullHeight);
-                tryVerify(() => Math.abs(box.height - box.fullHeight) < 0.5, 1000, pair[1] + " never finished opening: " + box.height + " of " + box.fullHeight);
+                tryVerify(() => Math.abs(box.height - box.fullHeight) < 0.5, 10000, pair[1] + " never finished opening: " + box.height + " of " + box.fullHeight);
+                verify(between(), pair[1] + " snapped open: " + seen);
+                seen = [];
                 keyClick(Qt.Key_Escape);
-                wait(70);
-                verify(box.height > 0 && box.height < box.fullHeight, pair[1] + " snapped shut: " + box.height);
-                tryVerify(() => box.height < 0.5, 1000, pair[1] + " never finished closing: " + box.height);
+                tryVerify(() => !box.visible, 10000, pair[1] + " never finished closing");
+                box.heightChanged.disconnect(note);
+                verify(between(), pair[1] + " snapped shut: " + seen);
             }
         }
         function test_return_in_a_fresh_picker_confirms_the_date_and_never_adds() {
@@ -1511,7 +1523,7 @@ Item {
             keyClick(Qt.Key_Return);
             compare(controller.adds, 0, "Return in the picker added the event");
             compare(controller.draft.startDay, day);
-            tryVerify(() => !find("startPicker").visible, 500, "Return did not close the picker");
+            tryVerify(() => !find("startPicker").visible, 10000, "Return did not close the picker");
             mouseClick(find("startDate"));
             mouseClick(find("addButton"));
             compare(controller.adds, 1, "Add does nothing while a picker is open");
@@ -1520,20 +1532,21 @@ Item {
             host.height = 420;
             controller.state = Model.transition(Model.CLOSED, "clock");
             openSheet();
-            tryVerify(() => card.height <= host.height, 1000);
+            tryVerify(() => card.height <= host.height, 10000);
             mouseClick(find("startDate"));
-            wait(500);
+            settlePicker("startPicker", true);
             const scroll = find("sheetScroll");
             scroll.contentY = scroll.contentHeight - scroll.height;     // down to Calendar, the picker open above
             waitForRendering(card);
             mouseClick(find("calendarValue"));
-            wait(400);                                                    // the picker has closed; the sheet clamped its scroll
+            settlePicker("startPicker", false);                           // the sheet clamps its scroll
+            tryVerify(() => find("calendarMenu").opacity === 1 || !find("calendarMenu").open);
             verify(find("calendarMenu").open, "the menu closed itself as the sheet shrank");
             compare(find("calendarMenu").opacity, 1);
             keyClick(Qt.Key_Escape);
             controller.state = Model.transition(Model.CLOSED, "clock");
             host.height = 900;
-            wait(500);
+            settle();
         }
 
         // ── The card's height is bounded by the screen, and its reading views scroll inside that.
@@ -1546,7 +1559,7 @@ Item {
             host.height = 900;
             waitForRendering(card);
             // The frame glides to its height: judge the settled size.
-            tryVerify(() => card.height <= host.height, 1000, "the card is " + card.height + " px in a " + host.height + " px window");
+            tryVerify(() => card.height <= host.height, 10000, "the card is " + card.height + " px in a " + host.height + " px window");
             const scroller = find("scroller");
             verify(scroller.contentHeight > scroller.height, "the upcoming list does not scroll");
             const rows = rowsNamed(card, "eventRow");
@@ -1565,7 +1578,7 @@ Item {
             host.height = 260;
             openSheet();
             waitForRendering(card);
-            tryVerify(() => card.height <= host.height, 1000, "the sheet is " + card.height + " px in a " + host.height + " px window");
+            tryVerify(() => card.height <= host.height, 10000, "the sheet is " + card.height + " px in a " + host.height + " px window");
             const bar = find("cancelButton");
             const top = bar.mapToItem(card, 0, 0).y;
             verify(top >= 0 && top + bar.height <= card.height, "the top bar is off the card");

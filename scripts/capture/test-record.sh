@@ -22,13 +22,21 @@ export FAKE_RECORD="$RECORD"
 # Leave wall-clock countdowns intact, but poll and settle the fakes promptly.
 export CAPTURE_TICK_WAIT=0.02 CAPTURE_COUNTDOWN_WAIT=0.02
 # Margins sized for a loaded machine: ./test.sh runs nproc suites at once. The
-# start wait covers the fake recorder starting Python (about 13 ms idle), and
-# the stop poll keeps record.sh's stop budget (STOP_WAIT x 10 polls) at 5 s.
+# stop poll keeps record.sh's stop budget (STOP_WAIT x 10 polls) at 5 s.
 export CAPTURE_STOP_POLL_WAIT=0.05 CAPTURE_DISCARD_POLL_WAIT=0.01 CAPTURE_START_WAIT=0.2
 export PATH="$TEST_DIR/fakes:$PATH"
 BASE="-c mp4 -k h264 -ac aac -f 60 -q very_high -cursor yes"
 
-rec() { bash "$RECORD" "$@"; }
+# rec <args...> -- record.sh. A start that left a recording running returns once
+# the fake recorder is up (it logs its arguments when SIGINT is ready): record.sh
+# only gives it CAPTURE_START_WAIT, which Python can miss on a busy machine.
+rec() {
+    local rc=0
+    bash "$RECORD" "$@" || rc=$?
+    [ "${1-}" != start ] || ! grep -qs '"phase":"recording"' "$CAPTURE_STATE_DIR/recording.json" \
+        || wait_for test -s "$FAKE_LOG/gsr.argv"
+    return "$rc"
+}
 opt() { printf '%s\n' "$2" > "$CAPTURE_OPTIONS/$1"; }
 last_argv() { tail -n1 "$FAKE_LOG/gsr.argv" 2>/dev/null; }
 # wait_ticker -- a stopped recording's ticker consumes its stop marker before
@@ -127,7 +135,8 @@ rec stop >/dev/null
 # --- failures ------------------------------------------------------------------------
 reset
 export FAKE_GSR=die
-rec start screen; rc=$?
+# The death has to fall inside the start wait, so leave Python time to get there.
+CAPTURE_START_WAIT=3 rec start screen; rc=$?
 assert_eq "$rc" 1 "early recorder death exits 1"
 [ ! -e "$CAPTURE_STATE_DIR/recording.json" ]; check "early death clears state"
 assert_contains "$(cat "$FAKE_LOG/notify")" "Recording failed" "early death toast"

@@ -48,7 +48,7 @@ Item {
             compare(part("words").text, "Microphone off");
             // The row lays itself out a moment later.
             tryVerify(() => pill.width >= part("words").implicitWidth + 24 + 14 + 44);
-            tryVerify(() => pill.width < 300, 1000, String(pill.width));
+            tryVerify(() => pill.width < 300, 10000, String(pill.width));
         }
     }
 }

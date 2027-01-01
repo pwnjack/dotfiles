@@ -265,12 +265,12 @@ root="$(cd "$(dirname "$0")/../../.." && pwd)"
 echo first-start >> "$root/events"
 touch "$root/first-started"
 if [ "$TEST_JOBS" -gt 1 ]; then
-    for ((i = 0; i < 500; i++)); do
+    for ((i = 0; i < 3000; i++)); do
         [ -e "$root/second-started" ] && break
         sleep 0.01
     done
     [ -e "$root/second-started" ] || { echo 'second suite never overlapped'; exit 1; }
-    for ((i = 0; i < 500; i++)); do
+    for ((i = 0; i < 3000; i++)); do
         [ -e "$root/second-done" ] && break
         sleep 0.01
     done
@@ -281,7 +281,7 @@ STUB
 cat > "$parallel/scripts/waybar/test-battery.sh" <<'STUB'
 #!/bin/bash
 root="$(cd "$(dirname "$0")/../.." && pwd)"
-for ((i = 0; i < 500; i++)); do
+for ((i = 0; i < 3000; i++)); do
     [ -e "$root/first-started" ] && break
     sleep 0.01
 done
@@ -348,7 +348,7 @@ p = subprocess.Popen(['bash', runner], env=env, stdout=subprocess.PIPE, stderr=s
 try:
     # The shell creates the file before it writes the line, so wait for the
     # newline, not for the file.
-    deadline = time.monotonic() + 5
+    deadline = time.monotonic() + 30
     text = ''
     while not text.endswith('\n') and time.monotonic() < deadline:
         text = pids.read_text() if pids.exists() else ''
@@ -356,7 +356,7 @@ try:
     assert text.endswith('\n'), 'suite never started'
     suite, child = map(int, text.split())
     p.send_signal(signal.SIGINT)
-    output, _ = p.communicate(timeout=5)
+    output, _ = p.communicate(timeout=20)
     assert p.returncode == 130, (p.returncode, output)
     for pid in (suite, child):
         stat = pathlib.Path(f'/proc/{pid}/stat')

@@ -76,7 +76,8 @@ Item {
             controller.closes = 0;
             card.forceActiveFocus();
             // The frame eases to a new height; let it land before measuring.
-            wait(400);
+            let height, still = 0;
+            while (still < 5) { height = card.height; wait(50); still = card.height === height ? still + 1 : 0; }
         }
 
         function test_forecast() {
@@ -145,7 +146,7 @@ Item {
             compare(part("days").count, 0);
             verify(!part("hours").visible);
             verify(!part("note").parent.visible, "no footer");
-            tryVerify(() => card.height < 90, 1000, "the card is the header alone");
+            tryVerify(() => card.height < 90, 10000, "the card is the header alone");
         }
         function test_failedWithNothing() {
             controller.forecast = null;
@@ -202,7 +203,7 @@ Item {
             controller.forecast = far;
             const place = part("place"), detail = part("detail"), temp = part("temp");
             // The row places its children a frame after their widths change.
-            wait(50);
+            tryVerify(() => place.truncated && !detail.truncated);
             verify(place.truncated, "the name is cut");
             verify(!detail.truncated, "the feeling is whole");
             const end = detail.mapToItem(card, detail.width, 0).x, start = temp.mapToItem(card, 0, 0).x;

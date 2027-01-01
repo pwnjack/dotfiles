@@ -67,7 +67,8 @@ printf '#!/bin/bash\necho "$1" >> "$S/toast"; echo "$*" >> "$S/toast"\n' | stub 
 printf '#!/bin/bash\necho stop >> "$S/record"\n' | stub "$cfg/scripts/capture/record.sh"
 printf '#!/bin/bash\necho "$1" >> "$S/clock"\n' | stub "$cfg/scripts/desktop-clock/desktop-clock.sh"
 
-lock() { MODE=$1 LOCK_DEADLINE_MS=600 LOCK_WATCH_SECONDS=0.1 timeout 30 bash "$TEST_DIR/lock.sh" "${@:2}" 2>/dev/null; }
+# Only the screen that never comes meets the deadline: a busy machine can take its time over the others.
+lock() { local ms=10000; [ "$1" != late ] || ms=600; MODE=$1 LOCK_DEADLINE_MS=$ms LOCK_WATCH_SECONDS=0.1 timeout 60 bash "$TEST_DIR/lock.sh" "${@:2}" 2>/dev/null; }
 reset() { rm -rf "${S:?}"/*; }
 order() { tr '\n' ' ' < "$S/order"; }
 echo enabled > "$cfg/options/quickshell-lock"
