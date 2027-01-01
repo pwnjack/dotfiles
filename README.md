@@ -27,6 +27,8 @@ notifications, terminal, lock screen and apps all re-theme themselves.
   screen; type to filter.
 - **[Wallpaper carousel](docs/features/wallpaper-carousel.md).** Browse full-screen,
   press Enter, and the colours follow.
+- **[Lock and login screens](docs/features/lock-login.md).** Drawn alike, in
+  your colours, with an on-screen keyboard; the desktop clock grows into theirs.
 - **[AI sidebar](docs/features/ai-sidebar.md).** Chat with the model you choose,
   from a provider you have a key for or on your own computer.
 - **[Capture bar](docs/features/capture.md).** Screenshots, screen recording, and copying
