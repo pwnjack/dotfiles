@@ -46,6 +46,8 @@ _hctl_check_file() {
         case "$trimmed" in
             \#*|'--'*|'//'*) continue ;;
         esac
+        # An unquoted Lua dispatcher (hl.dsp.exit()) is the new syntax.
+        line=${line//dispatch hl./dispatch =hl.}
 
         if [[ "$line" =~ $shell_keyword_re ]] \
             || [[ "$line" =~ $shell_dispatch_re ]] \
