@@ -73,8 +73,11 @@ if binary=$(command -v -- "$term" 2>/dev/null) && [ -n "$binary" ]; then
             [ -n "$word" ] || continue
             resolved=$(command -v -- "$word" 2>/dev/null) || continue
             [ "$(readlink -f -- "$resolved")" = "$binary" ] || continue
-            entry="$id"
-            break 2
+            # Several entries can run one program: foot-server.desktop is "foot --server",
+            # which opens no window. A bare program wins; otherwise the first one found.
+            [ -n "$entry" ] || entry="$id"
+            exec_line="$(key "$file" Exec)"
+            [ "${exec_line//[\"\']/}" != "$word" ] || { entry="$id"; break 2; }
         done < <(find -L "$apps" -name '*.desktop' -type f -print0 2>/dev/null | LC_ALL=C sort -z)
     done
 fi

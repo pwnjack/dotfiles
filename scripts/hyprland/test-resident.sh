@@ -15,16 +15,19 @@ ln -s "$root/scripts/lib" "$tmp/config/scripts/lib"
 export HOME="$tmp" XDG_CONFIG_HOME="$tmp/config" XDG_CACHE_HOME="$tmp/cache" XDG_STATE_HOME="$tmp/state" LOG="$tmp/log" RUNNING="$tmp/running"
 
 # qs answers IPC only while "running"; --no-duplicate makes it run unless
-# broken. What `state` answers is in the file.
+# broken, and that one lives until it is stopped, as the real one does. What
+# `state` answers is in the file.
 cat > "$tmp/bin/qs" <<'Q'
 #!/bin/bash
 shift 2
 [[ $* == *ping ]] || echo "qs $* stills=${OVERVIEW_STILLS-}" >> "$LOG"
+[[ $* != --no-duplicate ]] || echo "${MALLOC_CONF-}" > "$LOG.malloc"
 case "$*" in
     *' state') cat "$RUNNING" 2>/dev/null ;;
     ipc*) [ -e "$RUNNING" ] ;;
     kill) rm "$RUNNING" ;;
-    *) [ ! -e "$RUNNING.broken" ] && echo idle > "$RUNNING" ;;
+    *) [ ! -e "$RUNNING.broken" ] || exit 1; echo idle > "$RUNNING"
+        while [ -e "$RUNNING" ]; do sleep 0.05; done ;;
 esac
 Q
 printf '#!/bin/bash\necho "rofi $*" >> "$LOG"\n' > "$tmp/bin/rofi"
@@ -37,6 +40,7 @@ log() { cat "$LOG"; }
 
 call resident
 assert_eq "$(log)" "qs --no-duplicate stills=" "login starts it, and opens nothing"
+assert_contains "$(<"$LOG.malloc")" "thp:never" "in little memory"
 call resident
 assert_eq "$(log)" "" "a second start makes no copy"
 call search-bar clipboard
@@ -69,6 +73,9 @@ assert_contains "$(log)" "notify" "and says so"
 call search-bar emoji; assert_contains "$(log)" "rofi -modi emoji -show emoji" "to the emoji menu"
 call search-bar; assert_contains "$(log)" "launcher.sh" "and to the app launcher"
 call resident; assert_not_contains "$(log)" "launcher.sh" "but opens nothing at login"
+# One that restarted by itself has another number than the one noted down.
+rm "$RUNNING.broken"; echo idle > "$RUNNING"; echo 999999999 > "$XDG_CACHE_HOME/resident/pid"
+call resident renew; assert_contains "$(log)" "qs kill" "one with another process number is still renewed"
 for name in resident search-bar overview; do call "$name" nonsense; assert_eq "$?" "2" "$name: an unknown request is a usage error"; done
 
 test_summary resident

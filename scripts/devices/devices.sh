@@ -37,10 +37,21 @@ CRITICAL=10
 # Every input device once: resolved path and its udev ID_INPUT_* tags.
 declare -a in_path=() in_tags=()
 shopt -s nullglob
-for link in "$SYSFS"/class/input/input*; do
-    path=$(readlink -f "$link") || continue
-    tags=$(sed -n 's/^E:ID_INPUT_\([A-Z]*\)=1$/\1/p' "$UDEV/+input:${link##*/}" 2>/dev/null | tr '\n' ' ')
-    in_path+=("$path"); in_tags+=(" $tags")
+links=("$SYSFS"/class/input/input*)
+# One readlink for all of them, one line each; the bar asks every minute and a
+# desktop has some twenty. A link that went away meanwhile prints nothing, so
+# the lines no longer match up and each is asked for itself.
+paths=()
+if ((${#links[@]})); then mapfile -t paths < <(readlink -f -- "${links[@]}"); fi
+for i in "${!links[@]}"; do
+    link=${links[i]}
+    if ((${#paths[@]} == ${#links[@]})); then path=${paths[i]}
+    else path=$(readlink -f "$link") || continue; fi
+    tags=' '
+    while IFS= read -r line; do
+        if [[ $line =~ ^E:ID_INPUT_([A-Z]*)=1$ ]]; then tags+="${BASH_REMATCH[1]} "; fi
+    done 2>/dev/null < "$UDEV/+input:${link##*/}"
+    in_path+=("$path"); in_tags+=("$tags")
 done
 
 # kind_of <device dir> — classify from the inputs underneath it.
@@ -159,11 +170,11 @@ for i in "${!in_path[@]}"; do
     [ "$kind" = other ] && continue
     name=""
     if [ -r "$usb/product" ]; then
-        name=$(head -n1 "$usb/product")
+        IFS= read -r name < "$usb/product"
     else
         for j in "${!in_path[@]}"; do
             [[ ${in_path[j]} == "$usb"/* ]] || continue
-            name=$(head -n1 "${in_path[j]}/name" 2>/dev/null)
+            { IFS= read -r name < "${in_path[j]}/name"; } 2>/dev/null
             break
         done
     fi

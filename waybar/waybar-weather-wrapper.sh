@@ -95,18 +95,23 @@ trap 'exit 0' TERM INT HUP
 # re-emits its output every 30 s, so five silent minutes mean it has hung:
 # the reading is cleared rather than left on the bar as though current, and
 # the next line restores it.
-shown=0
+shown=0 last='' kept=0
 while :; do
     IFS= read -r -t 300 line <&"$weather"; status=$?
     if [ "$status" -gt 128 ]; then
         echo '{"text":"","tooltip":"Weather service not responding"}'
+        last=''
         continue
     fi
     [ "$status" -eq 0 ] || break
     [[ $line == \{* ]] || continue
+    # The same reading as 30 s ago is already on the bar. Every ten minutes it
+    # goes through anyway, which keeps the cache younger than the hour above.
+    if [ "$line" = "$last" ] && ((EPOCHSECONDS - kept < ${WEATHER_KEEP:-600})); then continue; fi
     rendered=$(render "$line")
     [ -n "$rendered" ] || continue
     printf '%s\n' "$rendered"
+    last=$line kept=$EPOCHSECONDS
     if tmp=$(mktemp "$cache.XXXXXX" 2>/dev/null); then
         printf '%s\n' "$rendered" > "$tmp" && mv -f "$tmp" "$cache"
         rm -f "$tmp"; tmp=''

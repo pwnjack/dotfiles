@@ -186,12 +186,14 @@ exit "${THEME_FAIL:-0}"
     real.unlink()
     assert setting('folder', str(images)).returncode == 0 and saved()['folder'] == str(images)
     print('ok: the settings writer keeps the link and every other line, and refuses a folder it cannot read')
-    # Real launcher against a stub IPC server: each close tears down the instance.
+    # Real launcher against a stub IPC server: each close tears down the instance,
+    # which lives until then as the real one does.
     executable(bins / 'qs', '''
 if [[ $* == *--no-duplicate* ]]; then
     echo launch >> "$FIXTURE/launches"
     sleep 0.1
     touch "$FIXTURE/ready"
+    while [[ -f $FIXTURE/ready ]]; do sleep 0.02; done
 elif [[ $* == *'ipc call carousel ping'* ]]; then
     test -f "$FIXTURE/ready"
 elif [[ $* == *'ipc call carousel toggle'* ]]; then

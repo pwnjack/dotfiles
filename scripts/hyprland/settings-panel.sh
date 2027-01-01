@@ -11,6 +11,5 @@ if [[ -n $page ]]; then
     if qs_ipc open "$page" >/dev/null 2>&1; then exit 0; fi
 elif qs_ipc toggle >/dev/null 2>&1; then exit 0; fi
 export SETTINGS_PAGE="$page"
-export SETTINGS_STARTED_MS
-SETTINGS_STARTED_MS=$(date +%s%3N)
+export SETTINGS_STARTED_MS=$((${EPOCHREALTIME//[!0-9]/} / 1000))
 qs_start

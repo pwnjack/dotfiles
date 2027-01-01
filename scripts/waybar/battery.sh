@@ -132,8 +132,11 @@ shopt -u nullglob
 [ -n "${BATTERY_SYSFS+x}" ] && export DEVICES_HEADSETCONTROL="${DEVICES_HEADSETCONTROL-}"
 devices=$(DEVICES_SUPPLY="$SYSFS" bash "$script_dir/../devices/devices.sh")
 # Keep notification delivery outside Waybar's exec and close its output fds.
-# Ordinary fixtures and forced screenshots never notify.
-if [ -z "${BATTERY_SYSFS+x}" ] || [ "${BATTERY_ALERT_FIXTURE:-0}" = 1 ]; then
+# Ordinary fixtures and forced screenshots never notify. It has work only while
+# a device is critical or an earlier notice is still noted down.
+alerts=("${DEVICE_ALERT_STATE:-${XDG_RUNTIME_DIR:-/tmp}/device-alerts}"/{.[!.]*,*})
+if { [ -z "${BATTERY_SYSFS+x}" ] || [ "${BATTERY_ALERT_FIXTURE:-0}" = 1 ]; } \
+    && { [[ $devices == *'"critical"'* ]] || [ -e "${alerts[0]}" ] || [ -e "${alerts[1]-}" ]; }; then
     bash "$script_dir/../devices/battery-alert.sh" <<<"$devices" >/dev/null 2>&1 &
 fi
 while IFS=$'\x1f' read -r name kind percent level alert; do

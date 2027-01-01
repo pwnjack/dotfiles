@@ -35,7 +35,27 @@ qs_launch() {
     flock -w 10 9 || qs_fail "${qs_noun^} is still starting; try again."
 }
 
-qs_ipc() { qs -p "$qs_entry" ipc call "$qs_target" "$@" 9>&-; }
+# qs_ask <function> [args...]: one call to the running instance; fails when
+# there is none.
+qs_ask() { qs -p "$qs_entry" ipc call "$qs_target" "$@" 9>&-; }
+
+# qs_ipc: the same, for a launcher's first question. When the process qs_start
+# noted in $cache_dir/pid has ended, the answer is no, without starting qs to
+# hear it (a tenth of a panel's opening). No note, or a number that some other
+# process has by now, means asking.
+qs_ipc() {
+    local pid=''
+    { IFS= read -r pid < "$cache_dir/pid"; } 2>/dev/null || true
+    if [[ $pid =~ ^[0-9]+$ && ! -e /proc/$pid ]]; then return 1; fi
+    qs_ask "$@"
+}
+
+# qs_lean: for what stays running all day, before qs_start. Arch keeps
+# transparent huge pages on for every program, and Quickshell's allocator
+# (jemalloc) then holds 2 MB pages for a few KB each: the hidden search bar
+# took 117 MB that way and takes 47 MB with these, the desktop clock 70 and 41.
+# SearchRoot.qml takes it back out for the apps the search bar starts.
+qs_lean() { export MALLOC_CONF=thp:never,narenas:1; }
 
 # qs_anchor <PREFIX>: exports <PREFIX>_CURSOR_X and <PREFIX>_BAR_POSITION for
 # a bar popover. Waybar does not say where on the module the click landed; the
@@ -43,7 +63,10 @@ qs_ipc() { qs -p "$qs_entry" ipc call "$qs_target" "$@" 9>&-; }
 # too, is a position. Under set -e a failing $(...) inside export does not end
 # the launcher: export's own status wins.
 qs_anchor() {
-    export "$1_CURSOR_X=$(hyprctl cursorpos -j 2>/dev/null | jq -r '.x // empty' 2>/dev/null || true)" \
+    local at
+    at=$(hyprctl cursorpos -j 2>/dev/null) || at=
+    if [[ $at =~ \"x\":[[:space:]]*(-?[0-9]+) ]]; then at=${BASH_REMATCH[1]}; else at=; fi
+    export "$1_CURSOR_X=$at" \
         "$1_BAR_POSITION=$(option "$config_dir/options/bar-position" top)"
 }
 
@@ -60,12 +83,15 @@ qs_start() {
     # that never uses D-Bus then waits for that thread for ever when it quits.
     setsid qs -p "$qs_entry" --no-duplicate </dev/null >"$cache_dir/session.log" 2>&1 9>&- &
     pid=$!
+    printf '%s\n' "$pid" > "$cache_dir/pid" || true
     # Hold the lock until IPC answers, so a quick second press closes this
     # instance instead of racing a second start.
     for ((attempt = 0; attempt < 100; attempt++)); do
-        if qs_ipc ping >/dev/null 2>&1; then return 0; fi
+        if qs_ask ping >/dev/null 2>&1; then return 0; fi
         if ! kill -0 "$pid" 2>/dev/null; then
-            if qs_ipc ping >/dev/null 2>&1; then return 0; fi
+            # One started in another way is there already: forget this number.
+            rm -f "$cache_dir/pid"
+            if qs_ask ping >/dev/null 2>&1; then return 0; fi
             qs_fail "${qs_noun^} failed to start; see $cache_dir/session.log"
         fi
         sleep 0.05
