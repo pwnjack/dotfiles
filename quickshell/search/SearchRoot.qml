@@ -99,7 +99,7 @@ Scope {
         problem = "";
         askFiles();
         askSum();
-        if ((section === "emoji" || section === "all") && !emoji.length && emojiFile.path === "") emojiFile.path = "/usr/share/rofi-emoji/all_emojis.txt";
+        if ((section === "emoji" || section === "all") && !emoji.length && emojiFile.path === "") emojiFile.path = root.configDir + "/quickshell/search/emoji.txt";
         rebuild();
     }
 

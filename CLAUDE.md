@@ -48,6 +48,7 @@ Doc named per item is in `docs/internals/`.
 - **Wallpaper carousel** (Super+Ctrl+W): `quickshell/wallpaper-carousel/`, applies through `carousel-apply.sh`, which runs `wall.sh` exactly once. `wallpaper-carousel.md`.
 - **Keybindings overlay** (Super+H): `quickshell/keybinds-overlay/`, read-only. `keybinds-overlay.md`.
 - **Search bar** (Super+Space; Super+C and Super+. open it on a section): `quickshell/search/`, toggled by `scripts/hyprland/search-bar.sh`. It stays running, hidden, in one process with the workspace overview: `quickshell/resident/`, which `scripts/hyprland/resident.sh` alone starts and renews. `model.mjs` decides everything and the QML only draws it; `scripts/search/search.sh` is the only thing that runs fd, qalc, cliphist and `wl-copy` for it, with clipboard text on stdin, never argv. Actions are the binds themselves (`run` in `keybinds-sheet.sh --json`). `search-bar.md`.
+- **Power menu** (Super+Shift+L, the bar's power button): `quickshell/power-menu/`, started by `scripts/hyprland/power-menu.sh`, which opens `rofi/powermenu.sh` when Quickshell cannot. `model.mjs` decides everything and the QML only draws it; `scripts/hyprland/session.sh` is the only thing that locks, sleeps, logs out, restarts or shuts down for either menu, and never asks. A question starts on Cancel. `power-menu.md`.
 - **Workspace overview** (hold Super+Tab): `quickshell/overview/`, opened by `scripts/hyprland/overview.sh` in the search bar's process; the key is `hypr/config/software/overview_tab.lua`. `model.mjs` decides everything and the QML only draws it; `OverviewRoot.qml` is the only part that talks to Hyprland. Closed, `layout()` is an exact copy of the desktop: keep it so. `options/overview-live` switches live previews. `workspace-overview.md`.
 - **Workspaces** (`waybar/workspaces/`, C): native Waybar CFFI module built by `scripts/waybar/build-workspaces.sh`; `module.c` must export all five `wbcffi_*` functions. `workspaces.md`.
 - **Update card** (`quickshell/updates/`): runs root helper `/usr/local/bin/system-update`. `update-card.md`.
@@ -89,7 +90,7 @@ Bash; check for command existence before running; read preferences from `options
 |------|------|
 | WM | Hyprland (Wayland) |
 | Bar | Waybar |
-| Launcher | Quickshell search bar (Rofi: power menu, fallback) |
+| Launcher, power menu | Quickshell (Rofi: fallback for both) |
 | Terminal | Ghostty |
 | Notifications | SwayNC (toast + sidebar) |
 | Shell | Fish + Starship |

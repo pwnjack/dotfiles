@@ -221,7 +221,7 @@ export function clipRows(text) {
 export const WIPE = { key: "wipe:clipboard", kind: "wipe", group: "Clipboard", title: "Clear clipboard history",
     detail: "Forgets every entry", glyph: "f0a7a", words: "delete wipe empty" }
 
-// rofi-emoji's table: emoji, group, subgroup, name, keywords, tab-separated.
+// emoji.txt, rofi-emoji's table: emoji, group, subgroup, name, keywords, tab-separated.
 // The skin tone variants are left out: five of every gesture bury the rest.
 export function emojiRows(text) {
     const rows = []

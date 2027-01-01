@@ -32,6 +32,7 @@ What each one does and how to use it.
 | [Desktop basics](features/desktop-basics.md) | Colour picker, idle lock |
 | [Spotify](features/spotify.md) | Ad-blocking and the wallpaper theme |
 | [Virtual surround](features/virtual-surround.md) | 7.1 for headphones |
+| [Power menu](features/power-menu.md) | `Super + Shift + L` |
 | [Lock and login screens](features/lock-login.md) | `Super + L` |
 | [Login wallpaper sync](../sddm/README.md) | Follows the wallpaper |
 
@@ -63,6 +64,7 @@ Design notes, rules and traps, for changing the code rather than using it.
 [night light](internals/night-light.md) ·
 [desktop clock](internals/desktop-clock.md) ·
 [lock and login](internals/lock-login.md) ·
+[power menu](internals/power-menu.md) ·
 [Spotify](internals/spotify.md) · [SDDM](internals/sddm.md) ·
 [SSH agent](internals/ssh-agent.md) ·
 [WoW / Battle.net](internals/gaming-wow.md)

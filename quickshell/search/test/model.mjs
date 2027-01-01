@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import * as M from "../model.mjs"
 
 // Matching: a better hit on the title always ranks higher.
@@ -59,6 +60,9 @@ assert.equal(M.fileRows("/home/u/a\nb\0", "/home/u")[0].title, "a\nb", "a newlin
 const clips = M.clipRows("4\t[[ binary data 3 KiB png 640x360 ]]\n3\thello\tthere\n\n")
 assert.deepEqual(clips.map(row => [row.title, row.image, row.line]), [["Image, 640 × 360", true, "4\t[[ binary data 3 KiB png 640x360 ]]"], ["hello\tthere", false, "3\thello\tthere"]])
 
+const shipped = readFileSync(new URL("../emoji.txt", import.meta.url), "utf8")
+assert.equal(M.emojiRows(shipped).length, shipped.trim().split("\n").length - 1, "every line of emoji.txt but its first is an emoji")
+assert.ok(M.emojiRows(shipped).length > 1500)
 const emoji = M.emojiRows("👍\tPeople\thand\tthumbs up\tyes | ok\n👍🏿\tPeople\thand\tthumbs up: dark skin tone\tyes\n👍\tPeople\thand\tthumbs up\tyes\n")
 assert.deepEqual(emoji.map(row => row.title), ["thumbs up"])
 
