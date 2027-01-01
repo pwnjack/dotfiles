@@ -54,7 +54,7 @@ FocusScope {
         Item {
             Layout.fillWidth: true
             implicitHeight: grid.card.px(30)
-            IconButton { objectName: "prevMonth"; name: "Previous month"; card: grid.card; glyph: "‹"; glyphSize: 18
+            IconButton { objectName: "prevMonth"; name: "Previous month"; card: grid.card; glyph: String.fromCodePoint(0xf0141)
                 x: Math.round(parent.width / 14 - width / 2); anchors.verticalCenter: parent.verticalCenter; onClicked: grid.prev() }
             Rectangle {
                 id: titleChip
@@ -68,11 +68,11 @@ FocusScope {
                 Accessible.onPressAction: if (enabled && grid.titleOpens) grid.titleClicked()
                 Text { id: name; objectName: "monthName"; anchors.centerIn: parent
                     text: grid.card.c.locale.standaloneMonthName(grid.month, Locale.LongFormat) + " " + grid.year
-                    color: grid.card.c.foreground; font.family: grid.card.c.monoFont; font.pixelSize: grid.card.px(Style.text.body); font.weight: Font.DemiBold }
+                    color: grid.card.c.foreground; font.pixelSize: grid.card.px(Style.text.body); font.weight: Font.DemiBold }
                 MouseArea { id: titleHover; anchors.fill: parent; enabled: grid.titleOpens; hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor; onClicked: grid.titleClicked() }
             }
-            IconButton { objectName: "nextMonth"; name: "Next month"; card: grid.card; glyph: "›"; glyphSize: 18
+            IconButton { objectName: "nextMonth"; name: "Next month"; card: grid.card; glyph: String.fromCodePoint(0xf0142)
                 x: Math.round(parent.width * 13 / 14 - width / 2); anchors.verticalCenter: parent.verticalCenter; onClicked: grid.next() }
         }
         GridLayout {
@@ -86,7 +86,7 @@ FocusScope {
                     Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
                     // Qt numbers days 0 = Sunday … 6 = Saturday, as firstDayOfWeek does.
                     text: grid.card.c.locale.dayName((grid.card.c.locale.firstDayOfWeek + index) % 7, Locale.ShortFormat)
-                    color: grid.card.dim; font.family: grid.card.c.monoFont; font.pixelSize: grid.card.px(Style.text.small)
+                    color: grid.card.dim; font.pixelSize: grid.card.px(Style.text.small)
                 }
             }
             Repeater {
@@ -110,7 +110,7 @@ FocusScope {
                     Accessible.onPressAction: if (enabled) grid.picked(modelData.key)
                     Text { anchors.horizontalCenter: parent.horizontalCenter; y: grid.card.px(5); Accessible.ignored: true
                         text: cell.modelData.day; color: cell.today ? grid.card.c.accentInk : grid.card.c.foreground
-                        font.family: grid.card.c.monoFont; font.pixelSize: grid.card.px(Style.text.body); font.weight: cell.today ? Font.Bold : Font.Normal }
+                        font.pixelSize: grid.card.px(Style.text.body); font.weight: cell.today ? Font.Bold : Font.Normal }
                     Rectangle { objectName: "dot-" + cell.modelData.key.slice(0, 7) + "-" + cell.modelData.day
                         visible: cell.busy; width: grid.card.px(4); height: width; radius: width / 2
                         anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: grid.card.px(2)

@@ -26,7 +26,6 @@ TextField {
     color: card.c.foreground
     selectionColor: card.c.accent
     selectedTextColor: card.c.accentInk
-    font.family: card.c.monoFont
     font.pixelSize: card.px(Style.text.body)
     background: Rectangle {
         implicitWidth: 0

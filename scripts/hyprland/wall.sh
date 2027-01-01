@@ -26,11 +26,11 @@ fail() {
 now_ns() { date +%s%N; }
 
 # publish_delay_ns -> how long after the wallpaper transition starts to publish
-# the new palette, in nanoseconds: 60% of the duration Waypaper asked awww for,
+# the new palette, in nanoseconds: 60% of the duration carousel-apply.sh asked awww for,
 # so the recolour lands while the new image is coming in and the ~0.1 s of
 # component updates ends with the transition rather than after it. 0 when
-# Waypaper is not driving awww (or swww), or the transition is instant or
-# step-driven ('simple' ignores the duration and, at Waypaper's step, finishes
+# the settings name another backend, or the transition is instant or
+# step-driven ('simple' ignores the duration and, at the default step, finishes
 # in a few frames). 'any' and 'random' may pick 'simple'; the duration stays
 # their bound. awww img returns as the transition starts, so wall.sh begins
 # with it.
@@ -45,8 +45,8 @@ publish_delay_ns() {
     LC_ALL=C awk -v d="$duration" 'BEGIN { d = d > 10 ? 10 : d; printf "%d\n", d * 0.6 * 1e9 }'
 }
 
-# saved_ns -> when Waypaper last saved its selection, in nanoseconds since the
-# epoch (0 when unknown). It saves just after starting the transition, so this
+# saved_ns -> when a selection was last saved, in nanoseconds since the
+# epoch (0 when unknown). It is saved just after starting the transition, so this
 # dates the newest change even when this run waited in the queue behind others.
 saved_ns() {
     local stamp

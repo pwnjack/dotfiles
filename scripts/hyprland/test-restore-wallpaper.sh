@@ -44,4 +44,20 @@ restore 1000
 assert_eq "$(grep -c '^sleep$' "$EVENTS")" 100 "the wait for a silent daemon ends"
 assert_eq "$(tail -n1 "$EVENTS")" "img $TMP/wall.jpg" "and the wallpaper is tried anyway"
 
+# Random at login: the apply path does all of it; when it fails the saved one shows.
+mkdir -p "$TMP/tree/hyprland" "$TMP/home/.config/options"
+cp "$ROOT/scripts/hyprland/restore-wallpaper.sh" "$TMP/tree/hyprland/"
+ln -s "$ROOT/scripts/lib" "$TMP/tree/lib"
+printf '%s\n' '#!/bin/bash' 'echo "apply $*" >> "$EVENTS"' 'exit "${APPLY:-0}"' > "$TMP/tree/hyprland/carousel-apply.sh"
+chmod +x "$TMP/tree/hyprland/carousel-apply.sh"
+echo enabled > "$TMP/home/.config/options/randomwallpaper"
+for APPLY in 0 1; do
+    export APPLY
+    : > "$EVENTS"
+    HOME="$TMP/home" PATH="$TMP/bin:$PATH" READY_AFTER=1 bash "$TMP/tree/hyprland/restore-wallpaper.sh"
+    want=$'query\napply --random'
+    [ "$APPLY" = 0 ] || want+=$'\n'"img $TMP/wall.jpg"
+    assert_eq "$(cat "$EVENTS")" "$want" "random at login (apply exits $APPLY)"
+done
+
 test_summary restore-wallpaper

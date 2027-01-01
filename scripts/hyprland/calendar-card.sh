@@ -12,7 +12,6 @@ entry=${1:-}
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/qs-launch.sh"
 qs_launch calendar calendar Calendar 'the calendar'
 if qs_ipc toggle "$entry" >/dev/null 2>&1; then exit 0; fi
-qs_theme CALENDAR
 qs_clock CALENDAR
 export CALENDAR_ENTRY="$entry" CALENDAR_BAR_POSITION
 CALENDAR_BAR_POSITION=$(option "$config_dir/options/bar-position" top)

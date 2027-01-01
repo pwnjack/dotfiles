@@ -1,9 +1,10 @@
 #!/bin/bash
 # Waybar custom/agenda: the next event beside the clock. Reads only
 # agenda.json (rendered by scripts/calendar/sync.sh, which also sends signal
-# 12), options/bar-agenda and options/clock, so its once-a-minute run starts
-# no Python and touches no network. Empty text hides the module; the tooltip
-# is the shown event in full (title, time, calendar, location).
+# 12), options/bar-agenda and options/clock. It runs every minute of the day, so
+# it starts one program, jq: dates are bash's own printf, never `date`. Empty
+# text hides the module; the tooltip is the shown event in full (title, time,
+# calendar, location).
 #   soon   in progress, or starting within 12 h (default)
 #   today  in progress, or starting before midnight
 #   next   in progress, or the next one however far (a later day shows its date)
@@ -21,33 +22,50 @@ mode=$(option "$options/bar-agenda" soon)
 case $mode in soon|today|next) ;; hidden) empty ;; *) mode=soon ;; esac
 [[ -r $runtime/agenda.json ]] || empty
 
-now=${AGENDA_NOW:-$(date +%s)}
-midnight=$(date -d "$(date -d "@$now" +%F) tomorrow" +%s)
+# when <epoch> <format>: sets REPLY to that local time.
+when() { printf -v REPLY "%($2)T" "$1"; }
+# day_start <epoch>: sets REPLY to the midnight that began its local day. The
+# second step puts right a day whose clock changed since then.
+day_start() {
+    local at=$1 h m s
+    when "$at" '%H %M %S'; read -r h m s <<<"$REPLY"
+    at=$((at - 10#$h * 3600 - 10#$m * 60 - 10#$s))
+    when "$at" '%H %M'; read -r h m <<<"$REPLY"
+    if ((10#$h >= 12)); then at=$((at + 86400)); fi
+    REPLY=$((at - 10#$h * 3600 - 10#$m * 60))
+}
+
+now=${AGENDA_NOW:-$EPOCHSECONDS}
+day_start "$now"; today=$REPLY
+day_start $((today + 93600)); midnight=$REPLY   # 26 hours on is tomorrow, whatever the clock did
 case $mode in
     soon) until=$((now + 43200)) ;;
     today) until=$((midnight - 1)) ;;
     next) until=9999999999 ;;
 esac
-pick=$(jq -c --argjson now "$now" --argjson until "$until" '
+# The event to show, one field to a unit separator (a tab would collapse an
+# empty field). Words come out ready for both of their readers: escaped for
+# Pango, which parses the bar text and the tooltip, then for JSON.
+IFS=$'\x1f' read -r kind start end all_day title short calendar location < <(jq -r --argjson now "$now" --argjson until "$until" '
+    def words: tostring | gsub("[\u001f\n]"; " ") | gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;") | tojson[1:-1];
     ([.[] | select(.allDay | not)] | sort_by(.startEpoch)) as $timed
     | [ ($timed | map(select(.startEpoch <= $now and $now < .endEpoch)) | first | select(.) | . + {kind: "now"}),
         ($timed | map(select(.startEpoch > $now and .startEpoch <= $until)) | first | select(.) | . + {kind: "soon"}),
         ([.[] | select(.allDay and .startEpoch <= $now and $now < .endEpoch)] | first | select(.) | . + {kind: "allday"}) ]
-    | first // empty' "$runtime/agenda.json" 2>/dev/null) || empty
-[[ -n $pick ]] || empty
+    | first // empty
+    | [.kind, .startEpoch, .endEpoch, .allDay, (.title | words),
+       (.title | if length > 24 then .[:23] + "…" else . end | words), (.calendar // "" | words), (.location // "" | words)]
+    | map(tostring) | join("\u001f")' "$runtime/agenda.json" 2>/dev/null) || empty
+[[ -n $kind ]] || empty
 
-# Unit separators, not tabs: read collapses runs of a whitespace IFS, so an
-# empty calendar would shift the location into its place.
-IFS=$'\x1f' read -r kind start end all_day title calendar location < <(jq -r \
-    '[.kind, .startEpoch, .endEpoch, .allDay, .title, (.calendar // ""), (.location // "")]
-     | map(tostring | gsub("[\u001f\n]"; " ")) | join("\u001f")' <<<"$pick")
-# Pango markup: the bar text and the tooltip are both parsed as markup.
-esc() { local t=${1//&/"&amp;"}; t=${t//</"&lt;"}; printf '%s' "${t//>/"&gt;"}"; }
 fmt='%H:%M'
 [[ $(option "$options/clock") == 12h ]] && fmt='%I:%M %p'
-short=$title
-(( ${#short} > 24 )) && short="${short:0:23}…"
-short=$(esc "$short")
+when "$start" "$fmt"; from=$REPLY
+when "$end" "$fmt"; to=$REPLY
+when "$start" '%a %d'; first_day=$REPLY
+last=$((end - 1))     # the end is exclusive: an event ending at midnight ends the day before
+when "$start" '%F'; spans=$REPLY
+when "$last" '%F'; if [[ $spans == "$REPLY" ]]; then spans=''; fi
 
 case $kind in
     now) text="now · $short" ;;
@@ -55,28 +73,20 @@ case $kind in
     soon)
         # In "next" mode an event on a later day shows its date; every other
         # soon event shows its time, in the clock's 12/24 h.
-        if [[ $mode == next ]] && (( start >= midnight )); then
-            text="$(date -d "@$start" '+%a %d') · $short"
-        else
-            text="$(date -d "@$start" "+$fmt") $short"
-        fi ;;
+        if [[ $mode == next ]] && (( start >= midnight )); then text="$first_day · $short"
+        else text="$from $short"; fi ;;
 esac
 # The tooltip is the event in full: the whole title, when, and where. Days
 # are named whenever the event is not within today, since the bar text may show
 # only a time: a later day, or an event running past midnight either way.
-today=$(date -d "$(date -d "@$now" +%F)" +%s)
-day() { date -d "@$1" '+%a %d'; }
-last=$((end - 1))     # the end is exclusive: an event ending at midnight ends the day before
 if [[ $all_day == true ]]; then
-    when='all day'
-    [[ $(date -d "@$start" +%F) != "$(date -d "@$last" +%F)" ]] && when="$(day "$start") – $(day "$last") · all day"
-elif [[ $(date -d "@$start" +%F) != "$(date -d "@$last" +%F)" ]]; then
-    when="$(day "$start") $(date -d "@$start" "+$fmt") – $(day "$end") $(date -d "@$end" "+$fmt")"
+    span='all day'
+    if [[ $spans ]]; then when "$last" '%a %d'; span="$first_day – $REPLY · all day"; fi
+elif [[ $spans ]]; then
+    when "$end" '%a %d'; span="$first_day $from – $REPLY $to"
 else
-    when="$(date -d "@$start" "+$fmt")–$(date -d "@$end" "+$fmt")"
-    (( start < today || start >= midnight )) && when="$(day "$start") · $when"
+    span="$from–$to"
+    if (( start < today || start >= midnight )); then span="$first_day · $span"; fi
 fi
-tooltip="<b>$(esc "$title")</b>"$'\n'"$when"
-[[ -n $calendar ]] && tooltip+=" · $(esc "$calendar")"
-[[ -n $location ]] && tooltip+=$'\n'"$(esc "$location")"
-jq -cn --arg text "$icon $text" --arg class "$kind" --arg tooltip "$tooltip" '{text: $text, class: $class, tooltip: $tooltip}'
+tooltip="<b>$title</b>\\n$span${calendar:+ · $calendar}${location:+\\n$location}"
+printf '{"text":"%s %s","class":"%s","tooltip":"%s"}\n' "$icon" "$text" "$kind" "$tooltip"

@@ -18,7 +18,6 @@ Item {
         text: row.day.label
         elide: Text.ElideRight
         color: row.card.foreground
-        font.family: row.card.monoFont
         font.pixelSize: row.card.px(Style.text.body)
     }
     Text {
@@ -30,7 +29,7 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         text: row.day.glyph
         color: row.card.foreground
-        font.family: row.card.monoFont
+        font.family: Style.iconFont
         font.pixelSize: row.card.px(Style.icon.row)
     }
     Text {
@@ -43,7 +42,6 @@ Item {
         horizontalAlignment: Text.AlignRight
         text: row.day.rain
         color: row.card.accent
-        font.family: row.card.monoFont
         font.pixelSize: row.card.px(Style.icon.small)
     }
     // Wide enough for "-10°" and, in Fahrenheit, "104°".
@@ -56,7 +54,6 @@ Item {
         horizontalAlignment: Text.AlignRight
         text: row.day.low
         color: row.card.dim
-        font.family: row.card.monoFont
         font.pixelSize: row.card.px(Style.text.body)
     }
     Text {
@@ -67,7 +64,6 @@ Item {
         horizontalAlignment: Text.AlignRight
         text: row.day.high
         color: row.card.foreground
-        font.family: row.card.monoFont
         font.pixelSize: row.card.px(Style.text.body)
     }
     Rectangle {

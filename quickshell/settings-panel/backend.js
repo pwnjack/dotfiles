@@ -23,6 +23,8 @@ const idlePath = configDir + "/hypr/hypridle.conf"
 const idleStatePath = `${GLib.get_home_dir()}/.local/state/hypr/hypridle.conf`
 const sunsetPath = configDir + "/hypr/hyprsunset.conf"
 const swayPath = configDir + "/swaync/config.json"
+// The picture folder and the saved wallpaper; scripts/lib/wallpaper-ini.py writes it.
+const wallpaperPath = configDir + "/waypaper/config.ini"
 const kvantumPath = configDir + "/Kvantum/kvantum.kvconfig"
 const kvantumDirs = [configDir + "/Kvantum", "/usr/share/Kvantum"]
 const stateHome = GLib.getenv("XDG_STATE_HOME") || `${GLib.get_home_dir()}/.local/state`
@@ -681,6 +683,7 @@ async function snapshot(ids, includeMonitors, views = {}) {
             case "sunset": value = (await once("sunset", () => sunsetValues(read(sunsetPath))))[row.key]; break
             case "swaync": value = (await once("swaync", () => JSON.parse(read(swayPath))))[row.key] ?? row.default; break
             case "kvantum": value = exists(kvantumPath) ? iniValue(read(kvantumPath), "theme", "General") : ""; break
+            case "wallpaper": value = exists(wallpaperPath) ? (/^folder *= *(.*?) *$/m.exec(read(wallpaperPath)) || [, ""])[1] : ""; break
             case "powerprofile": value = (await execAsync(["powerprofilesctl", "get"])).trim(); break
             case "mime": value = await mimeDefault(row.mimes[0]); break
             case "pulse": value = pulseValue(row.key, await once("pulse", pulseState)); break
@@ -855,6 +858,11 @@ async function change(request) {
         const updated = iniSet(kvantumPath, text, "theme", value, "General")
         if (!exists(kvantumDirs[0])) Gio.File.new_for_path(kvantumDirs[0]).make_directory_with_parents(null)
         return write(kvantumPath, updated)
+    }
+    case "wallpaper": {
+        try { await execAsync(["python3", configDir + "/scripts/lib/wallpaper-ini.py", row.key, value.trim()]) }
+        catch (error) { throw new Error((error.stderr || error.message).trim().split(/\r?\n/).pop() || "Could not save the folder") }
+        return
     }
     case "gtk": return setGtk(row, value)
     case "powerprofile": return execAsync(["powerprofilesctl", "set", value])
@@ -1065,6 +1073,7 @@ export async function dispatch(request) {
         if (request.id === "wallpapers") { detached(["bash", configDir + "/scripts/hyprland/wallpaper-carousel.sh"]); return {} }
         if (request.id === "protonApp") { detached(["protonvpn-app"]); return {} }
         if (request.id === "networkEditor") { detached(["nm-connection-editor"]); return {} }
+        if (request.id === "bluetoothManager") { detached(["blueman-manager"]); return {} }
         const scripts = { waybar: "/scripts/waybar/waybar.sh", update: "/scripts/settings/update.sh" }
         if (!Object.hasOwn(scripts, request.id)) throw new Error("Unknown action")
         const path = configDir + scripts[request.id]

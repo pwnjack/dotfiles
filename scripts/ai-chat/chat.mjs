@@ -221,7 +221,7 @@ async function fromBytes(command, args, options) {
     } finally { fs.rmSync(raw, { force: true }); }
 }
 
-// A cancelled selection writes nothing, and hyprshot's exit status says little.
+// A cancelled selection writes nothing, and the exit status says little.
 async function capture() {
     try { return await fromBytes(path.join(S.configDir, "scripts/hyprland/screenshot.sh"), ["region", "--stdout"]); }
     catch (error) {

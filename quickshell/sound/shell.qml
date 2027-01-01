@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
+import "style"
 import "model.mjs" as Model
 
 // The sound popover for Waybar's volume icon. Started by
@@ -13,13 +14,14 @@ import "model.mjs" as Model
 ShellRoot {
     id: root
     readonly property string configDir: Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"
-    readonly property color background: Quickshell.env("SOUND_BACKGROUND") || "#05090c"
-    readonly property color foreground: Quickshell.env("SOUND_FOREGROUND") || "#cfddde"
-    readonly property color accent: Quickshell.env("SOUND_ACCENT") || "#6097a1"
+    Theme { id: theme }
+    readonly property color background: theme.background
+    readonly property color surface: theme.surface
+    readonly property color foreground: theme.foreground
+    readonly property color accent: theme.accent
     // Text on the accent. Not "onAccent": QML reads an on<Name> property as
     // the handler of <name>'s change signal.
-    readonly property color accentInk: Quickshell.env("SOUND_ON_ACCENT") || "#05090c"
-    readonly property string monoFont: Quickshell.env("SOUND_FONT") || "monospace"
+    readonly property color accentInk: theme.accentInk
     // Global, so negative on an output left of the origin; NaN when unknown.
     readonly property real cursorX: Number(Quickshell.env("SOUND_CURSOR_X") || "NaN")
     readonly property bool barAtBottom: Quickshell.env("SOUND_BAR_POSITION") === "bottom"

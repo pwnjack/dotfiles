@@ -22,12 +22,13 @@ search every setting and every page; `Return` opens the first page found.
 
 | Page | Group | Sections |
 | --- | --- | --- |
-| Appearance | look | Wallpaper, Palette, Themes, Fonts, Cursor, Desktop clock |
+| Appearance | look | Wallpaper, Wallpaper folder, Palette, Themes (with Panel background), Fonts, Cursor, Desktop clock |
 | Bar | look | Layout, Clock & workspaces, Modules (see [Bar](../internals/settings-panel.md#bar)) |
 | Windows | look | Window style (rounding, border, gaps), Transparency & effects, Tiling, Focus, Advanced |
 | Animations | look | Animations, Speed |
 | Notifications | look | Position, Timing, Size |
 | Network | connectivity | Its own view: Wi-Fi, Wired, VPN (see [Network](../internals/settings-panel.md#network)) |
+| Bluetooth | connectivity | Its own view: on and off, your devices, nearby ones (see [Bluetooth](../internals/settings-panel.md#bluetooth)) |
 | Devices | connectivity | Its own view: wireless peripherals (see [Devices](../internals/settings-panel.md#devices)) |
 | Displays | hardware | Arrangement, the display you picked on it, Gaming & video, Night light, Advanced (see [Displays](../internals/settings-panel.md#displays)) |
 | Sound | hardware | Output, Input, then its own Names & visibility list (see [Sound](../internals/settings-panel.md#sound)) |
@@ -47,6 +48,19 @@ all of them in the [carousel](wallpaper-carousel.md). Under it, every palette
 style shows the background, text and accent colours it would take from the
 wallpaper. Point at one to see it on the small desktop, click to use it. The
 panel itself changes colour with the rest.
+
+## Solid or glass
+
+Panel background, under Themes, sets one look for every panel: the search bar, the
+settings panel, the cards that open from the bar, the AI sidebar and the rest.
+Solid (the default) is nearly opaque. Glass lets the windows behind show through;
+Hyprland blurs them, so keep Blur on in Windows. An open panel changes at once.
+
+## Bluetooth
+
+Turn Bluetooth on or off, connect, disconnect or forget your devices, and look for
+new ones. Forgetting asks for a second press. A device that wants a code typed is
+paired in the Bluetooth manager, which the page opens for you.
 
 ## Arranging displays
 

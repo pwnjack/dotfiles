@@ -47,7 +47,7 @@ Item {
         width: parent.width
         height: tl.card.px(tl.twoLanes ? 44 : 28)
         radius: tl.card.px(Style.radius.control)
-        color: Qt.rgba(tl.card.c.foreground.r, tl.card.c.foreground.g, tl.card.c.foreground.b, 0.05)
+        color: Qt.rgba(tl.card.c.foreground.r, tl.card.c.foreground.g, tl.card.c.foreground.b, Style.tone.raised)
         // A click picks the start by where it lands. For a screen reader the
         // same strip is a slider over the draft's start, in the quarter hours
         // a click snaps to.
@@ -109,7 +109,7 @@ Item {
                     text: blk.modelData.title + (blk.seg.cut ? " ›" : "")
                     textFormat: Text.PlainText
                     visible: implicitWidth + tl.card.px(12) <= blk.width       // whole, or not at all
-                    color: "#05090c"; font.family: tl.card.c.monoFont; font.pixelSize: tl.card.px(Style.text.small); font.weight: Font.DemiBold
+                    color: "#05090c"; font.pixelSize: tl.card.px(Style.text.small); font.weight: Font.DemiBold
                 }
                 MouseArea { id: bhov; anchors.fill: parent; hoverEnabled: true
                     cursorShape: tl.editable ? Qt.PointingHandCursor : Qt.ArrowCursor
@@ -154,7 +154,7 @@ Item {
     // The hour labels that fit: measured, so no two ever touch, whatever the
     // range, font or clock. The first and the last always show; a label that
     // would crowd the last gives way to it.
-    FontMetrics { id: tickMetrics; font.family: tl.card.c.monoFont; font.pixelSize: tl.card.px(Style.text.small) }
+    FontMetrics { id: tickMetrics; font.pixelSize: tl.card.px(Style.text.small) }
     function tickLeft(h) {
         const w = tickMetrics.advanceWidth(tickText(h));
         return Math.max(0, Math.min(ticksRow.width - w, (h - range.from) / (range.to - range.from) * ticksRow.width - w / 2));
@@ -181,7 +181,7 @@ Item {
                 required property int modelData
                 x: tl.tickLeft(modelData)
                 text: tl.tickText(modelData)
-                color: tl.card.dim; font.family: tl.card.c.monoFont; font.pixelSize: tl.card.px(Style.text.small)
+                color: tl.card.dim; font.pixelSize: tl.card.px(Style.text.small)
             }
         }
     }

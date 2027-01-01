@@ -5,7 +5,7 @@ details in the sections below:
 
 - `quickshell/capture/shell.qml` is the strip, started by `scripts/hyprland/capture-bar.sh`; `model.mjs` is the pure model. Modes are `screenshot`, `text`, `record`, cycled by `Tab` and `Backtab` in the model; the bar launcher accepts `text` as a mode too. [The strip](#the-strip).
 - `scripts/capture/record.sh` is the only driver of gpu-screen-recorder; it identifies its process by pid plus `/proc` start time (`since` in `recording.json`) and serialises stops with a flock. `scripts/hyprland/screenshot.sh` is the only screenshot command.
-- Since Hyprland 0.57 a named or special workspace has an `address` but no `id` in `hyprctl -j`. `record.sh` matches windows to visible workspaces by address; hyprshot's window picker still filters by id and fails on the first one missing, so `screenshot.sh window` hands it a `hyprctl` function that fills the ids in. Drop that function once hyprshot copes.
+- Since Hyprland 0.57 a named or special workspace has an `address` but no `id` in `hyprctl -j`. `record.sh` matches windows to visible workspaces by address and so does `screenshot.sh window`: both take the boxes from `scripts/capture/windows.sh`.
 - `scripts/hyprland/lock.sh` is the only lock path, and it locks first: hyprlock starts at once and `record.sh stop` runs detached, because logind's `InhibitDelayMaxSec` is 5 s. Its guard fails closed (`flock -w 1`; only a running same-user hyprlock skips locking), and hypridle needs `inhibit_sleep = 3` because lock.sh's path lacks the string "hyprlock". [Pieces](#pieces), [Recording](#recording), [Lock and suspend](#lock-and-suspend).
 - `scripts/capture/read-text.sh` is the only place that decodes (zbarimg, then tesseract). [Copying text or a QR code](#copying-text-or-a-qr-code).
 - The strip writes only `options/capture-*`, synchronously (`blockWrites`). [Options](#options).
@@ -18,7 +18,7 @@ details in the sections below:
 | `quickshell/capture/` | The strip. `model.mjs` is the pure model; `Strip.qml` draws it; `shell.qml` owns the window, IPC and the option files. Exits on close. |
 | `scripts/hyprland/capture-bar.sh` | Launcher. `record` while recording stops instead. |
 | `scripts/capture/record.sh` | Drives gpu-screen-recorder. State in `$XDG_RUNTIME_DIR/capture/recording.json`, recorder log in `gsr.log` beside it. |
-| `scripts/hyprland/screenshot.sh` | The screenshot command (hyprshot): `screen`, `window`, `region`; `--annotate` opens swappy, `--text` reads the shot. |
+| `scripts/hyprland/screenshot.sh` | The screenshot command (grim and slurp; hyprpicker holds the frozen screen): `screen`, `window`, `region`; `--annotate` opens swappy, `--text` reads the shot. |
 | `scripts/capture/read-text.sh` | Reads a PNG on stdin: a QR code or barcode first, otherwise text. Copies the result and posts the toast. |
 | `scripts/hyprland/lock.sh` | Locks, then saves a recording in a detached process. The autologin lock in `startup.sh` goes through it too. |
 | Waybar `custom/recording` | Hidden when idle; `interval: once` plus signal 11; click stops (or cancels a countdown). |
@@ -26,7 +26,7 @@ details in the sections below:
 ## Copying text or a QR code
 
 Super+Shift+T, or the Text tab's Copy text button, runs
-`screenshot.sh region --text`: drag a rectangle and hyprshot's raw capture goes
+`screenshot.sh region --text`: drag a rectangle and the picture goes
 to `read-text.sh`, which tries two decoders in order and stops at the first
 that finds something.
 
@@ -125,8 +125,7 @@ package sets it; `doctor.sh` warns if it is lost). No portal dialog.
 - **Saved toasts.** Recordings and screenshots post the same toast
   (`scripts/capture/toast.sh`): Open, and Show in folder, which selects the file
   through D-Bus `FileManager1` (see
-  [default-apps.md](default-apps.md)). hyprshot runs with `-s`, since
-  its own toast has no actions; a cancelled selection writes no file and posts
+  [default-apps.md](default-apps.md)). A cancelled selection writes no file and posts
   nothing.
 - **Waybar.** The module runs once and on signal 11; record.sh sends it on each
   change and once a second while recording, so an idle bar runs nothing. The

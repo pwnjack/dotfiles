@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "style"
 import "model.mjs" as Model
 
 // The update card for Waybar's custom/updates. Started by
@@ -12,13 +13,14 @@ ShellRoot {
     id: root
     readonly property string configDir: Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"
     readonly property string stateDir: Quickshell.env("UPDATES_STATE_DIR") || Quickshell.env("XDG_RUNTIME_DIR") + "/updates"
-    readonly property color background: Quickshell.env("UPDATES_BACKGROUND") || "#05090c"
-    readonly property color foreground: Quickshell.env("UPDATES_FOREGROUND") || "#cfddde"
-    readonly property color accent: Quickshell.env("UPDATES_ACCENT") || "#6097a1"
+    Theme { id: theme }
+    readonly property color background: theme.background
+    readonly property color surface: theme.surface
+    readonly property color foreground: theme.foreground
+    readonly property color accent: theme.accent
     // Text on the accent. Not "onAccent": QML reads an on<Name> property as
     // the handler of <name>'s change signal.
-    readonly property color accentInk: Quickshell.env("UPDATES_ON_ACCENT") || "#05090c"
-    readonly property string monoFont: Quickshell.env("UPDATES_FONT") || "monospace"
+    readonly property color accentInk: theme.accentInk
     // Global, so negative on an output left of the origin; NaN when unknown.
     readonly property real cursorX: Number(Quickshell.env("UPDATES_CURSOR_X") || "NaN")
     readonly property bool barAtBottom: Quickshell.env("UPDATES_BAR_POSITION") === "bottom"

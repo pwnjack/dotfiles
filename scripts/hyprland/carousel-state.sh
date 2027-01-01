@@ -26,8 +26,6 @@ try:
     with (config / 'waypaper/config.ini').open() as stream:
         ini.read_file(stream)
     settings = ini['Settings']
-    if settings.getboolean('use_xdg_state', fallback=False):
-        raise ValueError('Separate Waypaper state is not supported. Use Waypaper directly.')
     folders = [Path(p).expanduser().absolute() for p in settings.get('folder', '').splitlines() if p.strip()]
     recursive = settings.getboolean('subfolders', fallback=False) or settings.getboolean('all_subfolders', fallback=False)
     hidden = settings.getboolean('show_hidden', fallback=False)

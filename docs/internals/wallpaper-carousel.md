@@ -4,8 +4,8 @@
 application, opened by `scripts/hyprland/wallpaper-carousel.sh` (Super+Ctrl+W).
 How to use it: [wallpaper-carousel.md](../features/wallpaper-carousel.md).
 
-- `carousel-apply.sh` is the apply path: it runs `wall.sh` synchronously exactly once, behind a nonblocking submission lock separate from `wall.sh`'s theme lock. Waypaper's own random selection and the SDDM wallpaper watcher are unaffected by it. [Integration](#integration).
-- Waypaper cannot persist percent signs, and the query/INI boundary cannot represent line breaks; the helper rejects those names before submission. [Limits](#limits).
+- `carousel-apply.sh` is the apply path: it runs `wall.sh` synchronously exactly once, behind a nonblocking submission lock separate from `wall.sh`'s theme lock. It is the only way a wallpaper is put up after login: the carousel, the settings panel, Super+Shift+W and the random wallpaper at login all run it. [Integration](#integration).
+- `scripts/lib/wallpaper-ini.py` is the only writer of `waypaper/config.ini`, the folder and the saved wallpaper. [The settings file](#the-settings-file).
 
 ## Behaviour
 
@@ -20,8 +20,7 @@ desktop live and visible behind the cards. Shared blur settings in `decor.lua`
 use size 4 and 2 passes; this lighter blur also applies to other blurred panels.
 Images keep their natural proportions inside the skewed card edges.
 
-Run `waypaper` for the original picker and folder preferences. If Quickshell is
-missing, the shortcut falls back to Waypaper. `install.sh` declares `quickshell`;
+`install.sh` declares `quickshell`;
 its package supplies the required Qt runtime dependencies. No DMS or Noctalia is
 needed. The implementation is independent: the visual reference was
 [motor-dev/wallpaperCarousel](https://github.com/motor-dev/wallpaperCarousel),
@@ -36,19 +35,21 @@ but no upstream code was copied because reuse permission was not established.
   autostart is configured.
 - `scripts/hyprland/carousel-state.sh` reads `waypaper/config.ini` on every open,
   including folders, recursion, hidden files, GIF filtering, and name/date sort.
-  It queries awww for the visible image, falling back to Waypaper's saved choice.
+  It queries awww for the visible image, falling back to the saved choice.
   It respects the live `animations:enabled` setting, including Hyprland's
-  boolean JSON field. The palette reaches QML at launch through
-  `qs_theme CAROUSEL`, as for the other on-demand surfaces.
+  boolean JSON field. The palette is the shared
+  `Theme` ([style](style.md#colours)).
 - QML calls `carousel-apply.sh` with an argument array. The helper checks the file
   and holds a separate nonblocking submission lock. It runs
-  `waypaper --backend awww --monitor All --no-post-command --wallpaper PATH`,
-  verifies the image on every reported output and its saved choice in Waypaper,
-  then runs the existing `wall.sh` synchronously once. Waypaper retains its
-  transition/fill settings and saved selection for login restoration.
-- `wall.sh`, the theme fan-out, random selection, and the SDDM watcher
-  keep their existing implementations. The carousel's lock protects its
-  submissions only. An external random/Waypaper action can supersede one;
+  `awww img` with the fill and transition from the settings file, verifies the
+  image on every reported output, saves the choice for the next login, then
+  runs `wall.sh` synchronously once.
+- `carousel-apply.sh --random` takes any picture `carousel-state.sh` lists but
+  the one showing. It waits for the submission lock instead of refusing, and
+  lets it go before `wall.sh`, so quick presses each change the picture and
+  `wall.sh` settles on the newest.
+- The submission lock protects submissions only. An `awww img` from elsewhere
+  can supersede one;
   `wall.sh` continues to read the latest awww state after taking its theme lock.
 - Image delegates exist only around the viewport, with one card-width of extra
   buffer. Decoding is asynchronous and limited to at most 1280×1440 requested
@@ -57,8 +58,17 @@ but no upstream code was copied because reuse permission was not established.
 
 Logs and locks live under `${XDG_CACHE_HOME:-~/.cache}/wallpaper-carousel/`.
 Quickshell also maintains its own runtime logs and normal Qt caches. No previews
-or selections are written to tracked files. Waypaper's existing config symlink
-continues to point into the cache.
+or selections are written to tracked files.
+
+## The settings file
+
+`waypaper/config.ini` is a tracked symlink to `~/.cache/waypaper-config.ini`,
+seeded from `waypaper/config.ini.template`. It is named for Waypaper, which
+owned it until the package was dropped. The name and the keys stayed, so a
+machine keeps its folder and wallpaper through the update, and a version that
+still runs Waypaper finds its own file. `carousel-state.sh`, `wall.sh` and
+`restore-wallpaper.sh` read it. `wallpaper-ini.py` replaces one value and keeps
+every other line; the panel's Wallpaper folder row writes through it.
 
 ```bash
 # Open or toggle closed / inspect / close this instance
@@ -82,14 +92,8 @@ suites, `scripts/hyprland/test-carousel.sh` and
 - Multi-monitor focus placement and fractional display scaling were not tested
   on physical hardware; only one monitor at scale 1 was available. Apply-to-all
   arguments and two-output verification are covered by fixtures.
-- Waypaper's ConfigParser cannot save literal `%` in paths. The helper rejects
-  those names and line breaks before submission, with a rename instruction for
-  percent signs. Spaces, quotes, Unicode, and shell metacharacters stay arguments.
-- Separate Waypaper `use_xdg_state` files are not supported by this integration;
-  the UI reports that setting and directs you to Waypaper. The repository uses
-  the default cache-backed config instead.
+- Names with line breaks are rejected before submission, because `awww query`
+  and the settings file are line-oriented. Spaces, quotes, `%`, Unicode, and
+  shell metacharacters stay arguments.
 - Image formats depend on installed Qt decoders; unsupported/corrupt files show
   an unavailable preview. GIF previews display a still frame.
-- A failed backend can still leave Waypaper's saved choice changed, because
-  Waypaper saves independently of backend success. The helper detects failure
-  and does not run the theme hook; select a working image to repair the choice.

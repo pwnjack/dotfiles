@@ -82,7 +82,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Qt.rgba(view.background.r, view.background.g, view.background.b, 0.78)
+        color: view.controller.surface
     }
 
     // Above everything: any click closes, and the wheel moves the grid by

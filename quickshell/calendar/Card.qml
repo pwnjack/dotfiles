@@ -93,7 +93,7 @@ FocusScope {
         width: parent.width
         height: content.implicitHeight + card.px(32)
         radius: card.px(Style.radius.panel)
-        color: Qt.rgba(card.c.background.r, card.c.background.g, card.c.background.b, 0.82)
+        color: card.c.surface
         border.width: 1
         border.color: Qt.rgba(card.c.foreground.r, card.c.foreground.g, card.c.foreground.b, Style.tone.outline)
         clip: true // a sheet that opens is taller than the card for a moment
@@ -117,14 +117,14 @@ FocusScope {
                     spacing: 0
                     Text { objectName: "longDate"; Layout.fillWidth: true; elide: Text.ElideRight
                         text: card.c.locale.toString(new Date(), "dddd d MMMM yyyy")
-                        color: card.c.foreground; font.family: card.c.monoFont; font.pixelSize: card.px(Style.text.title); font.weight: Font.DemiBold }
+                        color: card.c.foreground; font.pixelSize: card.px(Style.text.title); font.weight: Font.DemiBold }
                     Text { objectName: "syncStatus"; Layout.fillWidth: true; elide: Text.ElideRight
                         text: card.c.headerStatus()
                         color: card.c.status && card.c.status.state === "failed" ? "#eaa3a4" : card.dim
-                        font.family: card.c.monoFont; font.pixelSize: card.px(Style.text.body) }
+                        font.pixelSize: card.px(Style.text.body) }
                 }
                 HeaderButton { objectName: "todayButton"; visible: card.browsedAway; label: "Today"; card: card; onClicked: card.c.goToday() }
-                HeaderButton { objectName: "plusButton"; label: "+"; name: "New event"; card: card; square: true
+                HeaderButton { objectName: "plusButton"; label: String.fromCodePoint(0xf0415); name: "New event"; card: card; square: true
                     enabled: card.c.status && card.c.status.state !== "none"; onClicked: card.c.newEvent(card.c.state.day || null) }
             }
             // A failure with no sheet open (an event that could not be read, a change that failed after its sheet closed).
@@ -137,7 +137,6 @@ FocusScope {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 color: "#eaa3a4"
-                font.family: card.c.monoFont
                 font.pixelSize: card.px(Style.text.body)
             }
             // The reading views. Past the room the card has, they scroll; nothing else moves.

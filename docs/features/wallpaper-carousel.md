@@ -14,10 +14,9 @@ every monitor and [recolours the desktop](theming.md).
 | Ctrl+F or Search | Search filenames |
 | Enter / Down inside search | Return keyboard focus to the cards |
 | Escape or Close | Close; browsing alone never changes the wallpaper |
-| Super+Shift+W | Existing random wallpaper action |
+| Super+Shift+W | A random wallpaper, without opening the carousel |
 
-Pictures come from the folder set in Waypaper, `~/Pictures/Wallpapers` after a
-fresh install. Run `waypaper` for its own picker and to change the folder. A
-file with `%` in its name has to be renamed first.
+Pictures come from `~/Pictures/Wallpapers`. To use another folder, change
+Wallpaper folder in [Settings](settings-panel.md), on the Appearance page.
 
 [How it is built](../internals/wallpaper-carousel.md)

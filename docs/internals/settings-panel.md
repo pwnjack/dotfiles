@@ -13,7 +13,7 @@
 
 ## Colours
 
-Theme colours come from the shared palette loader at launch (`look.sh` replaces them while the panel is open, see [Desktop preview](#desktop-preview)), including `SETTINGS_ERROR` from `wal_role error` for alerts. The QML fallbacks match the loader's matugen surfaces, text, accent pair and error.
+Theme colours come from the shared `Theme` ([style](style.md#colours)), which follows the palette file, so the panel recolours with everything else. Panel background (`appearance.panel-background`, `options/panel-background`) is read by every panel the same way; nothing is restarted.
 
 A `theme-scheme`, `theme-contrast` or `theme-prefer` save or reset resolves `${XDG_CACHE_HOME:-~/.cache}/current_wallpaper` first, then runs `scripts/theming/generate-palette.sh <image>` with its default output directory and `scripts/theming/apply-wal.sh`. Only generation failure rolls the option back and regenerates the previous choice. Applying components is best effort: its failure keeps the new option and palette and the save succeeds, and the panel has no way to show a non-fatal message, so it swallows that. This bypasses `wall.sh` on purpose: its transition delay, unbounded lock wait and failure toast belong to wallpaper changes. The generator has its own bounded publication lock and a timeout for each matugen pass.
 
@@ -186,11 +186,11 @@ and the blur is the picture drawn a few pixels wide, then averaged back up on a
 second canvas, painted only when the wallpaper or the blur changes.
 
 `scripts/settings/look.sh` reads what these pages draw and nothing else reads
-it: the wallpapers and the one showing (`carousel-state.sh`), a preview of
-every palette style, and the palette in use. It runs beside the settings
+it: the wallpapers and the one showing (`carousel-state.sh`), and a preview of
+every palette style. It runs beside the settings
 backend, not through `panel-request.sh`, so it never holds the write lock; it
 runs when one of the pages is first shown, and after a write that changes the
-wallpaper or a `theme-*` option. Its `theme` replaces the colours the launcher
+wallpaper, its folder or a `theme-*` option. Its `theme` replaces the colours the launcher
 exported, so an open panel turns with the desktop. The previews come from
 `generate-palette.sh --previews`, which reads the image once for its source
 colour and asks matugen for each scheme from that: about 0.3 s for all nine, and
@@ -198,7 +198,9 @@ colour and asks matugen for each scheme from that: about 0.3 s for all nine, and
 
 A wallpaper tile sends `{"op": "wallpaper", "path": …}`, which runs
 `carousel-apply.sh`: one apply path, whoever asks. Browse… opens the carousel
-and closes the panel, because both take the whole screen.
+and closes the panel, because both take the whole screen. The Wallpaper folder
+row has a source of its own, `wallpaper`: it writes through
+`scripts/lib/wallpaper-ini.py`, which refuses a folder it cannot read.
 
 ## Default Apps
 
@@ -344,6 +346,22 @@ Traps:
 - **`arch-update-tray` was silently skipped:** its `TryExec` names a program that is
   not installed, so the generator drops it without a message. The page says "Not installed"
   and `doctor.sh`'s `check_autostart` warns about it.
+
+## Bluetooth
+
+`bluetooth.mjs` decides what the page says and what a press does,
+`BluetoothLink.qml` talks to BlueZ through Quickshell's own service, and
+`BluetoothView.qml` draws it. There is no `bluetoothctl` and no helper.
+
+- The link is loaded only while the page is shown, so leaving the page also stops
+  a search it started. A search stops by itself too.
+- BlueZ reports no error through the service. An attempt that was seen running and
+  ended without the result, or that never ends, is a failure, and the row says so.
+- Quickshell has no pairing agent. Headphones, mice and other devices that need no
+  code pair here; one that asks for a code needs the Bluetooth manager, which the
+  page offers. Waybar's Bluetooth icon still opens that manager.
+- Checked against `python-dbusmock`'s `bluez5` template on a private bus: no
+  adapter, pair, connect, disconnect, search, off and on, forget.
 
 ## Devices
 

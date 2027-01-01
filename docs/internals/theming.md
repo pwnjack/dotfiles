@@ -13,7 +13,7 @@ and the Neovim plugin name are retained for compatibility.
 The pipeline is wallpaper image → `scripts/theming/generate-palette.sh` →
 `wal/colors` and `wal/roles` → `scripts/theming/apply-wal.sh` → component
 outputs and reloads. `scripts/hyprland/wall.sh` runs it automatically after
-Waypaper or the wallpaper carousel changes the image. `install.sh` installs
+`carousel-apply.sh` changes the image. `install.sh` installs
 matugen and calls the same generator for the initial wallpaper.
 
 To generate from an image manually, then update the components:
@@ -51,9 +51,9 @@ previous roles if the second rename fails.
 fan-out, which keeps wallpaper runs serialised. It reads the current selection after taking the lock, so a queued
 request cannot restore an older wallpaper's palette. It generates into
 `~/.cache/wal/next` while awww's transition plays, then waits until
-`publish_delay_ns`: 60% of Waypaper's transition duration (the duration is
+`publish_delay_ns`: 60% of the wallpaper transition's duration (the duration is
 capped at ten seconds). Instant and step-driven transitions do not wait. `awww img` returns
-as the transition begins; Waypaper saves its config just afterwards, dating
+as the transition begins; `carousel-apply.sh` saves the choice just afterwards, dating
 the newest selection. `stat` and `awk` run under `LC_ALL=C` to keep decimal
 points stable in comma-decimal locales.
 
@@ -201,8 +201,8 @@ symlinked import against its own working directory and silently watches
 nothing. Shared GTK definitions expose semantic surfaces, selection pairs
 and errors for SwayNC. SwayNC restyles with `swaync-client -rs`;
 Rofi's `colors-rofi.rasi` is read on every launch, so it needs no reload.
-`quickshell/apply_wal_colors.sh` renders `search.json`, which the resident search
-bar and workspace overview watch; the cards read the palette when they start.
+`quickshell/apply_wal_colors.sh` renders `search.json`, which every Quickshell panel
+watches through `quickshell/style/Theme.qml` ([style](style.md#colours)).
 
 Four components are templated: **cava**, **Starship**, **Vesktop** and **Zen**.
 Edit their `<name>.in` files, never the rendered copy or its symlink. cava and
@@ -301,7 +301,7 @@ Users can still choose another theme.
 The base is clamped to a dark or light band. Foregrounds remain readable on
 the base and surface, and text on muted and highlight. Its accent comes from
 `primary`; destructive actions stay red. GTK4 CSS belongs to the GTK theme
-managed by nwg-look; `gtk-4.0/settings.ini` remains rendered machine state.
+picked in the settings panel; `gtk-4.0/settings.ini` remains rendered machine state.
 
 Strata hard-codes JetBrains Mono, so a fontconfig rule scoped to its
 `io.github.lgse.Strata` application ID maps that family to `options/font`.

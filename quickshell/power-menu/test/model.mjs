@@ -18,6 +18,13 @@ for (const act of ["logout", "reboot", "poweroff"]) {
     assert.equal(press(M.step(asked, { kind: "move", by: 1 })).run, act)
     assert.deepEqual(M.step(asked, { kind: "back" }), { ask: "", at: at(act) })
 }
+assert.equal(M.start(""), M.START)
+assert.equal(M.start("lock"), M.START, "only what has a question can open on it")
+assert.equal(M.question(M.start("logout")), "Log out now?")
+assert.equal(press(M.start("logout")).run, undefined, "and it opens on Cancel")
+for (const event of [{ kind: "back" }, { kind: "press" }])
+    assert.equal(M.step(M.start("logout"), event, "logout").close, true, "stepping back from the opening question closes")
+assert.equal(M.step({ ask: "reboot", at: 0 }, { kind: "back" }, "").close, undefined, "one asked from the choices goes back to them")
 assert.equal(M.step(M.START, { kind: "back" }).close, true)
 assert.equal(M.step(M.START, { kind: "move", by: -1 }).at, M.ACTIONS.length - 1, "the row wraps")
 assert.equal(M.step(M.START, { kind: "select", at: 99 }).at, M.ACTIONS.length - 1)

@@ -2,7 +2,7 @@
 #
 # Wallpaper Restore (run at Hyprland startup, after awww-daemon)
 # Re-applies the last wallpaper: a random one when options/randomwallpaper says
-# so, else waypaper's saved image, else the awww cache, else the current-wallpaper
+# so, else the saved image, else the awww cache, else the current-wallpaper
 # symlink. Each source is tried only when the one before it failed.
 #
 
@@ -18,13 +18,12 @@ done
 . "$(dirname "${BASH_SOURCE[0]}")/../lib/options.sh"
 
 # 0. Random wallpaper on startup (options/randomwallpaper = enabled)
-#    waypaper --random also runs its post_command (wall.sh), so palette colours follow
-if [ "$(option "$HOME/.config/options/randomwallpaper")" = enabled ] \
-    && command -v waypaper >/dev/null 2>&1; then
-    waypaper --random && exit 0
+#    carousel-apply.sh also runs wall.sh, so the palette follows
+if [ "$(option "$HOME/.config/options/randomwallpaper")" = enabled ]; then
+    "$(dirname "${BASH_SOURCE[0]}")/carousel-apply.sh" --random && exit 0
 fi
 
-# 1. Wallpaper saved by waypaper
+# 1. The saved wallpaper (scripts/lib/wallpaper-ini.py)
 wp=$(sed -n "/^wallpaper = /{s///;s|^~|$HOME|;p}" "$HOME/.config/waypaper/config.ini" 2>/dev/null)
 [ -f "$wp" ] && awww img "$wp" && exit 0
 

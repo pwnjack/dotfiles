@@ -17,14 +17,16 @@ ShellRoot {
     readonly property string configDir: Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"
     readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/ai-chat"
     readonly property string script: configDir + "/scripts/ai-chat/chat.mjs"
-    readonly property color background: Quickshell.env("AI_CHAT_BACKGROUND") || "#05090c"
-    readonly property color foreground: Quickshell.env("AI_CHAT_FOREGROUND") || "#cfddde"
-    readonly property color accent: Quickshell.env("AI_CHAT_ACCENT") || "#6097a1"
-    readonly property color accentInk: Quickshell.env("AI_CHAT_ON_ACCENT") || "#05090c"
-    readonly property color green: Quickshell.env("AI_CHAT_GREEN") || "#91d5ac"
-    readonly property color blue: Quickshell.env("AI_CHAT_BLUE") || "#98ccf9"
-    readonly property color yellow: Quickshell.env("AI_CHAT_YELLOW") || "#e0c56d"
-    readonly property string monoFont: Quickshell.env("AI_CHAT_FONT") || "monospace"
+    Theme { id: theme }
+    readonly property color background: theme.background
+    readonly property color surface: theme.surface
+    readonly property color foreground: theme.foreground
+    readonly property color accent: theme.accent
+    readonly property color accentInk: theme.accentInk
+    readonly property color green: theme.green
+    readonly property color blue: theme.blue
+    readonly property color yellow: theme.yellow
+    readonly property string monoFont: theme.mono
     readonly property string textFont: Quickshell.env("AI_CHAT_TEXT_FONT") || "sans-serif"
     // The sidebar belongs beside the bar and keeps its pixel sizes.
     readonly property real uiScale: 1

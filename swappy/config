@@ -2,7 +2,7 @@
 save_dir=$HOME/Pictures/Screenshots
 
 # The _annotated suffix is load-bearing, not decoration. This format used to
-# match hyprshot's exactly so annotated and plain shots would sort together --
+# match the plain shots' exactly so annotated and plain shots would sort together --
 # which made a just-saved file indistinguishable from any of the fifty others
 # in the folder. The timestamp still leads, so the chronological sort is kept.
 save_filename_format=Screenshot_%Y-%m-%d_%H:%M:%S_annotated.png

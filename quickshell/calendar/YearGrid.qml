@@ -16,11 +16,11 @@ ColumnLayout {
     Item {
         Layout.fillWidth: true
         implicitHeight: year.card.px(30)
-        IconButton { name: "Previous year"; card: year.card; glyph: "‹"; glyphSize: 18; x: Math.round(parent.width / 14 - width / 2)
+        IconButton { name: "Previous year"; card: year.card; glyph: String.fromCodePoint(0xf0141); x: Math.round(parent.width / 14 - width / 2)
             anchors.verticalCenter: parent.verticalCenter; onClicked: year.card.c.shiftYear(-1) }
         Text { anchors.centerIn: parent; text: year.card.c.viewYear
-            color: year.card.c.foreground; font.family: year.card.c.monoFont; font.pixelSize: year.card.px(Style.icon.inline); font.weight: Font.DemiBold }
-        IconButton { name: "Next year"; card: year.card; glyph: "›"; glyphSize: 18; x: Math.round(parent.width * 13 / 14 - width / 2)
+            color: year.card.c.foreground; font.pixelSize: year.card.px(Style.icon.inline); font.weight: Font.DemiBold }
+        IconButton { name: "Next year"; card: year.card; glyph: String.fromCodePoint(0xf0142); x: Math.round(parent.width * 13 / 14 - width / 2)
             anchors.verticalCenter: parent.verticalCenter; onClicked: year.card.c.shiftYear(1) }
     }
     GridLayout {
@@ -39,15 +39,15 @@ ColumnLayout {
                 Layout.fillWidth: true
                 implicitHeight: year.card.px(48)
                 radius: year.card.px(Style.radius.control)
-                color: current ? year.card.c.accent : Qt.rgba(year.card.c.foreground.r, year.card.c.foreground.g, year.card.c.foreground.b, hov.containsMouse ? 0.10 : 0.05)
+                color: current ? year.card.c.accent : Qt.rgba(year.card.c.foreground.r, year.card.c.foreground.g, year.card.c.foreground.b, hov.containsMouse ? Style.tone.hover : Style.tone.raised)
                 Column {
                     anchors.centerIn: parent
                     Text { anchors.horizontalCenter: parent.horizontalCenter
                         text: year.card.c.locale.standaloneMonthName(m.index, Locale.ShortFormat)
-                        color: m.current ? year.card.c.accentInk : year.card.c.foreground; font.family: year.card.c.monoFont; font.pixelSize: year.card.px(Style.text.body) }
+                        color: m.current ? year.card.c.accentInk : year.card.c.foreground; font.pixelSize: year.card.px(Style.text.body) }
                     Text { anchors.horizontalCenter: parent.horizontalCenter
                         text: year.counts.length ? (year.counts[m.index] || "·") : ""
-                        color: m.current ? year.card.c.accentInk : year.card.dim; font.family: year.card.c.monoFont; font.pixelSize: year.card.px(Style.text.small) }
+                        color: m.current ? year.card.c.accentInk : year.card.dim; font.pixelSize: year.card.px(Style.text.small) }
                 }
                 MouseArea { id: hov; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: year.card.c.pickMonth(m.index) }
             }

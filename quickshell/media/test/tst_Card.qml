@@ -40,9 +40,10 @@ Item {
     QtObject {
         id: controller
         property color background: "#05090c"
+        property color surface: "#05090c"
         property color foreground: "#cfddde"
         property color accent: "#6097a1"
-        property string monoFont: "monospace"
+        property color accentInk: "#05090c"
         property real uiScale: 1
         property bool opened: true
         property var player: null
@@ -250,7 +251,7 @@ Item {
             compare(list.count, 2);
             compare(findChild(list.itemAt(0), "chipLabel").text, "Spotify");
             compare(findChild(list.itemAt(1), "chipLabel").text, "Mozilla zen");
-            compare(String(findChild(list.itemAt(0), "chipLabel").color), String(card.accent), "the shown player's chip");
+            compare(String(findChild(list.itemAt(0), "chipLabel").color), String(card.accentInk), "the shown player's chip");
             mouseClick(list.itemAt(1));
             compare(controller.calls, ["show"]);
             compare(controller.shown, zen);
@@ -265,7 +266,7 @@ Item {
             compare(part("title").text, "A video");
             compare(part("chipList").itemAt(1), chip);
             verify(chip.activeFocus, "the next Tab starts from the chosen chip");
-            compare(String(findChild(chip, "chipLabel").color), String(card.accent), "and it is the marked one now");
+            compare(String(findChild(chip, "chipLabel").color), String(card.accentInk), "and it is the marked one now");
             compare(String(findChild(part("chipList").itemAt(0), "chipLabel").color), String(card.dim));
         }
         function test_chipsOutliveATick() {

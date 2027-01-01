@@ -4,7 +4,7 @@ How to use it: [power-menu.md](../features/power-menu.md).
 
 | Piece | Job |
 |---|---|
-| `scripts/hyprland/power-menu.sh` | Toggles the menu; opens `rofi/powermenu.sh` when Quickshell cannot |
+| `scripts/hyprland/power-menu.sh` | Toggles the menu, `logout` opens it on that question; opens `rofi/powermenu.sh` when Quickshell cannot |
 | `quickshell/power-menu/model.mjs` | Decides everything: the choices, the question, what a key or click does |
 | `quickshell/power-menu/PowerMenu.qml`, `Tile.qml` | Draw it and report keys and clicks |
 | `scripts/hyprland/session.sh` | The only thing that locks, sleeps, logs out, restarts or shuts down for either menu |
@@ -16,6 +16,8 @@ How to use it: [power-menu.md](../features/power-menu.md).
 - A question starts on Cancel, a held `Enter` counts once, and clicks are ignored
   for half a second after the question appears: a double click would otherwise
   answer it.
+- Cancel and `Esc` lead back to the choices only when the question came from them.
+  Opened on a question (`Super+Shift+Q`), the menu closes.
 - The tiles do not follow a pointer that is not moving, since the menu may open
   under one.
 - The action runs detached and the menu closes at once, without an animation

@@ -207,12 +207,11 @@ assert_json_field "$first" .class offline "the executed script reports offline w
 # The parent lingers so the child records it as $PPID before it disappears.
 bash -c 'NET_INTERVAL=0.1 bash "$1" > /dev/null & echo $!; sleep 0.3' _ "$TEST_DIR/network.sh" > "$TMP/pid"
 child=$(<"$TMP/pid")
+# It has exited once it is gone or a zombie: who reaps an orphan, and when, is
+# up to the machine (a container's init can take a second).
+exited() { local state=Z; read -r _ _ state _ < "/proc/$child/stat"; [ "$state" = Z ]; } 2>/dev/null
 alive=gone
-for _ in 1 2 3 4 5 6 7 8 9 10; do
-    kill -0 "$child" 2>/dev/null || break
-    sleep 0.1
-done
-kill -0 "$child" 2>/dev/null && { alive=running; kill "$child"; }
+WAIT_FOR_TRIES=40 wait_for exited || { alive=running; kill "$child"; }
 assert_eq "$alive" gone "the loop exits once its parent is gone, even with nothing to write"
 
 # The reader closes while this shell -- the parent -- lives on. Offline never

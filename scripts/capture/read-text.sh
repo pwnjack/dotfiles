@@ -4,7 +4,7 @@
 #
 # Usage: <PNG on stdin> | read-text.sh
 #
-# The last stage of `screenshot.sh region --text`, which pipes hyprshot's raw
+# The last stage of `screenshot.sh region --text`, which hands over the raw
 # capture here. Decoding goes in this order:
 #
 #   1. zbarimg: any QR code or barcode wins, and its payload is copied (one

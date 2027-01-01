@@ -67,7 +67,6 @@ Item {
             textFormat: Text.PlainText
             text: row.app.initials
             color: row.popover.dim
-            font.family: row.popover.monoFont
             font.pixelSize: row.popover.px(Style.text.small)
         }
     }
@@ -83,7 +82,6 @@ Item {
         textFormat: Text.PlainText
         text: row.app.name
         color: row.popover.foreground
-        font.family: row.popover.monoFont
         font.pixelSize: row.popover.px(Style.text.body)
     }
 
@@ -96,7 +94,7 @@ Item {
         height: routeRow.implicitHeight + row.popover.px(4)
         radius: row.popover.px(Style.radius.control)
         color: routeArea.containsMouse || menu.visible
-            ? Qt.rgba(row.popover.foreground.r, row.popover.foreground.g, row.popover.foreground.b, 0.08) : "transparent"
+            ? Qt.rgba(row.popover.foreground.r, row.popover.foreground.g, row.popover.foreground.b, Style.tone.raised) : "transparent"
         border.width: activeFocus ? 2 : 0
         border.color: row.popover.accent
         activeFocusOnTab: true
@@ -124,7 +122,6 @@ Item {
                     anchors.centerIn: parent
                     text: row.app.tag
                     color: row.popover.accent
-                    font.family: row.popover.monoFont
                     font.pixelSize: row.popover.px(Style.text.small)
                 }
             }
@@ -138,7 +135,6 @@ Item {
                 // A requested route shows until the stream follows it.
                 font.italic: row.app.pending
                 color: menu.visible ? row.popover.accent : row.popover.dim
-                font.family: row.popover.monoFont
                 font.pixelSize: row.popover.px(Style.text.small)
             }
             Text {
@@ -147,7 +143,7 @@ Item {
                 text: String.fromCodePoint(0xf0140)
                 Accessible.ignored: true
                 color: row.popover.dim
-                font.family: row.popover.iconFont
+                font.family: Style.iconFont
                 font.pixelSize: row.popover.px(Style.icon.small)
             }
         }
@@ -172,7 +168,7 @@ Item {
         Accessible.name: (row.app.muted ? "Unmute " : "Mute ") + row.app.name
         Accessible.onPressAction: if (enabled) row.controller.setMuted(row.app.key, !row.app.muted)
         color: muteArea.containsMouse ? row.popover.foreground : row.popover.dim
-        font.family: row.popover.iconFont
+        font.family: Style.iconFont
         font.pixelSize: row.popover.px(Style.icon.inline)
         MouseArea {
             id: muteArea
@@ -248,7 +244,7 @@ Item {
                     radius: row.popover.px(Style.radius.control)
                     color: checked ? Qt.rgba(row.popover.accent.r, row.popover.accent.g, row.popover.accent.b, 0.22)
                          : entryArea.containsMouse || activeFocus
-                            ? Qt.rgba(row.popover.foreground.r, row.popover.foreground.g, row.popover.foreground.b, 0.08)
+                            ? Qt.rgba(row.popover.foreground.r, row.popover.foreground.g, row.popover.foreground.b, Style.tone.raised)
                             : "transparent"
                     border.width: activeFocus ? 1 : 0
                     border.color: row.popover.accent
@@ -271,7 +267,6 @@ Item {
                         textFormat: Text.PlainText
                         text: entry.text
                         color: row.popover.foreground
-                        font.family: row.popover.monoFont
                         font.pixelSize: row.popover.px(Style.text.small)
                     }
                     MouseArea {

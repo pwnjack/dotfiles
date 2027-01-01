@@ -22,7 +22,6 @@ RowLayout {
         text: row.label
         Layout.fillWidth: true
         color: row.card.c.foreground
-        font.family: row.card.c.monoFont
         font.pixelSize: row.card.px(Style.text.body)
     }
     Row {

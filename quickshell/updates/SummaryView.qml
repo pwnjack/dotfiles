@@ -49,14 +49,14 @@ Column {
         visible: view.info.repo > 0
         Item {
             width: parent.width
-            height: view.card.px(32)
+            height: view.card.px(34)
             Accessible.role: Accessible.Button
             Accessible.name: disclosureLabel.text
             Accessible.onPressAction: if (enabled) view.controller.toggleList()
             Rectangle {
                 anchors.fill: parent
                 radius: view.card.px(Style.radius.control)
-                color: disclosure.containsMouse ? Qt.rgba(view.card.foreground.r, view.card.foreground.g, view.card.foreground.b, 0.07) : "transparent"
+                color: Qt.rgba(view.card.foreground.r, view.card.foreground.g, view.card.foreground.b, disclosure.containsMouse ? Style.tone.hover : Style.tone.raised)
             }
             Row {
                 anchors.left: parent.left
@@ -68,7 +68,7 @@ Column {
                     text: String.fromCodePoint(0xf0142)
                     Accessible.ignored: true
                     color: view.card.dim
-                    font.family: view.card.monoFont
+                    font.family: Style.iconFont
                     font.pixelSize: view.card.px(Style.icon.inline)
                     rotation: view.controller.expanded ? 90 : 0
                     Behavior on rotation { Glide {} }
@@ -79,7 +79,6 @@ Column {
                     anchors.verticalCenter: parent.verticalCenter
                     text: (view.controller.expanded ? "Hide" : "Show") + " packages"
                     color: view.card.foreground
-                    font.family: view.card.monoFont
                     font.pixelSize: view.card.px(Style.text.body)
                 }
             }
@@ -89,7 +88,6 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 text: view.info.repo
                 color: view.card.dim
-                font.family: view.card.monoFont
                 font.pixelSize: view.card.px(Style.text.body)
                 font.features: ({ "tnum": 1 })
             }
@@ -137,7 +135,6 @@ Column {
                             text: row.modelData.name
                             elide: Text.ElideRight
                             color: view.card.foreground
-                            font.family: view.card.monoFont
                             font.pixelSize: view.card.px(Style.text.small)
                         }
                         // The mockup's tag on a package that replaces the running kernel.
@@ -156,7 +153,6 @@ Column {
                                 anchors.centerIn: parent
                                 text: "restart"
                                 color: view.card.accent
-                                font.family: view.card.monoFont
                                 font.pixelSize: view.card.px(Style.text.small)
                                 font.letterSpacing: 0.6
                             }
@@ -170,7 +166,6 @@ Column {
                         textFormat: Text.StyledText
                         text: Model.versionMarkup(row.modelData.old, row.modelData.new, String(view.card.accent))
                         color: view.card.dim
-                        font.family: view.card.monoFont
                         font.pixelSize: view.card.px(Style.text.small)
                         font.features: ({ "tnum": 1 })
                     }
@@ -194,7 +189,6 @@ Column {
             elide: Text.ElideRight
             text: view.info.note
             color: view.card.dim
-            font.family: view.card.monoFont
             font.pixelSize: view.card.px(Style.text.body)
         }
         Text {
@@ -205,7 +199,6 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             text: "Update in terminal"
             color: view.card.accent
-            font.family: view.card.monoFont
             font.pixelSize: view.card.px(Style.text.body)
             font.underline: true
             Accessible.role: Accessible.Link
@@ -235,7 +228,7 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 text: String.fromCodePoint(0xf0150)   // clock-outline
                 color: view.card.dim
-                font.family: view.card.monoFont
+                font.family: Style.iconFont
                 font.pixelSize: view.card.px(Style.icon.small)
             }
             Text {
@@ -246,7 +239,6 @@ Column {
                 elide: Text.ElideRight
                 text: view.controller.planError ? "" : Model.checkedLine(view.controller.plan, view.controller.clock, view.controller.refreshing)
                 color: view.card.dim
-                font.family: view.card.monoFont
                 font.pixelSize: view.card.px(Style.text.small)
             }
         }

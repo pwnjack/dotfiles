@@ -17,9 +17,8 @@ FocusScope {
     readonly property color background: controller.background
     readonly property color foreground: controller.foreground
     readonly property color accent: controller.accent
+    readonly property color accentInk: controller.accentInk
     readonly property color dim: Qt.rgba(foreground.r, foreground.g, foreground.b, Style.tone.dim)
-    readonly property color hairline: Qt.rgba(foreground.r, foreground.g, foreground.b, Style.tone.line)
-    readonly property string monoFont: controller.monoFont
     readonly property var info: Model.view({ player: controller.player, position: controller.position })
     // Apart from `info`: the chips follow the players alone, so choosing one
     // leaves the focus on it.
@@ -42,7 +41,9 @@ FocusScope {
         id: press
         property int glyph
         property string name
-        property int size: card.px(34)
+        property int size: card.px(32)
+        // The one button a glance looks for: play or pause.
+        property bool main: false
         signal clicked()
         Accessible.role: Accessible.Button
         Accessible.name: name
@@ -51,9 +52,10 @@ FocusScope {
         height: size
         radius: card.px(Style.radius.control)
         opacity: enabled ? 1 : 0.35
-        color: Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, area.containsMouse ? 0.12 : 0.06)
+        color: main ? (area.containsMouse ? Qt.lighter(card.accent, 1.12) : card.accent)
+            : Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, area.containsMouse ? Style.tone.raised : 0)
         border.width: activeFocus ? 2 : 0
-        border.color: card.accent
+        border.color: main ? card.foreground : card.accent
         activeFocusOnTab: enabled
         Keys.onReturnPressed: clicked()
         Keys.onEnterPressed: clicked()
@@ -61,9 +63,9 @@ FocusScope {
             anchors.centerIn: parent
             text: String.fromCodePoint(press.glyph)
             Accessible.ignored: true
-            color: card.foreground
-            font.family: card.monoFont
-            font.pixelSize: Math.round(press.size * 0.5)
+            color: press.main ? card.accentInk : card.foreground
+            font.family: Style.iconFont
+            font.pixelSize: card.px(Style.icon.large)
         }
         MouseArea {
             id: area
@@ -79,7 +81,7 @@ FocusScope {
         width: parent.width
         height: content.implicitHeight + card.px(36)
         radius: card.px(Style.radius.panel)
-        color: Qt.rgba(card.background.r, card.background.g, card.background.b, 0.68)
+        color: card.controller.surface
         border.width: 1
         border.color: Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, Style.tone.outline)
         clip: true
@@ -106,7 +108,7 @@ FocusScope {
                         anchors.fill: parent
                         visible: !shown.visible
                         radius: card.px(Style.radius.control)
-                        color: Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, 0.06)
+                        color: Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, Style.tone.raised)
                         Text {
                             objectName: "placeholder"
                             anchors.centerIn: parent
@@ -114,7 +116,7 @@ FocusScope {
                             text: String.fromCodePoint(0xf075a)
                             Accessible.ignored: true
                             color: card.dim
-                            font.family: card.monoFont
+                            font.family: Style.iconFont
                             font.pixelSize: card.px(Style.icon.hero)
                         }
                     }
@@ -162,7 +164,6 @@ FocusScope {
                         text: card.info.title
                         textFormat: Text.PlainText
                         color: card.foreground
-                        font.family: card.monoFont
                         font.pixelSize: card.px(Style.text.title)
                         font.weight: Font.DemiBold
                         wrapMode: Text.Wrap
@@ -176,7 +177,6 @@ FocusScope {
                         text: card.info.artist
                         textFormat: Text.PlainText
                         color: card.dim
-                        font.family: card.monoFont
                         font.pixelSize: card.px(Style.text.body)
                         elide: Text.ElideRight
                     }
@@ -187,7 +187,6 @@ FocusScope {
                         text: card.info.album
                         textFormat: Text.PlainText
                         color: card.dim
-                        font.family: card.monoFont
                         font.pixelSize: card.px(Style.text.small)
                         elide: Text.ElideRight
                     }
@@ -222,8 +221,8 @@ FocusScope {
                     anchors.verticalCenter: parent.verticalCenter
                     text: seekRow.held >= 0 ? Model.time(Model.seek(seekRow.held, card.info.seconds)) : card.info.elapsed
                     color: card.dim
-                    font.family: card.monoFont
                     font.pixelSize: card.px(Style.text.small)
+                    font.features: ({ "tnum": 1 })
                 }
                 Text {
                     id: total
@@ -232,8 +231,8 @@ FocusScope {
                     anchors.verticalCenter: parent.verticalCenter
                     text: card.info.length
                     color: card.dim
-                    font.family: card.monoFont
                     font.pixelSize: card.px(Style.text.small)
+                    font.features: ({ "tnum": 1 })
                 }
                 Rectangle {
                     id: track
@@ -242,7 +241,7 @@ FocusScope {
                     anchors.right: total.left
                     anchors.rightMargin: card.px(10)
                     anchors.verticalCenter: parent.verticalCenter
-                    height: card.px(4)
+                    height: card.px(6)
                     radius: height / 2
                     color: Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, 0.16)
                     Rectangle {
@@ -255,7 +254,7 @@ FocusScope {
                     Rectangle {
                         objectName: "thumb"
                         visible: card.info.seekable
-                        width: card.px(10)
+                        width: card.px(14)
                         height: width
                         radius: width / 2
                         x: parent.width * seekRow.at - width / 2
@@ -294,7 +293,8 @@ FocusScope {
                 }
                 Press {
                     objectName: "toggle"
-                    size: card.px(42)
+                    size: card.px(40)
+                    main: true
                     glyph: card.info.playing ? 0xf03e4 : 0xf040a
                     name: card.info.playing ? "Pause" : "Play"
                     enabled: card.info.canToggle
@@ -310,12 +310,6 @@ FocusScope {
                 }
             }
 
-            Rectangle {
-                width: parent.width
-                height: 1
-                color: card.hairline
-                visible: chipRow.visible
-            }
             // One chip per player; the one shown is in the accent colour.
             Flow {
                 id: chipRow
@@ -334,8 +328,8 @@ FocusScope {
                         width: Math.min(chipRow.width, label.implicitWidth + card.px(20))
                         height: card.px(26)
                         radius: card.px(Style.radius.control)
-                        color: chip.current ? Qt.rgba(card.accent.r, card.accent.g, card.accent.b, 0.22)
-                            : Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, hover.containsMouse ? 0.12 : 0.06)
+                        color: chip.current ? card.accent
+                            : Qt.rgba(card.foreground.r, card.foreground.g, card.foreground.b, hover.containsMouse ? Style.tone.hover : Style.tone.raised)
                         border.width: activeFocus ? 2 : 0
                         border.color: card.accent
                         activeFocusOnTab: true
@@ -355,8 +349,7 @@ FocusScope {
                             Accessible.ignored: true
                             textFormat: Text.PlainText
                             elide: Text.ElideRight
-                            color: chip.current ? card.accent : card.dim
-                            font.family: card.monoFont
+                            color: chip.current ? card.accentInk : card.dim
                             font.pixelSize: card.px(Style.text.small)
                         }
                         MouseArea {
