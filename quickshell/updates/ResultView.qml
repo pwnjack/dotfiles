@@ -39,7 +39,6 @@ Item {
             check: view.kind === "done"
             glyph: view.kind === "restart" ? 0xf0709 : 0xf0026
             tint: view.result && view.result.tone === "warn" ? view.card.warn : view.card.accent
-            badgeAlpha: view.kind === "done" ? 0.26 : view.result && view.result.tone === "warn" ? 0.18 : 0.22
             title: view.result ? view.result.title : ""
             subtitle: view.result ? view.result.subtitle : ""
         }
@@ -62,7 +61,6 @@ Item {
                 text: view.result ? view.result.reason : ""
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                 color: view.card.foreground
-                font.family: view.card.monoFont
                 font.pixelSize: view.card.px(Style.text.small)
                 lineHeight: 1.2
             }

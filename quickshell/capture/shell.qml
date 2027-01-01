@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
+import "style"
 import "model.mjs" as Model
 
 // The capture strip (docs/internals/capture-bar.md).
@@ -20,12 +21,13 @@ ShellRoot {
         screenshot: configDir + "/scripts/hyprland/screenshot.sh",
         record: configDir + "/scripts/capture/record.sh"
     })
-    readonly property color background: Quickshell.env("CAPTURE_BACKGROUND") || "#05090c"
-    readonly property color foreground: Quickshell.env("CAPTURE_FOREGROUND") || "#cfddde"
-    readonly property color accent: Quickshell.env("CAPTURE_ACCENT") || "#6097a1"
+    Theme { id: theme }
+    readonly property color background: theme.background
+    readonly property color surface: theme.surface
+    readonly property color foreground: theme.foreground
+    readonly property color accent: theme.accent
     // Text on the accent. Not "onAccent": QML reads on<Name> as a change handler.
-    readonly property color accentInk: Quickshell.env("CAPTURE_ON_ACCENT") || "#05090c"
-    readonly property string monoFont: Quickshell.env("CAPTURE_FONT") || "monospace"
+    readonly property color accentInk: theme.accentInk
     // Always 1: the strip keeps the bar's own pixel sizes.
     readonly property real uiScale: 1
 

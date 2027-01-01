@@ -27,9 +27,9 @@ ColumnLayout {
         Layout.fillWidth: true
         card: dv.card
         text: dv.card.c.locale.toString(dv.dayDate, "dddd d MMMM")
-        glyph: "×"
+        glyph: String.fromCodePoint(0xf0156)
         buttonName: "Close day"
-        glyphSize: 20
+        glyphSize: Style.icon.row
         onClicked: dv.card.c.closeDay()
     }
     // A day with only all-day events (or none) has nothing to draw on the strip.
@@ -42,7 +42,7 @@ ColumnLayout {
     }
     Text { visible: !dv.events.length; text: "Nothing on this day"; color: dv.card.dim
         Layout.leftMargin: dv.card.px(12); Layout.topMargin: dv.card.px(2)
-        font.family: dv.card.c.monoFont; font.pixelSize: dv.card.px(Style.text.body) }
+        font.pixelSize: dv.card.px(Style.text.body) }
     Rectangle {
         objectName: "newOnDayButton"
         visible: dv.canAdd
@@ -57,7 +57,7 @@ ColumnLayout {
         Accessible.onPressAction: if (enabled) dv.card.c.newEvent(dv.day)
         Text { id: newOnDay; objectName: "newOnDay"; x: dv.card.px(12); anchors.verticalCenter: parent.verticalCenter
             text: "+ New event on " + dv.card.c.locale.toString(dv.dayDate, "ddd d")
-            color: dv.card.c.accent; font.family: dv.card.c.monoFont; font.pixelSize: dv.card.px(Style.text.body) }
+            color: dv.card.c.accent; font.pixelSize: dv.card.px(Style.text.body) }
         MouseArea { id: newHover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: dv.card.c.newEvent(dv.day) }
     }
 }

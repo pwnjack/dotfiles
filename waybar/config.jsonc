@@ -394,6 +394,6 @@
   "custom/power": {
     "format": "󰐥",
     "tooltip-format": "Power Menu",
-    "on-click": "~/.config/rofi/powermenu.sh",
+    "on-click": "~/.config/scripts/hyprland/power-menu.sh",
   },
 }

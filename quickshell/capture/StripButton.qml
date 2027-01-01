@@ -15,16 +15,15 @@ Rectangle {
     // Targets and toggles are checkable; the close button (no label) is not.
     property bool checkable: label !== ""
     property int baseWidth: 56
+    readonly property color ink: on ? strip.accentInk : strip.foreground
     signal clicked()
 
     width: strip.px(baseWidth)
     height: strip.px(62)
     radius: strip.px(Style.radius.control)
-    color: on ? Qt.rgba(strip.accent.r, strip.accent.g, strip.accent.b, 0.22)
-        : mouse.containsMouse ? Qt.rgba(strip.foreground.r, strip.foreground.g, strip.foreground.b, 0.08)
+    color: on ? strip.accent
+        : mouse.containsMouse ? Qt.rgba(strip.foreground.r, strip.foreground.g, strip.foreground.b, Style.tone.raised)
         : "transparent"
-    border.width: 1
-    border.color: on ? Qt.rgba(strip.accent.r, strip.accent.g, strip.accent.b, 0.7) : "transparent"
     Behavior on color { Tint {} }
     Accessible.role: Accessible.Button
     Accessible.name: label || tip
@@ -39,8 +38,8 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             text: String.fromCodePoint(button.glyph)
             Accessible.ignored: true
-            color: button.strip.foreground
-            font.family: button.strip.monoFont
+            color: button.ink
+            font.family: Style.iconFont
             font.pixelSize: button.strip.px(button.label ? Style.icon.large : Style.icon.row)
         }
         Text {
@@ -51,9 +50,7 @@ Rectangle {
             elide: Text.ElideRight
             text: button.label
             Accessible.ignored: true
-            color: button.strip.foreground
-            opacity: 0.85
-            font.family: button.strip.monoFont
+            color: button.ink
             font.pixelSize: button.strip.px(Style.text.small)
         }
     }

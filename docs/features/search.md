@@ -32,7 +32,8 @@ over the internet, at most once a day.
 - **Files** skips hidden files and whatever a `.gitignore` leaves out. With
   nothing typed it lists what changed in the last two weeks.
 - **Clear clipboard history** is the last row of Clipboard and asks twice.
-- Shutting down, restarting and logging out go through **Power menu**, which
+- Shutting down, restarting and logging out go through the
+  [**Power menu**](power-menu.md), which
   asks first. "Reboot" finds it too.
 - If the bar cannot start, the same shortcuts open the older Rofi menus.
 

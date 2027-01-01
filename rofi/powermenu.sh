@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Power Menu
+# Power Menu, when the Quickshell one cannot open (power-menu.sh)
 # Lock, suspend, logout, reboot and shutdown. Logout, reboot and shutdown ask
 # for confirmation, and the confirmation starts on No, so a double Enter is
 # never destructive.
@@ -43,36 +43,11 @@ chosen=$({
     -mesg $'\U000F0954'" Uptime: $(uptime -p | sed 's/up //')" \
     -theme "$theme")
 
-# Lock goes through lock.sh, the one lock path (it locks at once, a running
-# recording is saved by a detached stop, and it never starts a second
-# lock screen); suspend goes through hypridle,
-# whose before_sleep_cmd locks the session the same way.
-
-# hypridle is what locks before sleep, so when it is not running (it
-# crashed too often, or was stopped) the machine would wake up unlocked: lock here
-# first, then give the lock screen a moment to cover it. A missing one
-# never stops the suspend.
-suspend() {
-    if ! pgrep -xu "$(id -u)" hypridle >/dev/null; then
-        setsid -f "$HOME/.config/scripts/hyprland/lock.sh" --at-once </dev/null >/dev/null 2>&1
-        for _ in {1..20}; do
-            "$HOME/.config/scripts/hyprland/lock.sh" --status && break
-            sleep 0.1
-        done
-        sleep 0.5
-    fi
-    systemctl suspend
-}
-
-# Log out, reboot and shut down end the session, and systemd would only SIGTERM
-# a running recorder, which may lose the clip: save it first, bounded so a stuck
-# recorder cannot hold the menu.
-stop_recording() { timeout -k 1 12 "$HOME/.config/scripts/capture/record.sh" stop; }
-
+session="$HOME/.config/scripts/hyprland/session.sh"
 case "$chosen" in
-    0) "$HOME/.config/scripts/hyprland/lock.sh" ;;
-    1) suspend ;;
-    2) confirmed "Log out of Hyprland?" && { stop_recording; hyprctl dispatch 'hl.dsp.exit()'; } ;;
-    3) confirmed "Reboot now?" && { stop_recording; systemctl reboot; } ;;
-    4) confirmed "Shut down now?" && { stop_recording; systemctl poweroff; } ;;
+    0) "$session" lock ;;
+    1) "$session" suspend ;;
+    2) confirmed "Log out of Hyprland?" && "$session" logout ;;
+    3) confirmed "Reboot now?" && "$session" reboot ;;
+    4) confirmed "Shut down now?" && "$session" poweroff ;;
 esac

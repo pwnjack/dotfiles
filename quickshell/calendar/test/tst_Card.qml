@@ -9,9 +9,10 @@ Item {
     width: 1600; height: 900
     QtObject {
         id: controller
-        property color background: "#05090c"; property color foreground: "#cfddde"
+        property color background: "#05090c"
+        property color surface: "#05090c"; property color foreground: "#cfddde"
         property color accent: "#6097a1"; property color accentInk: "#05090c"
-        property string monoFont: "monospace"; property real uiScale: 1
+        property real uiScale: 1
         property bool barAtBottom: false
         property string clock: "24h"
         property var locale: Qt.locale("it_IT")
@@ -1373,7 +1374,7 @@ Item {
                 // Inside the sheet, right-aligned with its pill, and clear of it.
                 const top = menu.mapToItem(card, 0, 0).y, bottom = top + menu.height, right = menu.mapToItem(card, menu.width, 0).x;
                 verify(top >= 0 && bottom <= card.height, pair[1] + " runs off the card: " + top + "–" + bottom);
-                compare(Math.round(right), Math.round(pill.mapToItem(card, pill.width, 0).x));
+                verify(Math.abs(right - pill.mapToItem(card, pill.width, 0).x) < 1);
                 verify(bottom <= pillY || top >= pillY + pill.height, pair[1] + " covers its pill");
                 keyClick(Qt.Key_Escape);
                 tryVerify(() => !menu.visible, 500);

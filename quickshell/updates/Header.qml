@@ -10,8 +10,6 @@ Row {
     property bool check: false
     property bool busy: false
     property color tint: card.accent
-    // The mockup's badge fill: 22% normally, 26% for done, 18% for amber.
-    property real badgeAlpha: 0.22
     property string title
     property string subtitle
     spacing: card.px(12)
@@ -22,7 +20,7 @@ Row {
         height: width
         radius: header.card.px(Style.radius.group)
         anchors.verticalCenter: parent.verticalCenter
-        color: Qt.rgba(header.tint.r, header.tint.g, header.tint.b, header.badgeAlpha)
+        color: Qt.rgba(header.card.foreground.r, header.card.foreground.g, header.card.foreground.b, Style.tone.raised)
         Text {
             anchors.centerIn: parent
             visible: !header.check
@@ -30,7 +28,7 @@ Row {
             Behavior on opacity { Fade {} }
             text: String.fromCodePoint(header.glyph)
             color: header.tint
-            font.family: header.card.monoFont
+            font.family: Style.iconFont
             font.pixelSize: header.card.px(Style.icon.large)
         }
         Canvas {
@@ -112,7 +110,6 @@ Row {
             textFormat: Text.PlainText
             text: header.title
             color: header.card.foreground
-            font.family: header.card.monoFont
             font.pixelSize: header.card.px(Style.text.title)
             font.weight: Font.DemiBold
             wrapMode: Text.Wrap
@@ -122,7 +119,6 @@ Row {
             textFormat: Text.PlainText
             text: header.subtitle
             color: header.card.dim
-            font.family: header.card.monoFont
             font.pixelSize: header.card.px(Style.text.body)
             lineHeight: 1.15
             wrapMode: Text.Wrap

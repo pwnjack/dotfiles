@@ -6,14 +6,14 @@ const catalog = JSON.parse(fs.readFileSync(new URL('../catalog.json', import.met
 assert.deepEqual(pages.validateCatalog(catalog), [])
 // Appearance leads: it is the page the panel opens on, so the panel opens at the top of the list.
 assert.deepEqual(catalog.categories.map(c => c.id), ['appearance', 'bar', 'windows', 'animations', 'notifications',
-    'network', 'devices', 'monitors', 'sound', 'power', 'input', 'accessibility', 'region', 'calendar', 'startup', 'apps', 'about'])
+    'network', 'bluetooth', 'devices', 'monitors', 'sound', 'power', 'input', 'accessibility', 'region', 'calendar', 'startup', 'apps', 'about'])
 // Row ids are API: requests, live tags and saved overrides name them. A re-home never renames one.
 assert.deepEqual(catalog.rows.map(row => row.id).sort(), ["a11y.text-scale", "a11y.zoom", "anim.border", "anim.fade",
     "anim.master", "anim.windows", "anim.windowsIn", "anim.windowsMove", "anim.windowsOut", "anim.workspaces",
     "appearance.blur", "appearance.blur-passes", "appearance.blur-size", "appearance.border", "appearance.color-scheme",
     "appearance.cursor-size", "appearance.cursor-theme", "appearance.desktop-clock", "appearance.desktop-clock-font", "appearance.font", "appearance.font-gtk", "appearance.gaps-in",
     "appearance.gaps-out", "appearance.gtk-theme", "appearance.icon-theme", "appearance.kvantum",
-    "appearance.opacity-active", "appearance.opacity-inactive", "appearance.rounding", "appearance.shadows",
+    "appearance.opacity-active", "appearance.opacity-inactive", "appearance.panel-background", "appearance.rounding", "appearance.shadows",
     "appearance.theme-contrast", "appearance.theme-prefer", "appearance.theme-scheme", "appearance.wallpaper-folder",
     "apps.aurhelper", "apps.browser", "apps.codeeditor", "apps.editor", "apps.filemanager", "apps.launcher",
     "apps.terminal", "bar.agenda", "bar.border", "bar.clock-seconds", "bar.cpu", "bar.disk", "bar.gpu", "bar.memory", "bar.network",

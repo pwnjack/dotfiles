@@ -25,7 +25,7 @@ return function(apps)
     -- ## Window Management
     hl.bind("SUPER + Q", hl.dsp.window.close()) -- Close window
     hl.bind("SUPER + W", hl.dsp.window.close()) -- Close window
-    hl.bind("SUPER + SHIFT + Q", hl.dsp.exit()) -- Exit Hyprland
+    hl.bind("SUPER + SHIFT + Q", hl.dsp.exec_cmd("~/.config/scripts/hyprland/power-menu.sh logout")) -- Log out (asks first)
     hl.bind("SUPER + V", hl.dsp.window.float()) -- Toggle floating
     hl.bind("SUPER + F", hl.dsp.window.fullscreen()) -- Toggle fullscreen
     hl.bind("SUPER + SHIFT + F", hl.dsp.window.fullscreen({ mode = "maximized" })) -- Fullscreen without gaps
@@ -36,7 +36,7 @@ return function(apps)
 
     -- ## Search & Menus
     hl.bind("SUPER + SPACE", hl.dsp.exec_cmd("~/.config/scripts/hyprland/search-bar.sh")) -- Search bar
-    hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("~/.config/rofi/powermenu.sh")) -- Power menu
+    hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("~/.config/scripts/hyprland/power-menu.sh")) -- Power menu
     hl.bind("SUPER + C", hl.dsp.exec_cmd("~/.config/scripts/hyprland/search-bar.sh clipboard")) -- Clipboard history
     hl.bind("SUPER + SHIFT + C", hl.dsp.exec_cmd("~/.config/scripts/hyprland/colorpicker.sh")) -- Colour picker (copies hex)
     hl.bind("SUPER + period", hl.dsp.exec_cmd("~/.config/scripts/hyprland/search-bar.sh emoji")) -- Emoji picker

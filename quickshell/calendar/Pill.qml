@@ -16,7 +16,7 @@ Rectangle {
     implicitHeight: card.px(30)
     radius: card.px(Style.radius.control)
     color: active ? Qt.rgba(card.c.accent.r, card.c.accent.g, card.c.accent.b, 0.30)
-                  : Qt.rgba(card.c.foreground.r, card.c.foreground.g, card.c.foreground.b, hov.containsMouse ? 0.14 : 0.09)
+                  : Qt.rgba(card.c.foreground.r, card.c.foreground.g, card.c.foreground.b, hov.containsMouse ? Style.tone.hover : Style.tone.raised)
     border.width: active ? 1 : 0
     border.color: card.c.accent
     activeFocusOnTab: true
@@ -36,7 +36,6 @@ Rectangle {
         text: pill.text
         font.strikeout: pill.strikeout
         color: pill.strikeout ? "#e0787a" : pill.card.c.foreground
-        font.family: pill.card.c.monoFont
         font.pixelSize: pill.card.px(Style.text.body)
     }
     MouseArea {

@@ -12,11 +12,11 @@ Item {
     QtObject {
         id: controller
         property color background: "#05090c"
+        property color surface: "#05090c"
         property color foreground: "#cfddde"
         property color accent: "#6097a1"
         property color accentInk: "#05090c"
         // The font the strip ships with (the launcher passes options/font).
-        property string monoFont: "FiraCode Nerd Font"
         property real uiScale: 1
         property var state: Model.initialState({}, "screenshot")
         property var status: Model.parseStatus("")

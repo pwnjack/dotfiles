@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
+import "style"
 import "deviceRead.mjs" as DeviceRead
 import "calendar.mjs" as CalendarRead
 
@@ -29,6 +30,21 @@ ShellRoot {
     property var network: null
     property var startup: null
     property var about: null
+    // Bluetooth page: BluetoothLink.qml follows BlueZ while the page is on screen; nothing otherwise.
+    readonly property var bluetooth: bluetoothLink.item ? bluetoothLink.item.state : null
+    Loader {
+        id: bluetoothLink
+        active: root.opened && !root.closing && root.category === "bluetooth" && !root.query.trim()
+        source: "BluetoothLink.qml"
+    }
+    function bluetoothDo(what, value) {
+        const link = bluetoothLink.item;
+        if (!link) return;
+        if (what === "power") link.setOn(value);
+        else if (what === "search") link.search(value);
+        else if (what === "act") link.act(value);
+        else if (what === "forget") link.forget(value);
+    }
     // Devices page: devices.sh every 10 s while the page is on screen; nothing otherwise.
     property var devices: null
     // Calendar page: calendarStatus every 5 s while the page is on screen; nothing otherwise.
@@ -37,7 +53,7 @@ ShellRoot {
     property var sound: null
     // The last failed soundDevices read, shown on the Sound page with a Retry; cleared by the next good read.
     property string soundError: ""
-    // Wallpapers, palette previews and the palette in use (look.sh): read when a page that
+    // Wallpapers and palette previews (look.sh): read when a page that
     // draws them is shown, and after a write that changes them.
     property var look: null
     // Set by a write that changes any of it; a slider's write does not read pictures again.
@@ -123,11 +139,13 @@ ShellRoot {
     property int readyMs: -1
     // The palette the launcher exported, then the one look.sh reads after a change, so the
     // open panel turns with the desktop.
-    readonly property color background: look?.theme?.background || Quickshell.env("SETTINGS_BACKGROUND") || "#0e1416"
-    readonly property color foreground: look?.theme?.foreground || Quickshell.env("SETTINGS_FOREGROUND") || "#dee3e5"
-    readonly property color accent: look?.theme?.accent || Quickshell.env("SETTINGS_ACCENT") || "#82d3e1"
-    readonly property color accentText: look?.theme?.accentText || Quickshell.env("SETTINGS_ON_ACCENT") || "#00363d"
-    readonly property color errorColor: look?.theme?.error || Quickshell.env("SETTINGS_ERROR") || "#ffb4ab"
+    Theme { id: theme }
+    readonly property color background: theme.background
+    readonly property color surface: theme.surface
+    readonly property color foreground: theme.foreground
+    readonly property color accent: theme.accent
+    readonly property color accentText: theme.accentInk
+    readonly property color errorColor: theme.error
     readonly property var visibleRows: {
         const words = query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
         return catalog.rows.filter(row => {
@@ -387,7 +405,7 @@ ShellRoot {
             // One overtaken by a write is stale, and the drain reads again.
             if (!again && !root.busy) {
                 try { if (code === 0) root.look = JSON.parse(reply); } catch (error) { console.warn("Look not read: " + error); }
-                if (!root.look) root.look = { wallpapers: [], current: { path: "", url: "" }, palettes: {}, theme: null, error: "Could not read the wallpapers." };
+                if (!root.look) root.look = { wallpapers: [], current: { path: "", url: "" }, palettes: {}, error: "Could not read the wallpapers." };
             }
             reply = "";
             if (again) root.readLook();

@@ -1073,6 +1073,7 @@ export async function dispatch(request) {
         if (request.id === "wallpapers") { detached(["bash", configDir + "/scripts/hyprland/wallpaper-carousel.sh"]); return {} }
         if (request.id === "protonApp") { detached(["protonvpn-app"]); return {} }
         if (request.id === "networkEditor") { detached(["nm-connection-editor"]); return {} }
+        if (request.id === "bluetoothManager") { detached(["blueman-manager"]); return {} }
         const scripts = { waybar: "/scripts/waybar/waybar.sh", update: "/scripts/settings/update.sh" }
         if (!Object.hasOwn(scripts, request.id)) throw new Error("Unknown action")
         const path = configDir + scripts[request.id]

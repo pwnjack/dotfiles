@@ -14,6 +14,5 @@ if qs_ipc toggle >/dev/null 2>&1; then exit 0; fi
 MEDIA_PLAYER=$(media_player) || true
 [[ -n $MEDIA_PLAYER ]] || exit 0
 export MEDIA_PLAYER
-qs_theme MEDIA
 qs_anchor MEDIA
 qs_start

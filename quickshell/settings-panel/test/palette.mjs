@@ -12,32 +12,30 @@ const slots = palette.match(/_WAL_FALLBACK=\(([\s\S]*?)\n\)/)[1].match(/#[0-9a-f
 const roles = Object.fromEntries([...palette.match(/_ROLE_FALLBACK=\(([\s\S]*?)\n\)/)[1]
     .matchAll(/([a-z0-9_]+)=(#[0-9a-f]{6})/g)].map(match => [match[1], match[2]]))
 assert.equal(slots[7], roles.on_surface)
-const shell = source('../shell.qml')
+const theme = source('../../style/Theme.qml')
 for (const [setting, name, colour] of [
-    ['BACKGROUND', 'slot 0', slots[0]], ['FOREGROUND', 'on_surface', roles.on_surface],
-    ['ACCENT', 'primary', roles.primary], ['ON_ACCENT', 'on_primary', roles.on_primary],
-    ['ERROR', 'error', roles.error],
+    ['background', 'slot 0', slots[0]], ['foreground', 'on_surface', roles.on_surface],
+    ['accent', 'primary', roles.primary], ['onAccent', 'on_primary', roles.on_primary],
+    ['error', 'error', roles.error], ['green', 'slot 2', slots[2]], ['yellow', 'slot 3', slots[3]], ['blue', 'slot 4', slots[4]],
 ]) {
-    const fallback = shell.match(new RegExp(`Quickshell\\.env\\("SETTINGS_${setting}"\\)\\s*\\|\\|\\s*"(#[0-9a-f]{6})"`))
-    assert.ok(fallback, `SETTINGS_${setting} has an explicit fallback`)
-    assert.equal(fallback[1], colour, `SETTINGS_${setting} matches ${name}`)
+    const fallback = theme.match(new RegExp(`palette\\.${setting} \\|\\| "(#[0-9a-f]{6})"`))
+    assert.ok(fallback, `${setting} has a fallback`)
+    assert.equal(fallback[1], colour, `${setting} falls back to ${name}`)
 }
 const viewError = source('../SettingsView.qml').match(/readonly property color warn:\s*controller\.errorColor\s*\|\|\s*"(#[0-9a-f]{6})"/)
 assert.ok(viewError, 'alerts use the supplied semantic error colour with a fallback')
 assert.equal(viewError[1], roles.error)
-const launcher = source('../../../scripts/hyprland/settings-panel.sh')
-assert.match(launcher, /^qs_theme SETTINGS(?: \w+)* error\b/m)
-// The shared launcher helper does the lookup and export: run it on a cache
-// whose error role differs from the fallback.
-const cache = fs.mkdtempSync(path.join(os.tmpdir(), 'settings-palette-'))
+// What is rendered is what Theme.qml reads.
+const cache = fs.mkdtempSync(path.join(os.tmpdir(), 'panel-palette-'))
 try {
     fs.mkdirSync(path.join(cache, 'wal'))
     fs.writeFileSync(path.join(cache, 'wal', 'roles'), 'error=#123456\n')
-    const helper = fileURLToPath(new URL('../../../scripts/lib/qs-launch.sh', import.meta.url))
-    const exported = execFileSync('bash', ['-c', 'set -euo pipefail; source "$1"; qs_theme SETTINGS error; printf %s "$SETTINGS_ERROR"', 'settings-panel.sh', helper],
-        { env: { ...process.env, XDG_CACHE_HOME: cache, XDG_CONFIG_HOME: fileURLToPath(new URL('../../..', import.meta.url)) }, encoding: 'utf8' })
-    assert.equal(exported, '#123456', 'qs_theme exports the cached error role as SETTINGS_ERROR')
+    execFileSync('bash', [fileURLToPath(new URL('../../apply_wal_colors.sh', import.meta.url))],
+        { env: { ...process.env, XDG_CACHE_HOME: cache, XDG_CONFIG_HOME: fileURLToPath(new URL('../../..', import.meta.url)) } })
+    const rendered = JSON.parse(fs.readFileSync(path.join(cache, 'wal', 'search.json'), 'utf8'))
+    assert.equal(rendered.error, '#123456', 'the error role is rendered')
+    for (const [, name] of theme.matchAll(/palette\.(\w+) \|\|/g)) assert.match(rendered[name], /^#[0-9a-f]{6}$/, `${name} is rendered`)
 } finally {
     fs.rmSync(cache, { recursive: true, force: true })
 }
-console.log('ok: panel fallbacks match matugen slots and roles; launcher exports the semantic error colour')
+console.log('ok: panel fallbacks match matugen slots and roles; every colour a panel reads is rendered')

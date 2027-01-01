@@ -19,6 +19,5 @@ if [ "$mode" = record ] && "$record" status >/dev/null 2>&1; then
 fi
 qs_launch capture capture Capture 'the capture bar'
 if qs_ipc toggle "$mode" >/dev/null 2>&1; then exit 0; fi
-qs_theme CAPTURE
 export CAPTURE_MODE="$mode"
 qs_start

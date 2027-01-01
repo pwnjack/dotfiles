@@ -7,6 +7,5 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/qs-launch.sh"
 qs_launch sound sound Sound 'the sound popover'
 if qs_ipc toggle >/dev/null 2>&1; then exit 0; fi
-qs_theme SOUND
 qs_anchor SOUND
 qs_start

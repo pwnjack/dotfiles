@@ -118,8 +118,8 @@ package sets it; `doctor.sh` warns if it is lost). No portal dialog.
   `~/Videos/Recordings` and the toast names it. The same holds for a stop that
   times out and is killed ("Recording not saved", partial file kept). While the file is finalised the
   module reads "saving".
-- **Power menu.** Log out, Reboot and Shut down (once confirmed) run
-  `record.sh stop` first, bounded to 12 s, so a running recording is saved.
+- **Power menu.** Log out, Restart and Shut down (once confirmed) run
+  `record.sh stop` first (`session.sh`), bounded to 12 s, so a running recording is saved.
 - **Stop** sends SIGINT and waits up to 10 s for the file; the toast offers
   Open and Show in folder. Nothing goes to the clipboard.
 - **Saved toasts.** Recordings and screenshots post the same toast
@@ -145,7 +145,7 @@ key press or a mouse move dismisses that lock without a password. Super+L, the
 power menu and before-sleep ask for the password at once. hyprlock times the
 grace by wall clock, so a suspend inside the window ends it. Sleep waits until
 the session is locked. When hypridle is not running nothing would lock before
-sleep, so the power menu's Suspend then runs `lock.sh` itself first.
+sleep, so the power menu's Sleep then runs `lock.sh` itself first.
 
 ## Testing
 

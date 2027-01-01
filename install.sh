@@ -126,7 +126,7 @@ PACKAGES=(
     "xdg-desktop-portal-hyprland" "xdg-desktop-portal-gtk"
     # Bar, notifications, OSD, wallpaper
     "waybar" "swaync" "awww" "quickshell"
-    # Menus, and the search bar's emoji table and calculator (qalc)
+    # The menus when Quickshell cannot start, and the search bar's calculator (qalc)
     "rofi" "rofi-emoji" "libqalculate"
     # Terminals, shell, editors
     "ghostty" "fish" "starship" "fzf" "fd" "neovim" "zed"

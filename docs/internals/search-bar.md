@@ -32,7 +32,8 @@ processor time while hidden (0 ticks over 5 s). The window exists only while the
 bar is open, and closing drops the query, the results and the clipboard text.
 The cost is memory: about 100 MB for this bar and the
 [workspace overview](workspace-overview.md) together. Most of a hidden one is
-Quickshell itself, so both live in one process, `quickshell/resident`: apart
+Quickshell itself, so both live in one process, `quickshell/resident`, with the
+[volume display](volume-display.md) beside them: apart
 they took 75 MB more. An opening leaves 80 MB or more behind that Qt does not
 give back, so 20 s after the last window closed the process asks
 `resident.sh renew` for a fresh one. That takes a quarter of a second of
@@ -56,7 +57,7 @@ Being resident, it watches what the cards read at start:
   dispatcher, so a new bind is an action with no edit here. The parser leaves
   `run` out for binds that need their key: mouse drags, directions, workspaces,
   Lua variables, and `hl.dsp.exit()`, which would end the session with no
-  question. Dispatch waits 90 ms after closing: a window action needs the focus
+  question (no bind runs it directly today). Dispatch waits 90 ms after closing: a window action needs the focus
   back, and a screenshot needs the bar gone (`noanim-search-bar` in `rules.lua`).
 - **Settings**: the panel's `catalog.json`; a row opens its page.
 - **Files**: `fd`, 90 ms after typing stops, over `~` and `~/.config`. The second
@@ -65,7 +66,12 @@ Being resident, it watches what the cards read at start:
 - **Clipboard**: `cliphist list` on open. Entries reach the helper on stdin,
   never in argv. An image preview is decoded to one private file in
   `$XDG_RUNTIME_DIR`, removed on close.
-- **Emoji**: the table `rofi-emoji` ships, without skin tone variants.
+- **Emoji**: `quickshell/search/emoji.txt`, our copy of the table from
+  [rofi-emoji](https://github.com/Mange/rofi-emoji) (MIT, `emoji.LICENSE`), less
+  the skin tones and repeats `emojiRows()` skips anyway: a quarter of the size,
+  read in half the time. To renew it, with that package installed, keep the first
+  line and replace the rest with
+  `awk -F'\t' '$4 != "" && $4 !~ /skin tone/ && !seen[$4]++' /usr/share/rofi-emoji/all_emojis.txt`.
 - **Sums**: `qalc`, only for text `isSum()` accepts, because qalc finds a
   meaning in almost anything ("10 things to do" is a length times a mass).
   `sumText()` rewrites `% of`, which qalc reads as a remainder, and decimal

@@ -135,6 +135,14 @@
       "keywords": ["wifi", "wi-fi", "wired", "ethernet", "vpn", "proton", "internet", "password"]
     },
     {
+      "id": "bluetooth",
+      "group": "connectivity",
+      "icon": "f00af",
+      "title": "Bluetooth",
+      "sections": [],
+      "keywords": ["bluetooth", "pair", "headphones", "headset", "wireless", "connect"]
+    },
+    {
       "id": "devices",
       "group": "connectivity",
       "icon": "f0fb0",
@@ -369,6 +377,36 @@
         }
       },
       "keywords": ["dark mode", "light mode", "colour scheme", "color scheme", "style"],
+      "control": "segments"
+    },
+    {
+      "category": "appearance",
+      "section": "themes",
+      "id": "appearance.panel-background",
+      "title": "Panel background",
+      "description": "Search, settings, bar cards and the other panels",
+      "source": "option",
+      "key": "panel-background",
+      "kind": "select",
+      "items": [
+        {
+          "label": "Solid",
+          "value": "solid"
+        },
+        {
+          "label": "Glass",
+          "value": "glass"
+        }
+      ],
+      "default": "solid",
+      "keywords": [
+        "transparent",
+        "transparency",
+        "blur",
+        "translucent",
+        "opacity",
+        "card"
+      ],
       "control": "segments"
     },
     {

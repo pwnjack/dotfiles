@@ -20,11 +20,14 @@ Scope {
     readonly property string configDir: Quickshell.env("XDG_CONFIG_HOME") || home + "/.config"
     readonly property string cacheDir: Quickshell.env("XDG_CACHE_HOME") || home + "/.cache"
 
-    property var palette: ({})
-    readonly property color background: palette.background || "#05090c"
-    readonly property color foreground: palette.foreground || "#cfddde"
-    readonly property color accent: palette.accent || "#6097a1"
-    property string monoFont: "monospace"
+    // Shared with the search bar and the volume display. It is made here because
+    // Quickshell knows the style types only in the first folder that links them.
+    readonly property alias theme: shared
+    Theme { id: shared }
+    readonly property color background: theme.background
+    readonly property color foreground: theme.foreground
+    readonly property color accent: theme.accent
+    readonly property string monoFont: theme.mono
     property bool livePreviews: true
     property bool calm: false
     property int rounding: Style.radius.panel
@@ -152,22 +155,7 @@ Scope {
         running: true
         stdout: StdioCollector { onStreamFinished: root.papers = Model.wallpapers(text) }
     }
-    FileView {
-        // The palette quickshell/apply_wal_colors.sh renders for what stays running.
-        path: root.cacheDir + "/wal/search.json"
-        blockLoading: true
-        watchChanges: true
-        printErrors: false
-        onFileChanged: { reload(); papersRun.running = true; }
-        onLoaded: { try { root.palette = JSON.parse(text()); } catch (error) { /* the built-in colours stay */ } }
-    }
-    FileView {
-        path: root.configDir + "/options/font"
-        watchChanges: true
-        printErrors: false
-        onFileChanged: reload()
-        onLoaded: root.monoFont = text().trim() || "monospace"
-    }
+    Connections { target: root.theme; function onRepainted() { papersRun.running = true; } }
     FileView {
         path: root.configDir + "/options/overview-live"
         watchChanges: true

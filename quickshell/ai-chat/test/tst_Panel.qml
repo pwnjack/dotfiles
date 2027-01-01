@@ -10,6 +10,7 @@ Item {
     QtObject {
         id: controller
         property color background: "#1b161c"
+        property color surface: "#1b161c"
         property color foreground: "#efe2e8"
         property color accent: "#ffb1c8"
         property color accentInk: "#541d33"
