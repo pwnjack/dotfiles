@@ -22,7 +22,7 @@ search every setting and every page; `Return` opens the first page found.
 
 | Page | Group | Sections |
 | --- | --- | --- |
-| Appearance | look | Wallpaper, Palette, Themes (with Panel background), Fonts, Cursor, Desktop clock |
+| Appearance | look | Wallpaper, Wallpaper folder, Palette, Themes (with Panel background), Fonts, Cursor, Desktop clock |
 | Bar | look | Layout, Clock & workspaces, Modules (see [Bar](../internals/settings-panel.md#bar)) |
 | Windows | look | Window style (rounding, border, gaps), Transparency & effects, Tiling, Focus, Advanced |
 | Animations | look | Animations, Speed |

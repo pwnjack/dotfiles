@@ -190,7 +190,7 @@ it: the wallpapers and the one showing (`carousel-state.sh`), and a preview of
 every palette style. It runs beside the settings
 backend, not through `panel-request.sh`, so it never holds the write lock; it
 runs when one of the pages is first shown, and after a write that changes the
-wallpaper or a `theme-*` option. Its `theme` replaces the colours the launcher
+wallpaper, its folder or a `theme-*` option. Its `theme` replaces the colours the launcher
 exported, so an open panel turns with the desktop. The previews come from
 `generate-palette.sh --previews`, which reads the image once for its source
 colour and asks matugen for each scheme from that: about 0.3 s for all nine, and
@@ -198,7 +198,9 @@ colour and asks matugen for each scheme from that: about 0.3 s for all nine, and
 
 A wallpaper tile sends `{"op": "wallpaper", "path": …}`, which runs
 `carousel-apply.sh`: one apply path, whoever asks. Browse… opens the carousel
-and closes the panel, because both take the whole screen.
+and closes the panel, because both take the whole screen. The Wallpaper folder
+row has a source of its own, `wallpaper`: it writes through
+`scripts/lib/wallpaper-ini.py`, which refuses a folder it cannot read.
 
 ## Default Apps
 

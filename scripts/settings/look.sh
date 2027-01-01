@@ -14,7 +14,7 @@ state=$(bash "$here/../hyprland/carousel-state.sh" 2>/dev/null) || state=''
 jq -e 'type == "object"' >/dev/null 2>&1 <<<"$state" \
     || state='{"entries":[],"current":"","error":"Could not list the wallpapers."}'
 [[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/waypaper/config.ini" ]] \
-    || state=$(jq -c '.error = "Open Waypaper once to choose a picture folder."' <<<"$state")
+    || state=$(jq -c '.error = "Choose a wallpaper folder below."' <<<"$state")
 current=$(jq -r '.current // ""' <<<"$state")
 [[ -f $current ]] || current=$(wallpaper_recorded)
 

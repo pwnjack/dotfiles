@@ -171,7 +171,7 @@ FocusScope {
         }
         Text {
             width: parent.width
-            text: view.controller.query ? "Try a different filename, or press Esc to close." : "Choose your wallpaper folder in Waypaper. Press Esc to return to the desktop."
+            text: view.controller.query ? "Try a different filename, or press Esc to close." : "Choose your wallpaper folder in Settings, under Appearance. Press Esc to return to the desktop."
             visible: !view.controller.loading
             color: view.controller.foreground
             opacity: 0.7

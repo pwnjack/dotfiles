@@ -103,7 +103,7 @@ SettingsSection {
         RowLabel {
             theme: picker.theme
             title: !picker.look ? "Reading wallpapers…" : picker.entries.length ? "All wallpapers" : "No wallpapers found"
-            detail: !picker.look ? "" : picker.look.error || (picker.entries.length === 1 ? "One picture, in the carousel" : picker.entries.length ? picker.entries.length + " pictures, in the carousel" : "Choose a folder in Waypaper")
+            detail: !picker.look ? "" : picker.look.error || (picker.entries.length === 1 ? "One picture, in the carousel" : picker.entries.length ? picker.entries.length + " pictures, in the carousel" : "Choose another folder below")
             detailName: "wallpaperCount"
             warn: !!picker.look?.error
         }

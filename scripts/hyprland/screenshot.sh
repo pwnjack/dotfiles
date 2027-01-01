@@ -9,7 +9,7 @@
 # freezes the screen while selecting).
 #
 #   screen     the focused monitor, no selection
-#   window     click a window (hyprshot's own picker)
+#   window     click a window
 #   region     drag a rectangle
 #   --annotate open the shot in swappy instead of writing it; where it lands
 #              is then swappy's decision, from swappy/config
@@ -20,19 +20,8 @@
 #
 # Without --annotate, --text or --stdout the file goes to ~/Pictures/Screenshots.
 #
-# All three use hyprshot's LONG --raw, and never -s. Both rules
-# come from reading /usr/bin/hyprshot rather than its --help:
-#
-#   * -s is a no-op here. save_geometry() does
-#     `if [ $RAW -eq 1 ]; then grim -g "$geometry" -; return 0; fi`, returning
-#     before send_notification(). In raw mode there is no notification to silence.
-#   * `-r -s` only works by accident. hyprshot's short spec is `hf:o:m:dszr:t:`
-#     -- `r:` declares a REQUIRED argument, though the long `raw` declares
-#     none. getopt binds -s as -r's argument and it survives only because
-#     hyprshot's -r arm shifts by one and re-parses. Reverse the two flags and
-#     getopt fails; hyprshot never checks getopt's exit status, so it would
-#     carry on with RAW=0, WRITE A FILE, and pipe nothing to swappy. `--raw`
-#     takes no argument and cannot be reordered into that trap.
+# grim takes the picture and slurp the selection. A cancelled selection ends
+# the script at once: no picture, no file, no toast, exit 0.
 #
 
 usage() {
@@ -61,60 +50,85 @@ esac
 [[ "$delay" =~ ^[0-9]+$ ]] || usage
 delay=$((10#$delay))
 
-command -v hyprshot >/dev/null 2>&1 || exit 0
+for command in grim slurp; do
+    command -v "$command" >/dev/null 2>&1 || exit 0
+done
 (( annotate )) && ! command -v swappy >/dev/null 2>&1 && exit 0
 
+here=${BASH_SOURCE[0]%/*}
+# shellcheck source=scripts/lib/options.sh
+. "$here/../lib/options.sh"
+# shellcheck source=scripts/capture/windows.sh
+. "$here/../capture/windows.sh"
+
+target=()
 if [ "$mode" = screen ]; then
     monitor=$(hyprctl monitors -j 2>/dev/null | jq -r 'first(.[] | select(.focused) | .name) // empty' 2>/dev/null)
     [ -n "$monitor" ] || exit 1
-    args=(-m output -m "$monitor")
-else
-    args=(-m "$mode")
-fi
-# shellcheck source=scripts/lib/options.sh
-. "${BASH_SOURCE[0]%/*}/../lib/options.sh"
-[ "$mode" != screen ] && [ "$(option "${XDG_CONFIG_HOME:-$HOME/.config}/options/capture-freeze")" = true ] && args+=(-z)
-
-# hyprshot's window picker filters clients with jq's `.workspace.id | contains(N)`,
-# which fails for every window as soon as one sits on a workspace without an id:
-# since Hyprland 0.57 that is any named or special one.
-# hyprshot is a bash script, so it inherits this function. 0 never matches a
-# monitor's active workspace; named workspaces share -1.
-if [ "$mode" = window ]; then
-    hyprctl() {
-        command hyprctl "$@" | jq -c 'map(
-            if .workspace then .workspace |= (.id //= if .type == "special" then 0 else -1 end) else . end
-            | if .activeWorkspace then .activeWorkspace.id //= -1 else . end)'
-    }
-    export -f hyprctl
+    target=(-o "$monitor")
 fi
 
 (( delay > 0 )) && sleep "$delay"
 
+# The frozen screen is hyprpicker's: a still of every monitor, with no lens (-z)
+# and no picking (-r). It stays up until the picture is taken, so what is saved
+# is what was selected, and goes however this script ends.
+frozen=''
+thaw() { [ -z "$frozen" ] || { kill "$frozen" && wait "$frozen"; } 2>/dev/null; frozen=''; }
+trap thaw EXIT
+
+# on_screen <box> -> the box without what hangs over the edge of the desktop,
+# which would come out as an empty margin.
+on_screen() {
+    hyprctl monitors -j 2>/dev/null | jq -er --arg box "$1" '
+        ($box | [scan("-?[0-9]+") | tonumber]) as [$x, $y, $w, $h]
+        | map(if .transform % 2 == 1 then {x, y, w: .height, h: .width, scale} else {x, y, w: .width, h: .height, scale} end)
+        | ([$x, (map(.x) | min)] | max) as $left | ([$y, (map(.y) | min)] | max) as $top
+        | ([$x + $w, (map(.x + .w / .scale) | max)] | min) as $right
+        | ([$y + $h, (map(.y + .h / .scale) | max)] | min) as $bottom
+        | "\($left),\($top) \($right - $left | floor)x\($bottom - $top | floor)"' 2>/dev/null || printf '%s' "$1"
+}
+
+if [ "$mode" != screen ]; then
+    if [ "$(option "${XDG_CONFIG_HOME:-$HOME/.config}/options/capture-freeze")" = true ] && command -v hyprpicker >/dev/null 2>&1; then
+        hyprpicker -r -z >/dev/null 2>&1 &
+        frozen=$!
+        sleep 0.2   # it has to be on the screen before slurp is
+    fi
+    if [ "$mode" = window ]; then
+        boxes=$(window_rects) && [ -n "$boxes" ] || exit 0
+        box=$(slurp -r <<<"$boxes") || exit 0
+        box=$(on_screen "$box")
+    else
+        box=$(slurp -d) || exit 0
+    fi
+    [ -n "$box" ] || exit 0
+    target=(-g "$box")
+fi
+
 if (( stdout )); then
-    # hyprshot returns when the selection ends: with grim still writing, and
-    # with status 1 unless the screen was frozen. The pipe waits for the
-    # picture, and its status is cat's; a cancelled selection is empty output.
-    hyprshot "${args[@]}" --raw | cat
-    exit
-fi
-if (( annotate )); then
-    hyprshot "${args[@]}" --raw | swappy -f -
-    exit
-fi
-if (( text )); then
-    hyprshot "${args[@]}" --raw | "${BASH_SOURCE[0]%/*}/../capture/read-text.sh"
+    grim "${target[@]}" -
     exit
 fi
 
-# hyprshot saves and copies to the clipboard; -s drops its own toast, which has
-# no actions, for the shared one with Open and Show in folder. A cancelled
-# selection writes no file and gets no toast. Milliseconds in the name: two
-# captures started in one second must not share a file, and a cancelled one
-# must not mistake the other's file for its own.
+# The rest waits for a program of its own, so the picture is taken first and
+# the frozen screen goes before swappy opens.
+if (( annotate || text )); then
+    shot=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/screenshot.XXXXXX") || exit 1
+    trap 'thaw; rm -f -- "$shot"' EXIT
+    grim "${target[@]}" "$shot" || exit 1
+    thaw
+    if (( annotate )); then swappy -f - <"$shot"; else "$here/../capture/read-text.sh" <"$shot"; fi
+    exit
+fi
+
+# Milliseconds in the name: two captures started in one second must not share
+# a file.
 file="$HOME/Pictures/Screenshots/Screenshot_$(date '+%Y-%m-%d_%H-%M-%S.%3N').png"
-hyprshot "${args[@]}" -s -o "${file%/*}" -f "${file##*/}"
-[ -s "$file" ] || exit 0
+mkdir -p "${file%/*}"
+grim "${target[@]}" "$file" || { rm -f -- "$file"; exit 1; }
+thaw
+command -v wl-copy >/dev/null 2>&1 && wl-copy --type image/png <"$file" >/dev/null 2>&1
 # shellcheck source=scripts/capture/toast.sh
-. "${BASH_SOURCE[0]%/*}/../capture/toast.sh"
+. "$here/../capture/toast.sh"
 saved_toast "$file" 'Screenshot saved' "${file##*/}, also copied to the clipboard" "$file"

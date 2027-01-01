@@ -55,7 +55,7 @@ git config core.hooksPath scripts/hooks   # install.sh sets this only when .git 
 # swaync, hyprsunset and btop config) from defaults/
 ~/.config/scripts/state/overlay.sh sync
 
-# Wallpapers, Waypaper's settings (its post-command is wall.sh) and the first
+# Wallpapers, the wallpaper settings and the first
 # wallpaper as the current one
 mkdir -p ~/.cache/awww ~/Pictures/Wallpapers ~/Pictures/Screenshots
 cp -n ~/.config/wallpapers/* ~/Pictures/Wallpapers/

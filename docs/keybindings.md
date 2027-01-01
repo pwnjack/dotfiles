@@ -35,7 +35,7 @@ on every checkout.
 | `Super + Shift + R` | Capture bar: record, or stop |
 | `Super + Shift + E` | New calendar event |
 | `Super + G` | Code editor (`options/codeeditor`) |
-| `Super + K` | Calculator |
+| `Super + K` | Calculator (search bar) |
 | `Super + A` | AI assistant sidebar |
 
 ## Window Management
@@ -123,7 +123,7 @@ on every checkout.
 | `Volume Down` | Volume down |
 | `Mute` | Mute output |
 | `Mic Mute` | Mute microphone |
-| `Calculator` | Calculator |
+| `Calculator` | Calculator (search bar) |
 | `Next` | Next track |
 | `Play/Pause` | Play/pause |
 | `Previous` | Previous track |
