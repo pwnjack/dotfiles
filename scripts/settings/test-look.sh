@@ -44,6 +44,6 @@ assert_eq "$rc $(get '.palettes | length') $(get '.wallpapers | length')" '0 0 2
 rm "$XDG_CONFIG_HOME/waypaper/config.ini"
 SHOWN='' look
 assert_eq "$rc $(get '.current.url')" '0 ' 'no wallpaper is an empty address'
-assert_contains "$(get .error)" 'Open Waypaper once' 'and the panel says what to do'
+assert_contains "$(get .error)" 'Choose a wallpaper folder' 'and the panel says what to do'
 if [ -z "$(ls -A "$XDG_CACHE_HOME/wal")" ]; then pass 'nothing is written'; else fail 'nothing is written' "$(ls -A "$XDG_CACHE_HOME/wal")"; fi
 test_summary look

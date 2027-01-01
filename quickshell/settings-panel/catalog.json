@@ -7,6 +7,10 @@
       "title": "Appearance",
       "sections": [
         {
+          "id": "wallpaper",
+          "title": "Wallpaper folder"
+        },
+        {
           "id": "palette",
           "title": "Palette",
           "footer": "Drawn from the wallpaper, and applied to the whole desktop."
@@ -320,6 +324,19 @@
     }
   ],
   "rows": [
+    {
+      "category": "appearance",
+      "section": "wallpaper",
+      "id": "appearance.wallpaper-folder",
+      "title": "Folder",
+      "description": "Where your wallpapers are",
+      "source": "wallpaper",
+      "key": "folder",
+      "kind": "text",
+      "default": "~/Pictures/Wallpapers",
+      "keywords": ["wallpaper", "background", "pictures", "directory", "path"],
+      "placeholder": "~/Pictures/Wallpapers"
+    },
     {
       "category": "appearance",
       "section": "themes",

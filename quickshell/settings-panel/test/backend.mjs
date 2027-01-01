@@ -1791,3 +1791,14 @@ for (const path of ['relative.png','/a\nb.png',undefined,7]) await assert.reject
 await dispatch({op:'action',id:'wallpapers'})
 assert.deepEqual(events.filter(e=>e[0]==='spawn').at(-1)[1],['bash',base+'/scripts/hyprland/wallpaper-carousel.sh'])
 console.log('ok: a wallpaper goes through the carousel, and Browse opens it')
+
+const wallpaperIni = base + '/waypaper/config.ini'
+files.delete(wallpaperIni)
+assert.equal((await dispatch({op:'read',ids:['appearance.wallpaper-folder']})).values['appearance.wallpaper-folder'].value, '')
+files.set(wallpaperIni, '[Settings]\nfolder = ~/Pictures/My walls \nmonitors = All\n')
+assert.deepEqual((await dispatch({op:'read',ids:['appearance.wallpaper-folder']})).values['appearance.wallpaper-folder'], {value:'~/Pictures/My walls',reset:true})
+events=[]
+await dispatch({op:'set',id:'appearance.wallpaper-folder',value:' /my pictures '})
+await dispatch({op:'reset',id:'appearance.wallpaper-folder'})
+assert.deepEqual(events.filter(e=>e[0]==='python3'),[['python3',base+'/scripts/lib/wallpaper-ini.py','folder','/my pictures'],['python3',base+'/scripts/lib/wallpaper-ini.py','folder','~/Pictures/Wallpapers']])
+console.log('ok: the wallpaper folder is read from the wallpaper settings and written by their one writer')

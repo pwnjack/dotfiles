@@ -204,7 +204,7 @@ ShellRoot {
     function submit(request, auth) {
         if (closing) return;
         problem = "";
-        if (request.op === "wallpaper" || String(request.id || "").startsWith("appearance.theme-")) lookStale = true;
+        if (request.op === "wallpaper" || /^appearance\.(theme-|wallpaper-folder$)/.test(request.id || "")) lookStale = true;
         queue = queue.concat([{request: request, auth: auth === true}]);
         busy = true;
         drain();

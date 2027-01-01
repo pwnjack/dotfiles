@@ -43,28 +43,19 @@ with tempfile.TemporaryDirectory() as tmp:
         path.write_text(f'#!/usr/bin/env {language}\n' + body)
         path.chmod(0o755)
     executable(bins / 'awww', '''
+if [[ $1 == img ]]; then
+    jq -cn '$ARGS.positional' --args -- "$@" >> "$FIXTURE/arguments"
+    [[ ${APPLY_FAIL:-0} == 1 ]] && exit 1
+    [[ ${BACKEND_FAIL:-0} == 1 ]] || printf '%s' "$2" > "$FIXTURE/selected"
+    sleep "${DELAY:-0}"
+    exit 0
+fi
 if [[ ${QUERY_FAIL:-0} == 1 ]]; then exit 1; fi
 printf ': FIXTURE-A: image: %s\n' "$(cat "$FIXTURE/selected")"
 printf ': FIXTURE-B: image: %s\n' "$(cat "$FIXTURE/selected")"
 ''')
     executable(bins / 'hyprctl', 'echo \'{"bool":false,"set":true}\'\n')
     executable(bins / 'notify-send', 'printf "%s\\n" "$*" >> "$FIXTURE/notices"\n')
-    executable(bins / 'waypaper', '''
-import configparser, json, os, pathlib, sys, time
-base = pathlib.Path(os.environ['FIXTURE'])
-with (base / 'arguments').open('a') as stream:
-    stream.write(json.dumps(sys.argv[1:]) + '\\n')
-if os.environ.get('APPLY_FAIL') == '1': sys.exit(1)
-if os.environ.get('BACKEND_FAIL') != '1':
-    (base / 'selected').write_text(sys.argv[-1])
-if os.environ.get('SAVE_FAIL') != '1':
-    file = pathlib.Path(os.environ['XDG_CONFIG_HOME']) / 'waypaper/config.ini'
-    ini = configparser.ConfigParser()
-    ini.read(file)
-    ini.set('Settings', 'wallpaper', sys.argv[-1])
-    with file.open('w') as stream: ini.write(stream)
-time.sleep(float(os.environ.get('DELAY', '0')))
-''', 'python3')
     executable(config / 'scripts/hyprland/wall.sh', '''
 echo theme >> "$FIXTURE/events"
 exit "${THEME_FAIL:-0}"
@@ -105,16 +96,33 @@ exit "${THEME_FAIL:-0}"
     result = run('carousel-apply.sh', special)
     assert result.returncode == 0, result.stderr
     args = json.loads((base / 'arguments').read_text().splitlines()[-1])
-    assert args == ['--backend', 'awww', '--monitor', 'All', '--no-post-command', '--wallpaper', str(special)], args
+    assert args[:2] == ['img', str(special)], args
+    assert dict(zip(args[2::2], args[3::2])) == {
+        '--resize': 'crop', '--fill-color': 'ffffff', '--filter': 'Lanczos3', '--transition-type': 'any',
+        '--transition-step': '90', '--transition-angle': '0', '--transition-duration': '1', '--transition-fps': '60'}, args
+    def saved():
+        read = configparser.ConfigParser(interpolation=None)
+        read.read(config / 'waypaper/config.ini')
+        return dict(read['Settings'])
+    assert saved()['wallpaper'] == str(special) and saved()['folder'] == str(images) and saved()['monitors'] == 'All'
     assert (base / 'events').read_text() == 'theme\n'
     assert not (root / 'INJECTED').exists()
-    print('ok: argument boundaries preserved, all monitors selected, theme invoked exactly once')
+    print('ok: argument boundaries preserved, the choice saved, theme invoked exactly once')
+    ini['Settings'].update(fill='Fit', color='#102030', swww_transition_type='wipe', swww_transition_duration='2.5', swww_transition_step='$(x)')
+    save()
+    assert run('carousel-apply.sh', special).returncode == 0
+    args = json.loads((base / 'arguments').read_text().splitlines()[-1])
+    given = dict(zip(args[2::2], args[3::2]))
+    assert (given['--resize'], given['--fill-color'], given['--transition-type'], given['--transition-duration'], given['--transition-step']) == ('fit', '102030', 'wipe', '2.5', '90'), args
+    print('ok: the settings reach awww, and a value it cannot take does not')
     (base / 'events').write_text('')
-    for extra in ({'APPLY_FAIL':'1'}, {'BACKEND_FAIL':'1'}, {'QUERY_FAIL':'1'}, {'SAVE_FAIL':'1'}):
+    for extra in ({'APPLY_FAIL':'1'}, {'BACKEND_FAIL':'1'}, {'QUERY_FAIL':'1'}):
         save()
+        (base / 'selected').write_text(str(special))
         result = run('carousel-apply.sh', second, **extra)
         assert result.returncode != 0
         assert (base / 'events').read_text() == ''
+        assert saved()['wallpaper'] == str(special)
     result = run('carousel-apply.sh', special, THEME_FAIL='1')
     assert result.returncode == 1 and (base / 'events').read_text() == 'theme\n'
     print('ok: command, swallowed backend, query and theme failures propagate truthfully')
@@ -124,11 +132,30 @@ exit "${THEME_FAIL:-0}"
     newline = images / 'line\nbreak.jpg'
     newline.touch()
     assert run('carousel-apply.sh', newline).returncode == 1
+    assert (base / 'arguments').read_text() == before
+    newline.unlink()
     percent = images / '100%.jpg'
     percent.touch()
-    assert run('carousel-apply.sh', percent).returncode == 1
-    assert (base / 'arguments').read_text() == before
+    assert run('carousel-apply.sh', percent).returncode == 0
+    assert saved()['wallpaper'] == str(percent) and state()['current'] == str(percent)
     print('ok: removed images and unsupported line breaks rejected before backend submission')
+    for expected in (special, percent, special):  # two pictures: never the one showing
+        ini['Settings']['subfolders'] = 'False'
+        ini['Settings']['show_hidden'] = 'False'
+        save()
+        result = run('carousel-apply.sh', '--random')
+        assert result.returncode == 0, result.stderr
+        assert saved()['wallpaper'] == str(expected), saved()
+    percent.unlink()
+    assert run('carousel-apply.sh', '--random').returncode == 0 and saved()['wallpaper'] == str(special)
+    ini['Settings']['folder'] = str(empty)
+    save()
+    result = run('carousel-apply.sh', '--random')
+    assert result.returncode == 1 and 'no pictures' in result.stderr
+    ini['Settings']['folder'] = str(images)
+    save()
+    print('ok: random takes another picture, the only one when there is one, and says when there is none')
+    before = (base / 'arguments').read_text()
     first = subprocess.Popen(['bash', str(root / 'scripts/hyprland/carousel-apply.sh'), str(special)],
                              env=dict(env, DELAY='0.4'), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     deadline = time.monotonic() + 5
@@ -140,6 +167,24 @@ exit "${THEME_FAIL:-0}"
     first.communicate(timeout=5)
     assert first.returncode == 0
     print('ok: overlapping confirmations rejected while the original submission completes')
+    # The settings writer: a symlinked file, other lines, an old per-monitor list.
+    real = base / 'real.ini'
+    real.write_text('[Settings]\nfolder = /old\n\t/older\nmonitors = A\n\tB\nwallpaper = /a\n\t/b\nfill = fill\n\n[Other]\nfolder = mine\n')
+    target = config / 'waypaper/config.ini'
+    target.unlink()
+    target.symlink_to(real)
+    def setting(*args):
+        return subprocess.run(['python3', str(root / 'scripts/lib/wallpaper-ini.py'), *map(str, args)], env=env, capture_output=True, text=True)
+    assert setting('folder', str(images) + '/').returncode == 0
+    assert setting('wallpaper', '/x y%.png').returncode == 0
+    assert real.read_text() == f'[Settings]\nfolder = {images}\nmonitors = All\nwallpaper = /x y%.png\nfill = fill\n\n[Other]\nfolder = mine\n', real.read_text()
+    assert target.is_symlink() and [p.name for p in base.glob('.wallpaper-ini.*')] == []
+    for bad in ('relative', '/nowhere', '/a\nb', ''):
+        assert setting('folder', bad).returncode == 1, bad
+    assert setting('other', '/x').returncode == 2
+    real.unlink()
+    assert setting('folder', str(images)).returncode == 0 and saved()['folder'] == str(images)
+    print('ok: the settings writer keeps the link and every other line, and refuses a folder it cannot read')
     # Real launcher against a stub IPC server: each close tears down the instance.
     executable(bins / 'qs', '''
 if [[ $* == *--no-duplicate* ]]; then

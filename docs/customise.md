@@ -136,7 +136,7 @@ nano ~/.config/.env    # fill in your keys
 
 ### Supported keys
 
-- `GEMINI_API_KEY` - Google Gemini (the AI sidebar's and aichat's default)
+- `GEMINI_API_KEY` - Google Gemini (the AI sidebar's default)
 - `OPENAI_API_KEY` - OpenAI/ChatGPT (optional)
 - `ANTHROPIC_API_KEY` - Claude (optional)
 - `GROQ_API_KEY` - Groq (optional)

@@ -28,6 +28,7 @@ over the internet, at most once a day.
 
 ## Good to know
 
+- `Super + K` and a keyboard's calculator key open the bar too, ready for a sum.
 - **Files** skips hidden files and whatever a `.gitignore` leaves out. With
   nothing typed it lists what changed in the last two weeks.
 - **Clear clipboard history** is the last row of Clipboard and asks twice.

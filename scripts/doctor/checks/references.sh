@@ -28,11 +28,11 @@
 #   once something is added to it, and restoring it is not this repo's job.
 #
 #   Tracked symlinks. In this repo a tracked symlink always points into
-#   ~/.cache, so its content is written by the palette hooks or waypaper, not by
+#   ~/.cache, so its content is written by the palette hooks or wallpaper-ini.py, not by
 #   this repo. A dangling reference in there is not something the user can fix
 #   by editing the repo — and the obvious hint, "drop the reference from
-#   waypaper/config.ini", would tell them to edit a cache file that waypaper
-#   rewrites on next launch. The symlinks check already covers the link itself.
+#   waypaper/config.ini", would tell them to edit a cache file that the
+#   next wallpaper change rewrites. The symlinks check already covers the link itself.
 #
 #   Any path still holding a $variable or a glob. It names a set, possibly
 #   empty, rather than one file, so "does not exist" is not a claim that can be

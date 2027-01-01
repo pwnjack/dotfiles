@@ -19,7 +19,7 @@ return function(apps)
     hl.bind("SUPER + SHIFT + R", hl.dsp.exec_cmd("~/.config/scripts/hyprland/capture-bar.sh record")) -- Capture bar: record, or stop
     hl.bind("SUPER + SHIFT + E", hl.dsp.exec_cmd("~/.config/scripts/hyprland/calendar-card.sh new")) -- New calendar event
     hl.bind("SUPER + G", hl.dsp.exec_cmd(apps.codeeditor)) -- Code editor ($codeeditor)
-    hl.bind("SUPER + K", hl.dsp.exec_cmd("gnome-calculator")) -- Calculator
+    hl.bind("SUPER + K", hl.dsp.exec_cmd("~/.config/scripts/hyprland/search-bar.sh")) -- Calculator (search bar)
     hl.bind("SUPER + A", hl.dsp.exec_cmd("~/.config/scripts/hyprland/ai-chat.sh")) -- AI assistant sidebar
 
     -- ## Window Management
@@ -51,7 +51,7 @@ return function(apps)
     -- ## Settings & Utilities
     hl.bind("SUPER + I", hl.dsp.exec_cmd("$HOME/.config/scripts/hyprland/settings-panel.sh")) -- Settings panel
     hl.bind("SUPER + H", hl.dsp.exec_cmd("$HOME/.config/scripts/hyprland/keybinds-overlay.sh")) -- Keybindings
-    hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("waypaper --random")) -- Random wallpaper
+    hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("~/.config/scripts/hyprland/carousel-apply.sh --random")) -- Random wallpaper
     hl.bind("SUPER + CTRL + W", hl.dsp.exec_cmd("$HOME/.config/scripts/hyprland/wallpaper-carousel.sh")) -- Wallpaper carousel
     hl.bind("CTRL + SHIFT + ESCAPE", hl.dsp.exec_cmd("resources")) -- System monitor
     hl.bind("SUPER + SHIFT + D", hl.dsp.exec_cmd("~/.config/scripts/hyprland/nightlight.sh toggle")) -- Toggle night light
@@ -128,7 +128,7 @@ return function(apps)
     hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-"), { locked = true, repeating = true }) -- Volume down
     hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true }) -- Mute output
     hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true }) -- Mute microphone
-    hl.bind("XF86Calculator", hl.dsp.exec_cmd("gnome-calculator")) -- Calculator
+    hl.bind("XF86Calculator", hl.dsp.exec_cmd("~/.config/scripts/hyprland/search-bar.sh")) -- Calculator (search bar)
     hl.bind("XF86AudioNext", hl.dsp.exec_cmd("~/.config/scripts/hyprland/mediactl.sh next"), { locked = true }) -- Next track
     hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("~/.config/scripts/hyprland/mediactl.sh play-pause"), { locked = true }) -- Play/pause
     hl.bind("XF86AudioPause", hl.dsp.exec_cmd("~/.config/scripts/hyprland/mediactl.sh play-pause"), { locked = true }) -- Play/pause

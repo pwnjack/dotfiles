@@ -115,7 +115,7 @@ fi
 PACKAGES=(
     # Hyprland ecosystem
     "hyprland" "hyprlock" "hypridle"
-    "hyprshot" "hyprpicker" "hyprsunset" "swappy"
+    "hyprpicker" "hyprsunset" "swappy"
     # Super+Shift+T reads QR codes (zbar) and text, English and Italian (tesseract)
     "zbar" "tesseract" "tesseract-data-eng" "tesseract-data-ita"
     # Polkit agent, started by autostart.lua
@@ -143,14 +143,13 @@ PACKAGES=(
     # Opens Terminal=true desktop entries in options/terminal (scripts/settings/terminal.sh)
     "xdg-terminal-exec"
     # Clipboard, screenshots, screen recording, media
-    "cliphist" "wl-clipboard" "gpu-screen-recorder" "slurp" "playerctl"
+    "cliphist" "wl-clipboard" "gpu-screen-recorder" "grim" "slurp" "playerctl"
     # Theming
-    "matugen" "qt5ct" "qt6ct" "nwg-look"
+    "matugen" "qt5ct" "qt6ct"
     # Qt style and icon theme that defaults/ name
     "kvantum" "kvantum-qt5" "papirus-icon-theme"
     # Applets and controls
     "pavucontrol" "blueman" "nm-connection-editor"
-    "gnome-calculator"
     # wpctl (volume keys, sound popover) and pactl (scripts/sound/sound.sh)
     "wireplumber" "pipewire-pulse"
     # nmcli and powerprofilesctl, read by the settings panel
@@ -163,7 +162,7 @@ PACKAGES=(
     "headsetcontrol"
     # Script dependencies. base brings neither diffutils (cmp) nor less,
     # the pager of git, delta and bat
-    "diffutils" "less" "jq" "ffmpeg" "inotify-tools" "zoxide" "git-delta" "aichat" "shellcheck"
+    "diffutils" "less" "jq" "ffmpeg" "inotify-tools" "zoxide" "git-delta" "shellcheck"
     # Palette tests render a real image (scripts/theming/test); the AI sidebar
     # shrinks the pictures you attach
     "imagemagick"
@@ -183,7 +182,6 @@ AUR_PACKAGES=(
     "strata-bin"             # GTK4 file manager
     "zen-browser-bin"
     "vesktop"
-    "waypaper"               # wallpaper picker (Super+Shift+W)
     "tty-clock"              # terminal toy, beside cmatrix
     "waybar-weather"
     "bibata-cursor-theme"    # default cursor (defaults/options/cursortheme)
@@ -378,7 +376,7 @@ run_script "The Waybar workspace module did not build" "$CONFIG_DIR/scripts/wayb
 # when it does not load; removing it later is remembered.
 run_script "The login screen was not installed, the one you had stays" "$CONFIG_DIR/sddm/setup-theme.sh" auto
 
-# Seed waypaper config
+# Seed the wallpaper settings (scripts/lib/wallpaper-ini.py)
 if [ ! -f "$HOME/.cache/waypaper-config.ini" ]; then
     execute cp "$CONFIG_DIR/waypaper/config.ini.template" "$HOME/.cache/waypaper-config.ini"
 fi

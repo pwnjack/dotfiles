@@ -35,7 +35,7 @@
 #
 #   Tracked symlinks. Every one of them points into ~/.cache, where the content
 #   is generated — waypaper/config.ini resolves to ~/.cache/waypaper-config.ini,
-#   which is exactly where waypaper records a chosen connector. A finding there
+#   which is exactly where Waypaper used to record a chosen connector. A finding there
 #   would hand the user a hint telling them to edit a tracked symlink, which is
 #   the opposite of this repo's cache-symlink invariant: generated state lives
 #   in ~/.cache and is corrected by regenerating it, never by hand. Reporting a

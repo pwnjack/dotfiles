@@ -112,7 +112,7 @@ ShellRoot {
                     console.info("Carousel state ready in " + (Date.now() - root.openedAt) + " ms; " + data.entries.length + " images");
                 } catch (error) {
                     root.entries = [];
-                    root.problem = "Could not read wallpapers. Open Waypaper to check the folder.";
+                    root.problem = "Could not read wallpapers. Check the folder in Settings, under Appearance.";
                 }
                 root.loading = false;
             }
