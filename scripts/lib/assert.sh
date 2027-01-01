@@ -9,6 +9,12 @@
 # other directories only run when their own directory changes.
 #
 
+# The same start on every machine. Files a test makes are private to their
+# owner, since the code under test refuses what others can write to. And bash
+# writes \U glyphs only in a UTF-8 locale; anything else leaves the escape.
+umask 022
+[ "$(locale charmap 2>/dev/null)" = UTF-8 ] || export LC_ALL=C.UTF-8
+
 PASSED=0
 FAILED=0
 
