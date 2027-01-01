@@ -99,6 +99,7 @@ printf 'return {}\n' > "$hctl_clean/hypr/hyprland.lua"
 printf '%s\n' \
     'hyprctl dispatch '\''hl.dsp.focus({ workspace = "r-1" })'\''' \
     'hyprctl eval '\''hl.config({ misc = { vrr = 0 } })'\''' \
+    'echo "hyprctl dispatch hl.dsp.exit()"' \
     > "$hctl_clean/actions.sh"
 printf '%s\n' \
     '{' \
