@@ -70,7 +70,8 @@ iCloud ⇄ vdirsyncer ⇄ ~/.local/share/calendars/icloud/ ⇄ khal ⇄ cal.sh �
 - **The timer** (`calendar-sync.timer`) runs two minutes after login and then
   every 15 minutes. The unit files are tracked and linked with
   `systemctl --user link`, not copied.
-- **Failures.** `sync.sh` classifies a failed run from its error lines first,
+- **Failures.** A run that reaches its time limit is *iCloud took too long to
+  answer*. `sync.sh` classifies any other failed run from its error lines first,
   which are lines starting with `error` or `critical`, as *Sign-in rejected* (a
   word-bounded 401 or *unauthorized*), *iCloud is unreachable* (name resolution,
   a refused or reset connection, a timeout), or otherwise a message. Without any
@@ -262,9 +263,9 @@ file. The sheet then opens with the event's values, under *Cancel · Edit event
   and changes only its time of day. The series' times, and an existing
   override's, are written only when the times were moved, so a title, location
   or alert edit leaves them alone.
-- **Delete.** This confirms with *Delete event?*. A repeating event asks *This
-  event only*, which adds an `EXDATE` and drops any override for that date, or
-  *All events*, which removes the file.
+- **Delete.** This confirms with *Delete event?*. A repeating event asks *Delete this
+  repeating event?*, with *This event only*, which adds an `EXDATE` and drops any
+  override for that date, or *All events*, which removes the file.
 
 `cal.sh update` and `cal.sh delete` first compare the hash from `inspect`. If
 the file changed elsewhere in the meantime (another device, through iCloud),

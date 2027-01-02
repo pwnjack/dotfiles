@@ -6,7 +6,7 @@ details in the sections below:
 - `quickshell/capture/shell.qml` is the strip, started by `scripts/hyprland/capture-bar.sh`; `model.mjs` is the pure model. Modes are `screenshot`, `text`, `record`, cycled by `Tab` and `Backtab` in the model; the bar launcher accepts `text` as a mode too. [The strip](#the-strip).
 - `scripts/capture/record.sh` is the only driver of gpu-screen-recorder; it identifies its process by pid plus `/proc` start time (`since` in `recording.json`) and serialises stops with a flock. `scripts/hyprland/screenshot.sh` is the only screenshot command.
 - Since Hyprland 0.57 a named or special workspace has an `address` but no `id` in `hyprctl -j`. `record.sh` matches windows to visible workspaces by address and so does `screenshot.sh window`: both take the boxes from `scripts/capture/windows.sh`.
-- `scripts/hyprland/lock.sh` is the only lock path, and it locks first: hyprlock starts at once and `record.sh stop` runs detached, because logind's `InhibitDelayMaxSec` is 5 s. Its guard fails closed (`flock -w 1`; only a running same-user hyprlock skips locking), and hypridle needs `inhibit_sleep = 3` because lock.sh's path lacks the string "hyprlock". [Pieces](#pieces), [Recording](#recording), [Lock and suspend](#lock-and-suspend).
+- `scripts/hyprland/lock.sh` is the only lock path, and it locks first: the save, `record.sh stop`, runs detached, because logind's `InhibitDelayMaxSec` is 5 s. Its guard fails closed (`flock -w 1`; only a running lock screen of the same user skips locking), and hypridle needs `inhibit_sleep = 3` because lock.sh's path lacks the string "hyprlock". [Pieces](#pieces), [Recording](#recording), [Lock and suspend](#lock-and-suspend).
 - `scripts/capture/read-text.sh` is the only place that decodes (zbarimg, then tesseract). [Copying text or a QR code](#copying-text-or-a-qr-code).
 - The strip writes only `options/capture-*`, synchronously (`blockWrites`). [Options](#options).
 - `scripts/capture/toast.sh` holds the shared saved toast and `open_toast`, the detached Open-only toast `read-text.sh` uses for a copied link. [Recording](#recording).
@@ -69,8 +69,7 @@ The capture is started detached, stdio closed, after Hyprland reports the
 `capture-bar` layer closed (400 ms fallback if no event arrives). The layer
 rules are blur and `no_anim`, so the strip is gone from the screen before the
 shot and never appears in it. Button widths are set so that no label is ever
-elided, which the offscreen QML test enforces; Annotate is 60 px wide for that
-reason.
+elided, which the offscreen QML test enforces.
 
 ## Options
 
@@ -142,8 +141,8 @@ hypridle's `lock_cmd` is `lock.sh --at-once`, and `before_sleep_cmd` runs `login
 too. The idle listener (`$lock_timeout`, 30 minutes by default) runs
 `lock.sh --grace 5` directly, so the same save happens, and for five seconds a
 key press or a mouse move dismisses that lock without a password. Super+L, the
-power menu and before-sleep ask for the password at once. hyprlock times the
-grace by wall clock, so a suspend inside the window ends it. Sleep waits until
+power menu and before-sleep ask for the password at once. Both lock screens time
+the grace by wall clock, so a suspend inside the window ends it. Sleep waits until
 the session is locked. When hypridle is not running nothing would lock before
 sleep, so the power menu's Sleep then runs `lock.sh` itself first.
 
