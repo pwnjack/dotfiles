@@ -3,6 +3,8 @@
 `Super + Ctrl + W` opens your wallpapers full-screen. Pick one, and it goes on
 every monitor and [recolours the desktop](theming.md).
 
+![The wallpaper carousel](../../screenshots/carousel.webp)
+
 ## Controls
 
 | Input | Action |

@@ -3,6 +3,8 @@
 Popups show under the bar, in the corner you choose. `Super + Shift + N` or the
 bar's bell opens the list of everything that arrived.
 
+![The notification list under the bar](../../screenshots/notifications.webp)
+
 ## Popups
 
 - A click does what the app offers, such as opening the chat. Without an offer it

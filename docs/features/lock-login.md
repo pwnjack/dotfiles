@@ -4,6 +4,8 @@
 alike and follow the desktop's wallpaper, colours and fonts. `./install.sh`
 sets up both; each can be switched off by itself, and stays off.
 
+![The lock screen](../../screenshots/lock.webp)
+
 ## The lock screen
 
 **New lock screen** in the [settings panel](settings-panel.md) under Power, Lock &

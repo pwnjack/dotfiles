@@ -4,6 +4,8 @@ Your iCloud calendars on the bar and in a card. The bar shows the next event
 beside the clock; the card has the month, the coming week and each day, and
 adds, edits and deletes events. Changes sync both ways with your iPhone.
 
+![The calendar card under the bar](../../screenshots/calendar.webp)
+
 Only iCloud is supported.
 
 ## Sign in

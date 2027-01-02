@@ -49,15 +49,20 @@ Each wallpaper re-themes the whole desktop: bar, borders and terminals.
 | ![Synthwave](screenshots/synthwave-1.webp) | ![Synthwave, terminals](screenshots/synthwave-2.webp) |
 | ![Lakeside knight](screenshots/lake-1.webp) | ![Lakeside knight, terminals](screenshots/lake-2.webp) |
 
-What opens on top of it: the search bar, then the calendar card, the settings
-panel, the shortcuts overlay and the wallpaper carousel.
+The desktop itself, with the bar and the desktop clock:
+
+![Desktop](screenshots/desktop.webp)
+
+What opens on top of it: the search bar, the settings panel, notifications, the
+calendar card, the shortcuts overlay, the wallpaper carousel and the lock screen.
 
 ![Search bar](screenshots/search.webp)
 
 | | |
 |---|---|
-| ![Calendar card under the bar](screenshots/calendar.webp) | ![Settings panel](screenshots/settings.webp) |
-| ![Shortcuts overlay](screenshots/shortcuts.webp) | ![Wallpaper carousel](screenshots/carousel.webp) |
+| ![Settings panel](screenshots/settings.webp) | ![Notifications](screenshots/notifications.webp) |
+| ![Calendar card under the bar](screenshots/calendar.webp) | ![Shortcuts overlay](screenshots/shortcuts.webp) |
+| ![Wallpaper carousel](screenshots/carousel.webp) | ![Lock screen](screenshots/lock.webp) |
 
 ## Install
 
