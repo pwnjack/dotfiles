@@ -3,6 +3,8 @@
 `Super + Space` opens one bar for everything. Type, press `Enter` on the first
 result, or move with the arrows.
 
+![The search bar with "wall" typed](../../screenshots/search.webp)
+
 | Section | What it finds | `Enter` |
 |---|---|---|
 | **Apps** | Installed apps and their shortcuts, such as "New Private Window" | Opens it |

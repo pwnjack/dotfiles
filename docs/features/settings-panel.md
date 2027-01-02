@@ -4,6 +4,8 @@
 looks, bar, displays, network, sound, power, default apps and more. Type to
 search every setting and every page; `Return` opens the first page found.
 
+![The settings panel on its Appearance page](../../screenshots/settings.webp)
+
 - Appearance, Bar and Windows keep a small desktop on top. It shows what a
   slider does while you drag it, before anything is saved.
 - Most changes apply at once. They stay on this machine: the panel never edits a
