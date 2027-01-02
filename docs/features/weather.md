@@ -12,4 +12,6 @@ is the one the bar's `waybar-weather` service found; to set it by hand, put
 There is nothing to press in the card: `Esc` or a click outside closes it, and
 opening it again retries.
 
+![The weather card under the bar](../../screenshots/weather.webp)
+
 [How it is built](../internals/weather-card.md)

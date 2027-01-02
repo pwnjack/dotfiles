@@ -4,6 +4,12 @@ Change the wallpaper and the desktop recolours itself. Pick one with the
 [carousel](wallpaper-carousel.md) (`Super + Ctrl + W`), or press
 `Super + Shift + W` for a random one.
 
+The same desktop and the same media card with two wallpapers:
+
+| | |
+|---|---|
+| ![A night wallpaper gives pink accents](../../screenshots/theming-1.webp) | ![A sunset wallpaper gives blue accents](../../screenshots/theming-2.webp) |
+
 ## What it colours
 
 Colours apply to Hyprland, Hyprlock, Waybar, Rofi (text and borders), notifications,

@@ -13,8 +13,8 @@ What the desktop is made of, and how the repository is laid out.
 | When Quickshell cannot start | Rofi, for the search bar and the power menu; SwayNC and mate-polkit, for notifications and the password prompt |
 | Settings panel and overlays | Quickshell (started on demand, exit when closed; the search bar, the workspace overview and the notifications stay) |
 | Terminal | Ghostty (`options/terminal`) |
-| Notifications, password prompt | Quickshell, or SwayNC and mate-polkit (`options/quickshell-notifications`) |
-| Lock screen | Hyprlock, or Quickshell with Hyprlock behind it (`options/quickshell-lock`) |
+| Notifications, password prompt | Quickshell, with SwayNC and mate-polkit behind it (`options/quickshell-notifications`) |
+| Lock screen | Quickshell, with Hyprlock behind it (`options/quickshell-lock`) |
 | File manager | Strata / Yazi (`options/filemanager`) |
 | Browser | Zen Browser (`options/browser`) |
 | Editor | Neovim (LazyVim) |

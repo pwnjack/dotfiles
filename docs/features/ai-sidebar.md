@@ -8,6 +8,8 @@ to come back.
 You need one [API key](../customise.md#api-keys-and-environment-variables), or
 a model on your own computer.
 
+![The AI sidebar with a chat about finding large files](../../screenshots/ai-sidebar.webp)
+
 ## Asking
 
 - `Enter` sends, `Shift + Enter` starts a new line.
