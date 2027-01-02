@@ -16,7 +16,9 @@ special one by a name that is never a number, with no `id` at all. `model.c`
 gives an address that is not a whole number no slot, in `j/workspaces`,
 `j/activeworkspace` and the `workspacev2` / `focusedmonv2` events alike. A
 `workspacev2` payload with more than one comma cannot be split reliably (either
-half may hold one), so it asks for a snapshot instead. An
+half may hold one), so it asks for a snapshot instead. A snapshot that Hyprland
+does not answer in time is asked for again two seconds later, for as long as the
+event connection is up. An
 object with neither an `id` nor an `address` is malformed and still rejects
 the reply: the module keeps its last state, so a reply rejected for a
 legitimate shape leaves stale dots.

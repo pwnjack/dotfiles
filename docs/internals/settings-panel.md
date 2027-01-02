@@ -96,8 +96,8 @@ Apps' Launcher & updates section.
   Dropdown popups, option rows and selection highlights use the panel palette.
 - Every page is built from the same parts: `PanelRow` (46 px, `compact` for lists
   only read), `RowLabel` (title and quiet line), `IconTile`, and the `Panel*`
-  controls. Fields and dropdowns share a 200 px width so their edges line up.
-  A control waiting for a save is disabled but not faded (`dimmed`), so a page
+  controls. Fields are 200 px wide and dropdowns at least that
+  (260 at most), right-aligned so their edges line up. A control waiting for a save is disabled but not faded (`dimmed`), so a page
   does not blink on every change; focus rings follow `visualFocus`, so a mouse
   click leaves none. `ConfirmButton` asks before removing; in a list that live
   reads rebuild, the question lives on the page instead (`NetworkView.forgetting`).
