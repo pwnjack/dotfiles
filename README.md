@@ -54,7 +54,9 @@ The desktop itself, with the bar and the desktop clock:
 ![Desktop](screenshots/desktop.webp)
 
 What opens on top of it: the search bar, the settings panel, notifications, the
-calendar card, the shortcuts overlay, the wallpaper carousel and the lock screen.
+bar's cards, the shortcuts overlay, the workspace overview, the AI sidebar, the
+wallpaper carousel and the lock screen. The [feature pages](docs/README.md)
+show the rest.
 
 ![Search bar](screenshots/search.webp)
 
@@ -62,6 +64,8 @@ calendar card, the shortcuts overlay, the wallpaper carousel and the lock screen
 |---|---|
 | ![Settings panel](screenshots/settings.webp) | ![Notifications](screenshots/notifications.webp) |
 | ![Calendar card under the bar](screenshots/calendar.webp) | ![Shortcuts overlay](screenshots/shortcuts.webp) |
+| ![Media card under the bar](screenshots/media.webp) | ![Weather card under the bar](screenshots/weather.webp) |
+| ![Workspace overview](screenshots/overview.webp) | ![AI sidebar](screenshots/ai-sidebar.webp) |
 | ![Wallpaper carousel](screenshots/carousel.webp) | ![Lock screen](screenshots/lock.webp) |
 
 ## Install

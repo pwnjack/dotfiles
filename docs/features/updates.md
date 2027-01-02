@@ -5,6 +5,8 @@ nothing when there are none. It also stays while an update runs, and until the
 card has shown a result that needs you (a restart, a failure, an upgrade pacman
 cannot resolve).
 
+![The update card under the bar](../../screenshots/updates.webp)
+
 Left-click opens the update card. It lists what is pending and installs the
 repository and Flatpak updates with a progress bar; you can close it and the
 update carries on. When a new kernel needs a restart, the card says so. AUR

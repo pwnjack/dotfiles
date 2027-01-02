@@ -3,6 +3,8 @@
 `Super + Shift + L`, or the power button at the end of the bar: lock, sleep, log
 out, restart or shut down.
 
+![The power menu](../../screenshots/power-menu.webp)
+
 - Move with the arrows or `Tab`, press `Enter`, or click.
 - Log out, Restart and Shut down ask first. The question starts on Cancel, so
   pressing `Enter` twice never turns the computer off.

@@ -7,6 +7,8 @@ Hold `Super + Tab`. The desktop shrinks into the middle of the screen, with all
 the workspaces in a row above it. A quick tap of `Super + Tab` still steps to
 the next window, as before, and `Super + Shift + Tab` to the previous one.
 
+![The overview with the workspaces in a row above the current one](../../screenshots/overview.webp)
+
 | Do this | To |
 |---|---|
 | `←` `→`, the mouse wheel, or `1` to `0` | Look at another workspace |

@@ -4,6 +4,8 @@ The bar's **volume icon** opens the sound popover: output and input devices,
 volume per app, and which output each app plays on. Scroll on the icon to change
 the volume, right-click to mute.
 
+![The sound popover under the bar](../../screenshots/sound.webp)
+
 Changing the volume, muting, or switching the microphone shows a small display
 at the bottom of the screen for a moment, over fullscreen windows too. It stays
 away while the sound popover is open, which shows the same thing.

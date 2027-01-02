@@ -3,6 +3,8 @@
 The small things that have no page of their own. Every shortcut is in
 [keybindings.md](../keybindings.md), or press `Super + H`.
 
+![The desktop with its bar and clock](../../screenshots/desktop.webp)
+
 ## Windows and workspaces
 
 `Super + Q` or `Super + W` closes a window and `Super + L` locks the screen.

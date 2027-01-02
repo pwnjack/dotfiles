@@ -2,6 +2,8 @@
 
 Screenshots, screen recording, and copying text or QR codes off the screen.
 
+![The capture strip on Screenshot](../../screenshots/capture.webp)
+
 | Keys | Does |
 |---|---|
 | `Super + Shift + S` | Open the capture strip on Screenshot |
